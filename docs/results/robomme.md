@@ -74,7 +74,7 @@ Catalogs under `configs/solutions/robomme/` retain code hashes and source proven
 New sanity checks and current-interface reruns do not replace these outcomes.
 OOD counts for CaM and the three checkpoint baselines were checked against their
 completed evaluation records. Embodied Astra counts come from the benchmark's
-[published OOD baseline results](https://github.com/RoboMME/robomme_benchmark/blob/39df1d873c732aed7e57f0d2fab9ad392dfa1676/doc/ood_split.md#baseline-results).
+[published OOD baseline results](https://github.com/RoboMME/robomme_benchmark/blob/main/doc/ood_split.md#baseline-results).
 The OOD table does not replace the regular-test results.
 
 [Run or develop this benchmark](../benchmarks/robomme.md) · [All benchmark results](../results.md)
