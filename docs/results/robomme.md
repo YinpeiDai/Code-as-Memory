@@ -35,7 +35,7 @@ Successful/total held-out episodes.
 
 ## OOD-test results
 
-The [OOD-test split](https://github.com/RoboMME/robomme_benchmark/blob/eefb2044066153e1cc2484e28678d254342246b1/doc/ood_split.md)
+The [OOD-test split](https://github.com/RoboMME/robomme_benchmark/blob/main/doc/ood_split.md)
 probes extrapolation of regular RoboMME's task parameters while preserving its
 mechanisms and success criteria. It contains **20 expert-verified episodes per
 task (320 total)**. CaM reuses the published 25-demo-only solutions unchanged;
