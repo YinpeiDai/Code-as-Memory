@@ -2,7 +2,7 @@
 
 <h3><strong><em>Can robot memory just be an executable Python program?</em></strong></h3>
 
-🌐 [Website](https://code-as-memory.github.io/) · 🤗 [Development logs](https://huggingface.co/datasets/Yinpei/CaM_development_logs) · 🤗 [Evaluation logs](https://huggingface.co/datasets/Yinpei/CaM_evaluation_logs) · 🤗 [RoboMME-Plus logs](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments)
+🌐 [Website](https://code-as-memory.github.io/) · 🤗 [HF collection: demos & logs](https://huggingface.co/collections/Yinpei/code-as-memory) · 🤗 [Development logs](https://huggingface.co/datasets/Yinpei/CaM_development_logs) · 🤗 [Evaluation logs](https://huggingface.co/datasets/Yinpei/CaM_evaluation_logs) · 🤗 [RoboMME-Plus logs](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments)
 
 **Code-as-Memory (CaM)** introduces **executable code as explicit, persistent robot memory**. A coding agent distills demonstrations into a Python program that maintains and updates memory through structured variables (e.g., `dict`, `list`), enabling robots to **perceive, remember, reason and act** entirely through Python execution, without relying on any external models during inference.
 
