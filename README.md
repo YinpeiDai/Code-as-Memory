@@ -12,17 +12,19 @@
 
 ## 🔥 News
 
-- **[2026-11] RoboMME-Plus.** Adapting the released RoboMME programs with only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, CaM reaches **486/800 (60.8%)** on the official v2 training data, up from a **67/800 (8.4%)** zero-shot reference. [Results →](docs/results/robomme_plus.md)
-- **[2026-11] RoboMME OOD test.** The unchanged 25-demo programs score **305/320 (95.3%)** on the out-of-distribution split, ahead of Embodied Astra (84.1%), SimpleMemVLA (33.1%), PonderPounce (30.0%) and FrameSamp+Modul (8.1%). [Results →](docs/results/robomme.md#ood-test-results)
-- **[2026-11] Initial release** across four Robot Memory benchmarks: RoboMME **795/800 (99.4%)**, MIKASA-Robo five-task suite **250/250 (100%)**, RMBench **998/1,000 (99.8%)** and RoboMemArena **1,271/1,300 (97.8%)**. [All results →](docs/results.md)
+- **[2026-11] RoboMME-Plus.** On this harder variant with perceptual and mechanism changes, CaM adapts its released RoboMME programs using only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, raising success from a zero-shot **8.4%** to **60.8% (486/800)**. [Results →](docs/results/robomme_plus.md)
+- **[2026-11] RoboMME OOD test.** Without any retraining, the 25-demo RoboMME programs reach **95.3% (305/320)** on the out-of-distribution split, ahead of Embodied Astra (84.1%), SimpleMemVLA (33.1%), PonderPounce (30.0%) and FrameSamp+Modul (8.1%). [Results →](docs/results/robomme.md#ood-test-results)
+- **[2026-11] Initial release.** Code, development logs and evaluation logs for four Robot Memory benchmarks, where CaM’s best settings reach **97.8–100%** success (see [Main Results](#-main-results)).
 
-CaM achieves **near-perfect performance across four popular robot memory benchmarks**, significantly outperforming prior approaches with much lower **computational cost, financial expense, and inference latency**.
+## 📊 Main Results
+
+On four established Robot Memory benchmarks (RoboMME, MIKASA-Robo, RMBench and RoboMemArena), CaM achieves **near-perfect performance**, significantly outperforming prior approaches with much lower **computational cost, financial expense and inference latency**.
 
 ![CaM offline-demo and demo-plus-interaction settings: budgets, success rates and development API costs across four Robot Memory benchmarks](docs/figures/benchmark_comparison.webp)
 
-**Settings:** The official training-demo counts per task are 100 for RoboMME, 250 for MIKASA-Robo, 50 for RMBench, and 100 for RoboMemArena. **CaM** learns from offline demos (25/task for RoboMME, 250 for MIKASA-Robo, 50 for RMBench/RoboMemArena). **CaM w/ rollouts** use 50 demos/task and allows up to 50 rollout attempts to interact with simulators using the same demo seeds. Reported costs reflect only development-time API usage (Opus 5.5).
+**Settings.** The benchmarks release 100 (RoboMME), 250 (MIKASA-Robo), 50 (RMBench) and 100 (RoboMemArena) training demos per task. **CaM** learns from offline demos only: 25/task for RoboMME, 250 for MIKASA-Robo, and 50 for RMBench and RoboMemArena. **CaM w/ rollouts** uses 50 demos/task plus up to 50 simulator rollouts per task, started from the same demo seeds. Costs cover development-time API usage only (Opus 5.5); evaluation makes no API calls.
 
-[More results can be found here →](docs/results.md)
+[All results, including RoboMME-Plus and RoboMME OOD →](docs/results.md)
 
 
 ## Rollout Examples
