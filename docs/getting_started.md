@@ -20,15 +20,16 @@ Then install the environment for the benchmark you want to run:
 | Benchmark | Installation command |
 |---|---|
 | RoboMME | `uv sync --locked --project envs/robomme --python 3.11` |
+| RoboMME-Plus | `uv sync --locked --project envs/robomme_plus --python 3.11` |
 | MIKASA-Robo | `bash envs/mikasa_robo/install.sh` |
 | RMBench | `bash envs/rmbench/install.sh` |
 | RoboMemArena | `uv sync --locked --project envs/robomemarena --python 3.10` |
 
 Install the system packages `bubblewrap`, `strace`, and `ffmpeg`. The chosen simulator requires
 NVIDIA/Vulkan or EGL support; [environment guides](../envs/README.md) describe
-assets and interpreter overrides. `cam doctor --simulator` checks the four simulator
+assets and interpreter overrides. `cam doctor --simulator` checks simulator
 environments without resetting them or contacting a model.
-Only the four top-level simulator submodules are needed.
+RoboMME and RoboMME-Plus share the `third_party/robomme_benchmark` checkout.
 
 ## How CaM works
 
@@ -57,8 +58,8 @@ demonstrations using offline analysis and checks. Simulator
 training attempts are **zero**.
 
 **Demo + interaction:** inspect the demonstrations and build an initial memory
-program, then use **50 total simulator attempts per task** to test and refine its
-memory updates and actions.
+program, then refine its memory updates and actions within the assigned budget.
+The main MIKASA-Robo and RoboMemArena settings use **50 total simulator attempts per task**.
 Each attempt uses the reset seed of one of the **50 assigned training demos,
 exactly once**. There are no new training seeds or retries. Failed attempts count;
 code revisions do not reset the budget. Held-out evaluation seeds are separate.
@@ -66,10 +67,15 @@ code revisions do not reset the budget. Held-out evaluation seeds are separate.
 | Published setting | Demo-only assignments | Demo + interaction |
 |---|---|---|
 | RoboMME | 25/task | — |
+| RoboMME-Plus | 3/task; 5 for MoveCube | Same demos + up to 10 attempts/task |
 | MIKASA-Robo five-task VLA suite | 25, 50 or 250/task | 50 demos + 50 attempts/task |
 | RMBench | 25 or 50/task | — |
 | RoboMemArena | 25 or 50/task | 50 demos + 50 attempts/task|
 
+RoboMME-Plus also supports **interaction-only** adaptation without offline demos.
+Its attempts cycle through 3 assigned training identities, or 5 for MoveCube.
+The [Plus guide](benchmarks/robomme_plus.md) explains v1/v2 data and initialization
+from regular RoboMME programs, with MoveCube starting from scratch.
 
 ## Offline demonstrations
 
@@ -79,6 +85,7 @@ training data, replaying trajectories where needed and retaining successful ones
 | Benchmark | RGB-D preparation | Prepared package |
 |---|---|---|
 | RoboMME | Retain the [released RGB-D recordings](https://huggingface.co/datasets/Yinpei/robomme_data_h5). | [robomme-25-demos](https://huggingface.co/datasets/Yinpei/robomme-25-demos) |
+| RoboMME-Plus | Convert released RGB-D recordings to the CaM trajectory schema without replay. | [Official v2 data and conversion](benchmarks/robomme_plus.md#prepare-demonstrations-and-develop) |
 | MIKASA-Robo | Replay [official trajectories](https://huggingface.co/datasets/mikasa-robo/mikasa-robo-vla-rlds) into **256×256 RGB-D**. | [50 demos/task](https://huggingface.co/datasets/Yinpei/mikasa_robo-50-demos) · [up to 250, five tasks](https://huggingface.co/datasets/Yinpei/mikasa_robo-vla-suite-250-demos) |
 | RMBench | Regenerate [official expert trajectories](https://huggingface.co/datasets/TianxingChen/RMBench) at the released training seeds, capturing **320×240 RGB-D**. | [rmbench-50-demos](https://huggingface.co/datasets/Yinpei/rmbench-50-demos) |
 | RoboMemArena | Replay [expert trajectories](https://huggingface.co/datasets/RoboMemArenaBenchmark/RoboMemArena) into **256×256 RGB-D**. | [robomemarena-50-demos](https://huggingface.co/datasets/Yinpei/robomemarena-50-demos) |
@@ -90,7 +97,7 @@ as evaluation.
 
 We have published the robot memory programs developed during our experiments.
 You can evaluate them directly on each benchmark to see their performance.
-Code lives in `solutions/<benchmark>/<setting>/`; schemas, checksums and provenance
+Code lives in `solutions/<benchmark>/<setting>/` (Plus adds a `v1/` or `v2/` directory); schemas, checksums and provenance
 live in `configs/solutions/`. Preparation verifies compatibility and freezes the
 unchanged imported policy as checkpoint R000.
 
@@ -204,6 +211,8 @@ See [benchmark guides](benchmarks/README.md) for task names and complete command
 records how the robot memory programs were developed: agent logs, prompts, code
 revisions, results and available videos for RoboMME, RMBench, RoboMemArena and
 the five-task MIKASA VLA suite for people to review.
+RoboMME-Plus v2 development and evaluation archives are in
+[Yinpei/CaM_robomme_plus_experiments](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments).
 
 Install `zstd` and the Hugging Face CLI, then run from the repository root:
 

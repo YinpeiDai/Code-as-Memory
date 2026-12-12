@@ -18,6 +18,51 @@ def batch_protocol(config):
     return RunConfig.from_dict(config).both_protocol
 
 
+def test_blank_policy_task_does_not_receive_initial_solution():
+    config = {"existing": {"demos": ["BinFill", "MoveCube", "StopCube"]},
+              "config": "demos.json", "initial_solution": "released/robomme",
+              "blank_policy_tasks": ["MoveCube"]}
+    groups = list(batch.preparation_groups(config))
+    inherited = next(cfg for _, tasks, cfg in groups if tasks == ["BinFill", "StopCube"])
+    blank = next(cfg for _, tasks, cfg in groups if tasks == ["MoveCube"])
+    assert inherited["initial_solution"] == "released/robomme"
+    assert "initial_solution" not in blank
+    assert config["initial_solution"] == "released/robomme"
+
+
+def test_fewshot_plan_starts_only_movecube_from_scratch():
+    item = json.loads((ROOT / "configs/robomme_plus/experiments/demo_only_fewshot.json").read_text())["benchmarks"]["robomme_plus"]
+    assert item["blank_policy_tasks"] == ["MoveCube"]
+    assert item["demo_counts"]["MoveCube"] == 5
+    assert len(item["tasks"]) == 16 and sum(item["demo_counts"].values()) == 50
+
+
+@pytest.mark.parametrize("mode", ["interaction", "both"])
+def test_plus_capped_rollouts_require_explicit_repeated_seed_assignment(tmp_path, mode):
+    from cam.io import write
+
+    folder = tmp_path / "demos"
+    write(folder / "manifest.json", {"benchmark": "robomme_plus", "depth": True,
+          "tasks": {"Example": {"episodes": [{"episode": i, "seed": i} for i in range(3)]}}})
+    cfg = {"benchmark": "robomme_plus", "mode": mode, "budget": 10,
+           "training_seed_count": None, "both_protocol": "v2" if mode == "both" else None}
+    item = {"tasks": ["Example"], "datasets": [str(folder)], "demo_count": 3}
+    with pytest.raises(ValueError):
+        batch.data_assignment("robomme_plus", item, cfg)
+    item["repeat_training_seeds"] = True
+    assert batch.data_assignment("robomme_plus", item, cfg)["repeat_training_seeds"]
+    cfg["training_seed_count"] = 4
+    with pytest.raises(ValueError, match="more training seeds"):
+        batch.data_assignment("robomme_plus", item, cfg)
+
+
+def test_repeated_seed_opt_in_cannot_change_other_benchmarks(tmp_path):
+    config, item, _, _ = setup_dataset(tmp_path)
+    item["repeat_training_seeds"] = True
+    with pytest.raises(ValueError, match="RoboMME-Plus"):
+        batch.data_assignment("mikasa_robo", item, config)
+
+
 def setup_dataset(tmp_path, name="mikasa_robo", count=50):
     config = json.loads((ROOT / f"configs/{name}/" / ("both.json" if name in ("mikasa_robo", "robomemarena") else "both_v2.json")).read_text())
     if name == "robomemarena" and count == 25:
@@ -180,6 +225,9 @@ def test_automatic_evaluation_requires_finished_full_budget_and_intact_policy(ru
     if fault:
         with pytest.raises(ValueError):
             batch.frozen_evaluation(root, "BinFill")
+        if fault == "early_freeze":
+            assert batch.frozen_evaluation(root, "BinFill", allow_early_stop=True) == {
+                "budget": 3, "expected": 3, "program_hash": final["program_hash"]}
     else:
         assert batch.frozen_evaluation(root, "BinFill") == {
             "budget": 3, "expected": 3, "program_hash": final["program_hash"]}

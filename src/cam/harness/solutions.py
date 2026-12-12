@@ -23,7 +23,10 @@ def load_solutions(solution, catalog=None, tasks=None):
     """Read declarations and code bytes; never import a policy into the host."""
     solution = Path(solution).resolve()
     if catalog is None:
-        folder = solution.parents[2] / "configs/solutions" / solution.parent.name
+        # Mirror versioned settings such as solutions/robomme_plus/v1/demo_only.
+        root = next((p for p in solution.parents if p.name == "solutions"), None)
+        folder = (root.parent / "configs/solutions" / solution.parent.relative_to(root)
+                  if root else solution.parents[2] / "configs/solutions" / solution.parent.name)
         catalog = folder / (solution.name + ".json")
         current = folder / (solution.name + "_observed_motion.json")
         if solution.parent.name == "rmbench" and current.is_file():
@@ -82,18 +85,131 @@ def load_solutions(solution, catalog=None, tasks=None):
     return spec, tasks, {"provenance": provenance, "files": files}
 
 
-def prepare_solutions(base, solution, tasks=None, benchmark_source=None, timetag=None, catalog=None, recording=None):
+def public_contract(interface):
+    """Compare transfer sensor/action semantics, allowing native horizon changes."""
+    return {**interface, "action": {k: v for k, v in interface["action"].items()
+            if k not in ("native_max_steps_argument", "native_execution_budget")}}
+
+
+def initial_solutions(solution, config, tasks, adapter):
+    """Explicit code-only initialization for RoboMME-to-Plus adaptation."""
+    if config.benchmark != "robomme_plus":
+        raise ValueError("Initial solutions require RoboMME-Plus development")
+    spec, tasks, published = load_solutions(solution, tasks=tasks)
+    if spec["benchmark"] != "robomme":
+        raise ValueError("Initial solutions must be released regular RoboMME policies")
+    # Interface declarations are independent of native task implementations.
+    original = get_adapter("robomme", adapter.source)
+    target_hash = source_hash(adapter)
+    result = {}
+    for task in tasks:
+        before, after = original.interface(task, config.depth), adapter.interface(task, config.depth)
+        item = spec["tasks"][task]
+        if (record_hash(before) != item["interface_sha256"]
+                or public_contract(before) != public_contract(after)):
+            raise ValueError(f"Initial solution requires compatible observations and actions: {task}")
+        files = dict(published["files"][task])
+        files["policy.md"] = b"User-authorized initial policy for adaptation using the assigned training evidence.\n"
+        result[task] = {
+            "provenance": {
+                "kind": "user_requested_solution_adaptation", "task": task,
+                "source_solution": str(Path(solution).resolve()),
+                "source_benchmark": spec["benchmark"], "source_setting": spec["experiment"],
+                "source_catalog_sha256": published["provenance"]["catalog_sha256"],
+                "source_benchmark_hash": spec["benchmark_source_sha256"],
+                "source_code_sha256": item["code_sha256"], "benchmark_hash": target_hash,
+                "test_feedback_imported": False,
+            },
+            "files": files,
+        }
+    return result
+
+
+def transfer_catalog(spec, tasks, published, target, benchmark_source=None):
+    """Explicit zero-shot RoboMME-to-Plus transfer, retaining original provenance."""
+    if (spec["benchmark"], target) != ("robomme", "robomme_plus"):
+        raise ValueError("Only explicit RoboMME to RoboMME-Plus transfer is supported")
+    original = get_adapter("robomme")
+    adapter = get_adapter(target, benchmark_source)
+    config = replace(RunConfig.from_dict(spec["evaluation_config"]), benchmark=target,
+                     perceptual_variations=True, mechanism_variations=True)
+    items = {}
+    for task in tasks:
+        before = original.interface(task, config.depth)
+        after = adapter.interface(task, config.depth)
+        if record_hash(before) != spec["tasks"][task]["interface_sha256"]:
+            raise ValueError(f"Published source interface changed: {task}")
+        if public_contract(before) != public_contract(after):
+            raise ValueError(f"Transfer requires compatible observations and actions: {task}")
+        item = spec["tasks"][task]
+        items[task] = {"task_spec": item["task_spec"], "code_sha256": item["code_sha256"],
+                       "interface_sha256": record_hash(after),
+                       "test_records_sha256": record_hash(adapter.records(task, "test"))}
+    transferred = {
+        "schema": "cam-solutions/1", "benchmark": target,
+        "experiment": "zero_shot_" + spec["experiment"],
+        "description": "Unchanged regular RoboMME policies evaluated on RoboMME-Plus; no adaptation or model calls.",
+        "benchmark_source_sha256": source_hash(adapter), "evaluation_config": config.to_dict(),
+        "tasks": items, "transfer": {"source_benchmark": spec["benchmark"],
+            "source_catalog_sha256": published["provenance"]["catalog_sha256"],
+            "policy_code_changed": False, "memory_schema_changed": False,
+            "learning_performed": False, "source_solution": published["provenance"]},
+    }
+    return transferred, {"provenance": {**transferred, "catalog_sha256": record_hash(transferred),
+                                        "learning_performed": False}, "files": published["files"]}
+
+
+def ood_catalog(spec, tasks, published, adapter):
+    """Keep released policy bytes while pinning an explicit RoboMME OOD test."""
+    if spec["benchmark"] != "robomme":
+        raise ValueError("ood_test is available only for regular RoboMME")
+    items = {}
+    for task in tasks:
+        item = spec["tasks"][task]
+        if record_hash(adapter.records(task, "test")) != item["test_records_sha256"]:
+            raise ValueError(f"Original RoboMME test identities changed: {task}")
+        rows = adapter.records(task, "ood_test")
+        seen = {int(r["seed"]) for split in ("train", "test") for r in adapter.records(task, split)}
+        validation = adapter.source / "env_metadata/val" / f"record_dataset_{task}_metadata.json"
+        if validation.exists():
+            seen.update(int(r["seed"]) for r in read(validation)["records"])
+        if not rows or any(r.get("difficulty") != "ood" or int(r["seed"]) in seen for r in rows):
+            raise ValueError(f"Invalid or overlapping OOD identities: {task}")
+        items[task] = {k: item[k] for k in ("task_spec", "code_sha256", "interface_sha256")}
+        items[task]["test_records_sha256"] = record_hash(rows)
+    target = {
+        "schema": "cam-solutions/1", "benchmark": "robomme",
+        "experiment": "ood_test_" + spec["experiment"],
+        "evaluation_split": "ood_test", "evaluation_config": spec["evaluation_config"],
+        "native_max_steps_argument": 1500,
+        "benchmark_source_sha256": source_hash(adapter), "tasks": items,
+        "transfer": {"source_catalog_sha256": published["provenance"]["catalog_sha256"],
+                     "source_solution": published["provenance"], "policy_code_changed": False,
+                     "memory_schema_changed": False, "learning_performed": False},
+    }
+    return target, {"provenance": {**target, "catalog_sha256": record_hash(target),
+                                   "learning_performed": False}, "files": published["files"]}
+
+
+def prepare_solutions(base, solution, tasks=None, benchmark_source=None, timetag=None, catalog=None,
+                      recording=None, target_benchmark=None, evaluation_split="test"):
     """Pin a new evaluation run per task, importing only final code and memory."""
     spec, tasks, published = load_solutions(solution, catalog, tasks)
+    if evaluation_split not in ("test", "ood_test") or (target_benchmark and evaluation_split != "test"):
+        raise ValueError("Choose test, or ood_test for regular RoboMME solutions")
+    if target_benchmark is not None:
+        spec, published = transfer_catalog(spec, tasks, published, target_benchmark, benchmark_source)
     config = RunConfig.from_dict(spec["evaluation_config"])
     if recording is not None:
         config = replace(config, recording=recording)
     adapter = get_adapter(config.benchmark, benchmark_source)
+    if evaluation_split == "ood_test":
+        spec, published = ood_catalog(spec, tasks, published, adapter)
     if source_hash(adapter) != spec["benchmark_source_sha256"]:
         raise ValueError("Published solution and installed benchmark source do not match")
     for task in tasks:
         item = spec["tasks"][task]
-        records = adapter.records(task, "test")
+        records = adapter.records(task, evaluation_split)
         if (not records or len({int(r["episode"]) for r in records}) != len(records)
                 or record_hash(records) != item["test_records_sha256"]):
             raise ValueError(f"Published test identities changed: {task}")
@@ -114,8 +230,9 @@ def prepare_solutions(base, solution, tasks=None, benchmark_source=None, timetag
     for task, root in zip(tasks, roots):
         one = {"provenance": {**published["provenance"], "tasks": {task: spec["tasks"][task]}},
                "files": {task: published["files"][task]}}
-        _prepare(root, None, config, [task], adapter, selected, published=one)
+        _prepare(root, None, config, [task], adapter, selected, published=one,
+                 evaluation_split=evaluation_split)
         runs.append({"task": task, "root": str(root)})
     return {"schema": "cam-preparation/1", "benchmark": spec["benchmark"],
             "suite": config.suite, "setting": spec["experiment"], "evaluation_only": True,
-            "timetag": timetag, "runs": runs}
+            "evaluation_split": evaluation_split, "timetag": timetag, "runs": runs}

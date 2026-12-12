@@ -302,8 +302,23 @@ The policy sandbox gets only its frozen program, public runtime and observations
         "rollouts, evaluator logs or other task policies were supplied. The imported files "
         "are pinned under `inputs/initial_policy/` and retained in the initial code revision. "
         "The learner prompt explicitly requests a code review and repair using offline evidence.\n\n"
-        if initial else ""
+        if initial and initial.get("kind") != "user_requested_solution_adaptation" else ""
     )
+    if initial and initial.get("kind") == "user_requested_solution_adaptation":
+        evidence = ("the assigned Plus demonstrations and offline checks, with zero simulator attempts"
+                    if manifest["config"]["mode"] == "demos" else
+                    "the public API and counted training feedback, without demonstrations"
+                    if manifest["config"]["mode"] == "interaction" else
+                    "the assigned Plus demonstrations and counted training feedback")
+        initial_note = (
+            "## User-requested few-shot adaptation\n\n"
+            f"Initialized from the same task's released code in `{initial['source_solution']}`. "
+            "Only code and its memory schema were imported. The learner may adapt them using "
+            f"{evidence}. "
+            "Source-task demos, historical scores and evaluation feedback are not supplied. "
+            "Original code and checksums are pinned under `inputs/initial_policy/` and `run.json`. "
+            "This run is separate from both fresh-policy development and zero-shot evaluation.\n\n"
+        )
     (root / "README.md").write_text(
         f"""# {manifest["config"]["benchmark"]} / {tasks}
 

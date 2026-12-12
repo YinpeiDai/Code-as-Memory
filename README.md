@@ -10,6 +10,12 @@
 - **Zero model/API calls** during inference
 - **<5 ms average policy computation per control step**
 
+## 🔥 News
+
+- **[2026-11] RoboMME-Plus.** Adapting the released RoboMME programs with only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, CaM reaches **486/800 (60.8%)** on the official v2 training data, up from a **67/800 (8.4%)** zero-shot reference. [Results →](docs/results/robomme_plus.md)
+- **[2026-11] RoboMME OOD test.** The unchanged 25-demo programs score **305/320 (95.3%)** on the out-of-distribution split, ahead of Embodied Astra (84.1%), SimpleMemVLA (33.1%), PonderPounce (30.0%) and FrameSamp+Modul (8.1%). [Results →](docs/results/robomme.md#ood-test-results)
+- **[2026-11] Initial release** across four Robot Memory benchmarks: RoboMME **795/800 (99.4%)**, MIKASA-Robo five-task suite **250/250 (100%)**, RMBench **998/1,000 (99.8%)** and RoboMemArena **1,271/1,300 (97.8%)**. [All results →](docs/results.md)
+
 CaM achieves **near-perfect performance across four popular robot memory benchmarks**, significantly outperforming prior approaches with much lower **computational cost, financial expense, and inference latency**.
 
 ![CaM offline-demo and demo-plus-interaction settings: budgets, success rates and development API costs across four Robot Memory benchmarks](docs/figures/benchmark_comparison.webp)
@@ -86,6 +92,7 @@ are needed for this step.
 | Benchmark | Published memory programs | Run and reproduce |
 |---|---|---|
 | RoboMME | [Learning from 25 demos](solutions/robomme/demo_only_25/) | [Guide](docs/benchmarks/robomme.md) |
+| RoboMME-Plus | [Adaptation with v1/v2 training data](solutions/robomme_plus/) | [Guide](docs/benchmarks/robomme_plus.md) |
 | RMBench | [Learning from  50 demos](solutions/rmbench/demo_only_50/) | [Guide](docs/benchmarks/rmbench.md) |
 | MIKASA-Robo | [Learning from 50 demos + 50 rollouts](solutions/mikasa_robo_vla_suite/demo_interaction_50/) | [Guide](docs/benchmarks/mikasa_robo.md) |
 | RoboMemArena | [Learning from 50 demos + 50 rollouts](solutions/robomemarena/demo_interaction_50/) | [Guide](docs/benchmarks/robomemarena.md) |
@@ -96,7 +103,7 @@ are needed for this step.
 
 The prepared packages include successful relayed trajectoris, and memory-based code polices development for different settings. Final evaluation uses separate, unseen seeds after the policy is frozen.
 
-**Development access:** The coding agent uses assigned demonstrations, public task/interface documentation, and budgeted training-rollout feedback when interaction is enabled. It has no access to privileged simulator state (ground-truth object poses or hidden task state), simulator source code, held-out evaluation data/results, or prior solutions. See the [development protocol](docs/reproducing.md#prompts-and-isolation).
+**Development access:** The coding agent uses assigned demonstrations, public task/interface documentation, and budgeted training-rollout feedback when interaction is enabled. It has no access to privileged simulator state (ground-truth object poses or hidden task state), simulator source code, or held-out evaluation data/results. Primary benchmarks start from blank programs; RoboMME-Plus explicitly adapts released regular RoboMME code, except MoveCube, which starts blank. See the [development protocol](docs/reproducing.md#prompts-and-isolation).
 
 [Download the demonstrations and configure your coding client](docs/getting_started.md),
 then choose a data path and a directory for development logs:

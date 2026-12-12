@@ -6,6 +6,7 @@ runtime. Native simulators are independent of that environment:
 | Benchmark | Python | Setup |
 |---|---|---|
 | [RoboMME](robomme/README.md) | 3.11 | `uv sync --locked --project envs/robomme --python 3.11` |
+| [RoboMME-Plus](robomme_plus/README.md) | 3.11 | `uv sync --locked --project envs/robomme_plus --python 3.11` |
 | [MIKASA-Robo](mikasa_robo/README.md) | 3.11 | `bash envs/mikasa_robo/install.sh` |
 | [RMBench](rmbench/README.md) | 3.10 | `bash envs/rmbench/install.sh` |
 | [RoboMemArena](robomemarena/README.md) | 3.10 | `uv sync --locked --project envs/robomemarena --python 3.10` |

@@ -160,9 +160,12 @@ def export_task(job):
         for record in records:
             group = src[f"episode_{record['episode']}"]
             keys = frame_keys(group)
+            difficulty = record["difficulty"]
+            if benchmark == "robomme_plus" and task == "MoveCube" and difficulty is None:
+                difficulty = "seeded"
             if (
                 int(scalar(group["setup/seed"][()])) != int(record["seed"])
-                or scalar(group["setup/difficulty"][()]) != record["difficulty"]
+                or scalar(group["setup/difficulty"][()]) != difficulty
             ):
                 raise ValueError(
                     f"Raw seed/difficulty mismatch: {task}/{record['episode']}"
@@ -188,9 +191,11 @@ def export_task(job):
             target = dst.create_group(f"episode_{episode}")
             target.attrs.update(
                 episode=episode,
-                difficulty=record["difficulty"],
+                difficulty=record["difficulty"] or "",
                 goal=str(scalar(group["setup/task_goal"][()])),
-                action_alignment="Unspecified by source; do not assume action[t] produced state[t].",
+                action_alignment=(str(scalar(group["setup/action_alignment"][()]))
+                                  if "setup/action_alignment" in group else
+                                  "Unspecified by source; do not assume action[t] produced state[t]."),
                 step_semantics="Recording frame index, not a native control-step counter.",
             )
             for camera in ("front", "wrist"):
@@ -427,7 +432,7 @@ def validate_dataset(root, verify_hashes=True):
                 count = record["frames"]
                 if (
                     int(group.attrs["episode"]) != int(record["episode"])
-                    or group.attrs["difficulty"] != record["difficulty"]
+                    or group.attrs["difficulty"] != (record["difficulty"] or "")
                     or not np.array_equal(group["step"][:], np.arange(count))
                     or group["tcp"].shape != (count, 6)
                 ):

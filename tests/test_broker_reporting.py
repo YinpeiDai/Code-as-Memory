@@ -126,6 +126,26 @@ def test_cpu_backend_is_forwarded_and_recorded_for_both_splits(run_factory, tmp_
     assert result["physics_backend"] == "cpu"
 
 
+@pytest.mark.isolation
+@pytest.mark.parametrize("split", ["train", "test"])
+def test_plus_variation_flags_reach_native_builder(run_factory, tmp_path, split):
+    class PlusAdapter(Adapter):
+        name = "robomme_plus"
+
+        def make_environment(self, metadata, task, episode, actual_split, depth, *,
+                             perceptual_variations, mechanism_variations):
+            assert actual_split == split
+            assert perceptual_variations is False and mechanism_variations is True
+            return Environment()
+
+    root = run_factory()
+    config = {**read(root / "run.json")["config"],
+              "perceptual_variations": False, "mechanism_variations": True}
+    result = execute(PlusAdapter(), tmp_path, "BinFill", 0, split,
+                     root / "tasks/BinFill/program", root / "runtime", tmp_path / "episode", config)
+    assert result["status"] == "success", result
+
+
 def test_exact_rates_partial_denominators_and_paired_efficiency():
     rows = [
         {

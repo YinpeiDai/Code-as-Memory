@@ -73,6 +73,40 @@ def test_mismatched_training_seed_is_rejected(raw, tmp_path):
         )
 
 
+def test_plus_seeded_movecube_exports_five_demos_without_private_fields(raw, tmp_path):
+    raw_data, source = raw
+    for split in ("train", "test"):
+        old = source / f"env_metadata/{split}/record_dataset_BinFill_metadata.json"
+        value = read(old)
+        if split == "train":
+            value["records"] = value["records"][:5]
+        for row in value["records"]:
+            row.update(task="MoveCube", difficulty=None)
+        write(old.with_name("record_dataset_MoveCube_metadata.json"), value)
+        old.unlink()
+    path = raw_data / "record_dataset_MoveCube.h5"
+    (raw_data / "record_dataset_BinFill.h5").rename(path)
+    with h5py.File(path, "a") as h:
+        for key in list(h):
+            if int(key.split("_")[1]) >= 5:
+                del h[key]
+                continue
+            h[key + "/setup/difficulty"][...] = "seeded"
+            h[key].create_dataset("setup/action_alignment", data="observation precedes action")
+            h[key].create_dataset("setup/episode_metadata", data="PRIVATE_VARIATION_DETAILS")
+    output = tmp_path / "plus"
+    extract(raw_data, output, benchmark="robomme_plus", benchmark_source=source,
+            count="all", workers=1, videos=False)
+    manifest = validate_dataset(output)
+    assert len(manifest["tasks"]["MoveCube"]["episodes"]) == 5
+    with h5py.File(output / "h5/record_dataset_MoveCube.h5") as h:
+        assert len(h) == 5
+        assert h["episode_0"].attrs["action_alignment"] == "observation precedes action"
+        names = []
+        h.visit(names.append)
+        assert not any(any(s in p for s in ("seed", "subgoal", "oracle", "episode_metadata")) for p in names)
+
+
 def test_external_links_are_rejected(dataset, tmp_path):
     root, _ = dataset
     path = root / "h5/record_dataset_BinFill.h5"

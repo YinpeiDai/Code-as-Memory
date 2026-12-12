@@ -1,0 +1,678 @@
+"""MoveCube policy: imitate the manner shown in the task video (tool push / ball roll / pick-place / gripper push)."""
+
+BASE_XY = (-0.615, 0.0)       # Panda base (ManiSkill convention); used only for reach heuristics
+REACH_MAX = 0.78
+CUBE_HALF = 0.02
+DONE_TOL = 0.005
+
+
+def _yaw_rep(psi):
+    """Representative of yaw (mod 2pi) inside the joint-7-feasible window, or None."""
+    lo, hi = -1.95, 3.5
+    best = None
+    for k in (-2, -1, 0, 1, 2):
+        v = psi + 2 * math.pi * k
+        if lo <= v <= hi:
+            m = min(v - lo, hi - v)
+            if best is None or m > best[1]:
+                best = (v, m)
+    return best
+
+
+def _reach(xy):
+    return math.hypot(xy[0] - BASE_XY[0], xy[1] - BASE_XY[1])
+
+
+def _rot(a, v):
+    c, s = math.cos(a), math.sin(a)
+    return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1]])
+
+
+def _footprint(tcp, theta, m):
+    """World xy points covered by the held tool (shaft + end) for TCP xy and tool angle theta."""
+    pts = []
+    s = 0.04
+    while s < m["s_tip"] - 0.03:
+        pts.append(tcp + _rot(theta, (s, m["shaft_w"])))
+        s += 0.025
+    for w in np.linspace(m["lat_min"], m["lat_max"], 4):
+        for ss in (m["s_tip"] - 0.035, m["s_tip"] - 0.005):
+            pts.append(tcp + _rot(theta, (ss, float(w))))
+    return np.array(pts)
+
+
+def _collision_cost(tcp, theta, m, obst, push_z):
+    if obst is None or len(obst) == 0:
+        return 0.0
+    O = obst
+    fp = _footprint(tcp, theta, m) if m["s_tip"] > 0.05 else np.zeros((0, 2))
+    cost = 0.0
+    if len(fp):
+        d2 = ((fp[:, None, :] - O[None, :, :2]) ** 2).sum(-1)
+        dmin = float(np.sqrt(d2.min()))
+        if dmin < 0.025:
+            cost += 2.0 + 40.0 * (0.025 - dmin)
+    lowo = O[O[:, 2] > push_z - 0.01]
+    if len(lowo):
+        df = float(np.sqrt(((lowo[:, :2] - tcp[None, :]) ** 2).sum(-1).min()))
+        if df < 0.035:
+            cost += 2.0 + 40.0 * (0.035 - df)
+    tall = O[O[:, 2] > push_z + 0.025]
+    if len(tall):
+        dt = float(np.sqrt(((tall[:, :2] - tcp[None, :]) ** 2).sum(-1).min()))
+        if dt < 0.07:
+            cost += 2.0 + 40.0 * (0.07 - dt)
+    return cost
+
+
+def _side_range(m):
+    end_len = 0.06 if m["end_w"] > 0.04 else 0.035
+    lo = max(m.get("s_low", 0.0) + 0.03, 0.10)
+    hi = m["s_tip"] - end_len - 0.02
+    return lo, hi
+
+
+def _candidates(m, d):
+    ang = math.atan2(d[1], d[0])
+    out = []
+    long_tool = m["s_tip"] > 0.05
+    if not long_tool:
+        for k in range(4):
+            out.append({"mode": "tip", "theta": ang + k * math.pi / 2, "contact": (m["s_tip"], 0.0), "pref": 0.0, "lat_tol": 0.012})
+        return out
+    tip_pref = 0.25 if m["end_w"] < 0.04 else 0.1
+    for alpha in (0.0, 0.3, -0.3, 0.6, -0.6):
+        sc, wc = m["s_tip"], m["l_tip"]
+        if abs(alpha) > 0.05 and m["end_w"] > 0.04:
+            sc = sc - 0.004
+            wc = m["lat_min"] if alpha > 0 else m["lat_max"]
+        lt = 0.012 + 0.4 * max(0.0, m["end_w"] - 0.03)
+        out.append({"mode": "tip", "theta": ang + alpha, "contact": (sc, wc), "pref": tip_pref + abs(alpha), "lat_tol": lt})
+    hk = m.get("hook")
+    if hk:
+        out.append({"mode": "pull", "theta": ang + math.pi, "contact": (hk["s_in"], hk["w"]), "pref": 0.0,
+                    "lat_tol": hk["tol"], "gap": max(0.03, hk["s_in"] - hk["s_arm"] + 0.02)})
+    lo, hi = _side_range(m)
+    if hi - lo > 0.03:
+        for frac in (0.5, 0.25, 0.75):
+            sc = lo + frac * (hi - lo)
+            tol = min(sc - lo, hi - sc) + 0.012
+            for sign in (1, -1):
+                out.append({"mode": "side", "theta": ang - sign * math.pi / 2,
+                            "contact": (sc, m["shaft_w"] + sign * 0.006), "pref": 0.05 * abs(frac - 0.5) * 4,
+                            "lat_tol": tol, "sign": sign})
+    return out
+
+
+def _plan_push(c, g, m, obst=None, push_z=0.02, banned=None):
+    """Pick the push candidate (tool pose) with the lowest reach/yaw/collision/preference cost.
+
+    banned: list of modes whose previous leg did not move the cube (penalised)."""
+    e = np.array(g) - np.array(c)
+    dist = float(np.linalg.norm(e))
+    d = e / max(dist, 1e-9)
+    O = np.array(obst, dtype=float) if obst else None
+    if O is not None and len(O):
+        keep = (np.linalg.norm(O[:, :2] - np.array(c)[None, :], axis=1) > 0.04) & \
+               (np.linalg.norm(O[:, :2] - np.array(g)[None, :], axis=1) > 0.04)
+        O = O[keep]
+    best = None
+    for cand in _candidates(m, d):
+        theta = cand["theta"]
+        psi = theta - m["phi"]
+        rep = _yaw_rep(psi)
+        off = _rot(theta, cand["contact"])
+        t0 = np.array(c) - d * (CUBE_HALF + cand.get("gap", 0.03)) - off
+        t1 = np.array(g) - d * CUBE_HALF - off
+        cost = cand["pref"]
+        if banned:
+            cost += 1.5 * banned.count(cand["mode"])
+        cost += 10.0 if rep is None else max(0.0, 0.4 - rep[1]) * 2.0
+        for t in (t0, t1):
+            r = _reach(t)
+            if r > REACH_MAX:
+                cost += 5.0 + 20 * (r - REACH_MAX)
+            if r < 0.24:
+                cost += 5.0 + 20 * (0.24 - r)
+        if O is not None and len(O):
+            cost += _collision_cost(t0, theta, m, O, push_z)
+            cost += _collision_cost(0.5 * (t0 + t1), theta, m, O, push_z) * 0.7
+            cost += _collision_cost(t1, theta, m, O, push_z) * 0.7
+        if best is None or cost < best["cost"]:
+            best = {"cost": cost, "mode": cand["mode"], "theta": theta, "psi": rep[0] if rep else psi,
+                    "contact": list(cand["contact"]), "lat_tol": cand["lat_tol"],
+                    "start": t0.tolist(), "end": t1.tolist(), "d": d.tolist(), "dist": dist}
+    return best
+
+
+def _target_xy(scene, memory):
+    if memory.get("target"):
+        return memory["target"]
+    if scene["target"]:
+        return scene["target"]["xy"]
+    return None
+
+
+def _select_tool(scene, ref):
+    if not scene["tools"]:
+        return None
+    if ref is None:
+        return scene["tools"][0]
+    return min(scene["tools"], key=lambda t: _tool_distance(ref, t))
+
+
+def _grasp_plan(tool, cube, target, obst=None):
+    """Grasp pose for a tool handle; choose the 180-degree option that keeps the later push feasible."""
+    hax = tool["handle_axis"] if tool["handle_elong"] > 2.6 or tool["slate_frac"] > 0.5 else tool["axis"]
+    a = math.atan2(hax[1], hax[0])
+    gz = tool["handle_top"] - (0.017 if tool["slate_frac"] > 0.5 else 0.011)
+    gz = max(gz, 0.012)
+    best = None
+    for k in (0, 1):
+        psi = a + k * math.pi
+        rep = _yaw_rep(psi)
+        if rep is None:
+            continue
+        model = _tool_model(tool, [tool["handle"][0], tool["handle"][1]], psi)
+        score = min(rep[1], 0.5)
+        if cube is not None and target is not None:
+            pl = _plan_push(cube, target, model, obst, gz + 0.004)
+            score = score - pl["cost"]
+        if best is None or score > best[0]:
+            best = (score, rep[0])
+    if best is None:
+        return None
+    return {"x": tool["handle"][0], "y": tool["handle"][1], "z": gz, "yaw": best[1]}
+
+
+def _tool_model(tool, gxy, gyaw):
+    """Tool geometry in the gripper frame (s along tool axis from the grasp point, w lateral)."""
+    ax = np.array(tool["axis"])
+    lat = np.array([-ax[1], ax[0]])
+    hc = np.array(tool["handle"])
+    dg = np.array(gxy) - hc
+    ds, dw = float(dg @ ax), float(dg @ lat)
+    tool_ang = math.atan2(ax[1], ax[0])
+    phi = _wrap(tool_ang - gyaw)
+    return {"s_tip": float(tool["smax"] - ds), "l_tip": float(tool["tip_lat"] - dw),
+            "lat_min": float(tool["tip_lat_min"] - dw), "lat_max": float(tool["tip_lat_max"] - dw),
+            "shaft_w": float(tool.get("shaft_w", 0.0) - dw), "s_low": float(tool.get("s_low", 0.0) - ds),
+            "end_w": float(tool["end_width"]), "phi": float(phi), "hook": _hook_model(tool, ds, dw)}
+
+
+def _hook_model(tool, ds, dw):
+    h = tool.get("hook")
+    if not h:
+        return None
+    sw = tool.get("shaft_w", 0.0)
+    inner = h["w_out"] - 0.012
+    wp = 0.5 * (0.006 + inner)
+    return {"s_in": float(tool["smax"] - 0.012 - ds), "s_arm": float(h["s_arm"] - ds),
+            "w": float(sw + h["side"] * wp - dw), "tol": float(max(0.004, (inner - 0.006) / 2 - 0.02))}
+
+
+def _grasp_from_frames(frames):
+    """TCP pose where the gripper closed during the previous action."""
+    prev = None
+    for f in frames:
+        w = float(np.sum(f.fingers))
+        if prev is not None and prev > 0.075 and w <= 0.075:
+            t = np.asarray(f.tcp, dtype=float)
+            return [float(t[0]), float(t[1]), float(t[2]), float(t[5])]
+        prev = w
+    t = np.asarray(frames[-1].tcp, dtype=float)
+    return [float(t[0]), float(t[1]), float(t[2]), float(t[5])]
+
+
+def _mem_defaults(memory):
+    m = {}
+    for k in ("stage", "manner", "ref_tool", "target", "model", "grasp", "attempts", "log", "ramp_top", "video", "obstacles"):
+        m[k] = memory.get(k) if isinstance(memory, dict) else None
+    if m["attempts"] is None:
+        m["attempts"] = 0
+    if m["log"] is None:
+        m["log"] = ""
+    return m
+
+
+def _logline(mem, s):
+    mem["log"] = (mem["log"] + " | " + s)[-1500:]
+
+
+def perceive_decide(obs, goal, memory, last):
+    """Analyse the video once, perceive the scene, and pick the next action for the inferred manner."""
+    mem = _mem_defaults(memory)
+    cur = obs.current
+    if mem["stage"] is None:
+        va = _analyse_video(obs.frames)
+        mem["manner"] = va["manner"]
+        rt = va["ref_tool"]
+        mem["ref_tool"] = None if rt is None else {k: rt[k] for k in ("slate_frac", "length", "end_width", "end_z")}
+        inf = va["info"]
+        mem["video"] = "manner=%s width=%s dcube=%s dtool=%s dball=%s n=%s" % (
+            va["manner"], _fmt(inf.get("width")), _fmt(inf.get("dcube")), _fmt(inf.get("dtool")),
+            _fmt(inf.get("dball")), inf.get("n_video"))
+        mem["stage"] = "plan"
+        if mem["manner"] == "unknown":
+            mem["manner"] = "tool"
+    scene = _scene(cur)
+    if mem["target"] is None and scene["target"] is not None:
+        mem["target"] = scene["target"]["xy"]
+    if scene["ramp"] is not None:
+        mem["ramp_top"] = scene["ramp"]["ztop_all"]
+    target = _target_xy(scene, mem)
+    cube = scene["cube"]["xy"] if scene["cube"] else None
+    if cube is not None and target is not None:
+        _logline(mem, "s=%s cube=(%.3f,%.3f) err=%.3f" % (mem["stage"], cube[0], cube[1],
+                                                          math.hypot(cube[0] - target[0], cube[1] - target[1])))
+    manner = mem["manner"]
+    mem["attempts"] = int(mem["attempts"]) + 1
+    if mem["attempts"] > 38 or cube is None or target is None:
+        return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 20}}}
+    clear_z = max(0.15, (mem["ramp_top"] or 0.0) + 0.06)
+    if manner == "pick_place":
+        return {"memory": mem, "act": {"tool": "act_pick_place", "args": {
+            "cube": cube, "cube_yaw": scene["cube"]["yaw"], "target": target, "clear_z": clear_z}}}
+    if manner == "gripper_push":
+        model = {"s_tip": 0.012, "l_tip": 0.0, "lat_min": -0.01, "lat_max": 0.01, "end_w": 0.02, "phi": 0.0,
+                 "shaft_w": 0.0, "s_low": 0.0}
+        return {"memory": mem, "act": {"tool": "act_push", "args": {
+            "target": target, "model": model, "push_z": 0.018, "lift_z": 0.10, "close_first": True, "obstacles": []}}}
+    if manner == "ball":
+        if mem["stage"] in ("plan", "ball"):
+            ball = scene["ball"]
+            ramp = scene["ramp"]
+            if ball is None or ramp is None:
+                return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 10}}}
+            mem["stage"] = "ball"
+            plan = _ball_plan(cube, target, ramp)
+            _logline(mem, "ballplan rel=(%.3f,%.3f,%.3f) h=%.3f" % (plan["x"], plan["y"], plan["z"], plan["h"]))
+            return {"memory": mem, "act": {"tool": "act_ball_roll", "args": {
+                "ball": ball["xyz"], "release": [plan["x"], plan["y"], plan["z"]], "fall": ramp["fall"],
+                "clear_z": max(clear_z, ramp["ztop_all"] + 0.08)}}}
+        return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 10}}}
+    # ---- tool manner ----
+    width = float(np.sum(cur.fingers))
+    holding = 0.008 < width < 0.07
+    if mem["stage"] == "grasping":
+        if holding:
+            g = _grasp_from_frames(obs.frames)
+            mem["grasp"] = g
+            tool = mem["model"]
+            model = _tool_model(tool, g[:2], g[3])
+            model["grasp_z"] = g[2]
+            mem["model"] = {"tool": tool, "m": model}
+            mem["stage"] = "push"
+            _logline(mem, "grasped w=%.3f s=%.3f l=%.3f phi=%.2f" % (width, model["s_tip"], model["l_tip"], model["phi"]))
+        else:
+            mem["stage"] = "plan"
+            _logline(mem, "grasp failed w=%.3f" % width)
+            print("[policy] grasp failed", width)
+            return {"memory": mem, "act": {"tool": "act_release", "args": {"lift": 0.12}}}
+    if mem["stage"] == "push":
+        if not holding:
+            mem["stage"] = "plan"
+            _logline(mem, "tool lost w=%.3f" % width)
+            print("[policy] tool lost", width)
+            return {"memory": mem, "act": {"tool": "act_release", "args": {"lift": 0.15}}}
+        m = mem["model"]["m"]
+        upd = _parse_list(last, "model_upd")
+        if upd is not None and len(upd) == 5 and isinstance(last, str) and last.startswith("act_push"):
+            m["s_tip"], m["l_tip"], m["lat_min"], m["lat_max"], m["shaft_w"] = upd
+        err = math.hypot(cube[0] - target[0], cube[1] - target[1])
+        if err < DONE_TOL + 0.001:
+            _logline(mem, "at target, err=%.4f" % err)
+            if mem["log"].count("at target") >= 2:
+                return {"memory": mem, "act": {"tool": "act_release", "args": {"lift": 0.12}}}
+            return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 15}}}
+        gz = m["grasp_z"]
+        return {"memory": mem, "act": {"tool": "act_push", "args": {
+            "target": target, "model": {k: m.get(k) for k in ("s_tip", "l_tip", "lat_min", "lat_max", "end_w", "phi", "shaft_w", "s_low", "hook")},
+            "push_z": gz + 0.004, "lift_z": max(gz + 0.12, clear_z), "obstacles": mem["obstacles"] or []}}}
+    # plan: choose and grasp the tool
+    tool = _select_tool(scene, mem["ref_tool"])
+    if tool is None:
+        return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 10}}}
+    obst = _obstacles(scene, tool["comp"])
+    mem["obstacles"] = obst
+    gp = _grasp_plan(tool, cube, target, obst)
+    if gp is None:
+        return {"memory": mem, "act": {"tool": "act_wait", "args": {"steps": 10}}}
+    mem["model"] = {k: v for k, v in tool.items()}
+    mem["stage"] = "grasping"
+    _logline(mem, "grasp tool at (%.3f,%.3f,%.3f) yaw=%.2f L=%.3f" % (gp["x"], gp["y"], gp["z"], gp["yaw"], tool["length"]))
+    print("[policy] grasp", gp, "tool L=%.3f endw=%.3f slate=%.2f" % (tool["length"], tool["end_width"], tool["slate_frac"]))
+    return {"memory": mem, "act": {"tool": "act_grasp", "args": {
+        "x": gp["x"], "y": gp["y"], "z": gp["z"], "yaw": gp["yaw"], "approach_z": max(gp["z"] + 0.10, clear_z)}}}
+
+
+def _parse_list(text, key):
+    """Extract a JSON number list after "key": from a tool result string."""
+    if not isinstance(text, str):
+        return None
+    i = text.find('"' + key + '": [')
+    if i < 0:
+        return None
+    j = text.find("[", i)
+    k = text.find("]", j)
+    if j < 0 or k < 0:
+        return None
+    out = []
+    for tok in text[j + 1:k].split(","):
+        tok = tok.strip()
+        if not tok:
+            continue
+        try:
+            out.append(float(tok))
+        except ValueError:
+            return None
+    return out
+
+
+def _fmt(v):
+    return "None" if v is None else ("%.3f" % v if isinstance(v, float) else str(v))
+
+
+def _ball_plan(cube, target, ramp):
+    """Release point on the ramp along the ball's fall line through the cube."""
+    f = np.array(ramp["fall"])
+    lat = np.array([-f[1], f[0]])
+    c = np.array(cube)
+    g = np.array(target)
+    wc = float(c @ lat)
+    wt = float(g @ lat)
+    steer = max(-0.015, min(0.015, -0.27 * (wt - wc)))
+    w_rel = wc + steer
+    w_lo, w_hi = ramp["w_range"]
+    w_rel = max(w_lo + 0.025, min(w_hi - 0.025, w_rel)) if w_hi - w_lo > 0.06 else 0.5 * (w_lo + w_hi)
+    D = float(np.linalg.norm(g - c))
+    h = max(0.03, min(0.075, D / 3.6))
+    slope = ramp["slope"]
+    h = min(h, ramp["top"] - 0.02)
+    # along-fall coordinate where ramp surface height = h (surface decreases along f)
+    s_lo, s_hi = ramp["s_range"]
+    # z(s) along the line w = w_rel: evaluate at two s values
+    p_lo = f * s_lo + lat * w_rel
+    p_hi = f * s_hi + lat * w_rel
+    z_lo = _ramp_z(ramp, p_lo)
+    z_hi = _ramp_z(ramp, p_hi)
+    if abs(z_lo - z_hi) < 1e-6:
+        s_rel = 0.5 * (s_lo + s_hi)
+    else:
+        s_rel = s_lo + (h - z_lo) * (s_hi - s_lo) / (z_hi - z_lo)
+    s_rel = max(s_lo + 0.02, min(s_hi - 0.02, s_rel))
+    p = f * s_rel + lat * w_rel
+    zs = _ramp_z(ramp, p)
+    return {"x": float(p[0]), "y": float(p[1]), "z": float(zs + 0.026), "h": float(zs)}
+
+
+# ---------------------------------------------------------------- act tools
+
+def act_wait(robot, steps=10):
+    """Hold the current pose for a few steps (used when perception is missing)."""
+    st = _state(robot, 1.0 if _fingers(robot) > 0.075 else -1.0)
+    _hold(robot, st, int(steps))
+    return {"waited": int(steps), "fingers": _fingers(robot)}
+
+
+def act_release(robot, lift=0.12):
+    """Open the gripper, then lift straight up by `lift` metres."""
+    st = _state(robot, 1.0)
+    _hold(robot, st, 12, 1.0)
+    c = st["cmd"]
+    _move(robot, st, [c[0], c[1], min(0.35, c[2] + lift)], grip=1.0)
+    return {"released": True, "tcp": list(np.asarray(robot.now().tcp, dtype=float))}
+
+
+def act_grasp(robot, x, y, z, yaw, approach_z=0.15):
+    """Open, move above (x,y), rotate to yaw, descend to z, close, then lift by 0.12 m. Returns finger width."""
+    st = _state(robot, 1.0)
+    c = st["cmd"]
+    yaw_u = _choose_yaw(st, robot, yaw)
+    if c[2] < approach_z - 0.01:
+        _move(robot, st, [c[0], c[1], approach_z], grip=1.0)
+    _move(robot, st, [x, y, approach_z], yaw=yaw_u, grip=1.0, vmax=0.01)
+    _move(robot, st, [x, y, z + 0.03], grip=1.0, vmax=0.006)
+    _move(robot, st, [x, y, z], grip=1.0, vmax=0.003, settle_max=30)
+    _hold(robot, st, 18, -1.0)
+    w_closed = _fingers(robot)
+    _move(robot, st, [x, y, z + 0.12], grip=-1.0, vmax=0.005)
+    _hold(robot, st, 5)
+    return {"fingers_closed": w_closed, "fingers_lifted": _fingers(robot), "steps": st["n"]}
+
+
+def act_pick_place(robot, cube, cube_yaw, target, clear_z=0.15):
+    """Pick the cube (top-down, yaw aligned to faces), carry it and place it on the target."""
+    st = _state(robot, 1.0)
+    yaw_u = st["cmd"][3]
+    best = None
+    for k in range(4):
+        cand = _choose_yaw(st, robot, cube_yaw + k * math.pi / 2)
+        if best is None or abs(cand - yaw_u) < abs(best - yaw_u):
+            best = cand
+    c = st["cmd"]
+    _move(robot, st, [c[0], c[1], max(c[2], clear_z)], grip=1.0)
+    _move(robot, st, [cube[0], cube[1], clear_z], yaw=best, grip=1.0, vmax=0.01)
+    _move(robot, st, [cube[0], cube[1], 0.05], grip=1.0, vmax=0.006)
+    _move(robot, st, [cube[0], cube[1], 0.02], grip=1.0, vmax=0.003)
+    _hold(robot, st, 18, -1.0)
+    w = _fingers(robot)
+    _move(robot, st, [cube[0], cube[1], clear_z], grip=-1.0, vmax=0.006)
+    _move(robot, st, [target[0], target[1], clear_z], grip=-1.0, vmax=0.008)
+    _move(robot, st, [target[0], target[1], 0.04], grip=-1.0, vmax=0.004)
+    _move(robot, st, [target[0], target[1], 0.026], grip=-1.0, vmax=0.002)
+    _hold(robot, st, 15, 1.0)
+    _move(robot, st, [target[0], target[1], 0.2], grip=1.0, vmax=0.006)
+    _hold(robot, st, 20)
+    return {"fingers_on_cube": w, "steps": st["n"]}
+
+
+def act_ball_roll(robot, ball, release, fall, clear_z=0.2):
+    """Grasp the ball, carry it above the ramp release point, open the gripper and retreat upward."""
+    st = _state(robot, 1.0)
+    yaw = math.atan2(fall[1], fall[0])
+    yaw_u = _choose_yaw(st, robot, yaw)
+    alt = _choose_yaw(st, robot, yaw + math.pi)
+    if abs(alt - st["cmd"][3]) < abs(yaw_u - st["cmd"][3]):
+        yaw_u = alt
+    c = st["cmd"]
+    bz = max(0.015, min(0.03, ball[2]))
+    _move(robot, st, [c[0], c[1], max(c[2], 0.15)], grip=1.0)
+    _move(robot, st, [ball[0], ball[1], 0.15], yaw=yaw_u, grip=1.0, vmax=0.01)
+    _move(robot, st, [ball[0], ball[1], bz + 0.04], grip=1.0, vmax=0.006)
+    _move(robot, st, [ball[0], ball[1], bz], grip=1.0, vmax=0.003)
+    _hold(robot, st, 18, -1.0)
+    w = _fingers(robot)
+    _move(robot, st, [ball[0], ball[1], clear_z], grip=-1.0, vmax=0.006)
+    # measure ball offset relative to TCP while held
+    b = _ball(robot.now())
+    tcp = np.asarray(robot.now().tcp, dtype=float)
+    off = [0.0, 0.0]
+    if b is not None and abs(b["xyz"][0] - tcp[0]) < 0.03 and abs(b["xyz"][1] - tcp[1]) < 0.03:
+        off = [b["xyz"][0] - tcp[0], b["xyz"][1] - tcp[1]]
+    rx, ry = release[0] - off[0], release[1] - off[1]
+    _move(robot, st, [rx, ry, clear_z], grip=-1.0, vmax=0.008)
+    _move(robot, st, [rx, ry, release[2] + 0.03], grip=-1.0, vmax=0.005)
+    _move(robot, st, [rx, ry, release[2]], grip=-1.0, vmax=0.002, settle_max=30)
+    _hold(robot, st, 8, -1.0)
+    # open and retreat straight up quickly
+    c = st["cmd"]
+    for i in range(4):
+        _send(robot, st, c[0], c[1], c[2], c[3], 1.0)
+    for i in range(30):
+        _send(robot, st, c[0], c[1], c[2] + 0.006 * (i + 1), c[3], 1.0)
+    _hold(robot, st, 60, 1.0)
+    cb = _cube_only(robot.now())
+    return {"fingers_on_ball": w, "ball_offset": off, "cube_after": cb["xy"] if cb else None, "steps": st["n"]}
+
+
+def _cube_obs(robot, last_xy):
+    f = robot.now()
+    cb = _cube_only(f)
+    if cb is not None and cb["n"] >= 25:
+        return cb["xy"], cb["n"]
+    cw = _cube_only(f, "wrist") if getattr(f, "wrist_depth", None) is not None else None
+    if cw is not None and cw["n"] >= 30:
+        return cw["xy"], -cw["n"]
+    if cb is not None:
+        return cb["xy"], cb["n"]
+    return last_xy, 0
+
+
+def _calibrate_tip(robot, st, model, pl, c, g, obst, push_z):
+    """Measure the held tool's contact region with the front camera; update model in place."""
+    _hold(robot, st, 3)
+    f = robot.now()
+    mt = np.asarray(f.tcp, dtype=float)
+    th = float(mt[5]) + model["phi"]
+    pred = mt[:2] + _rot(th, pl["contact"])
+    meas = _measure_tip(f, pred.tolist(), pl["d"], mt[:2].tolist(), 0.04 if pl["mode"] == "side" else 0.07)
+    if meas is None:
+        return {"note": "cal none", "moved": False}
+    diff = np.array(meas[:2]) - pred
+    if float(np.linalg.norm(diff)) > 0.035:
+        return {"note": "cal reject %.3f" % float(np.linalg.norm(diff)), "moved": False}
+    loc = _rot(-th, diff)
+    if pl["mode"] == "side":
+        model["shaft_w"] = float(model["shaft_w"] + 0.9 * (diff @ _rot(th, (0.0, 1.0))))
+    else:
+        model["s_tip"] = float(model["s_tip"] + 0.6 * loc[0])
+        model["l_tip"] = float(model["l_tip"] + 0.9 * loc[1])
+        model["lat_min"] = float(model["lat_min"] + 0.9 * loc[1])
+        model["lat_max"] = float(model["lat_max"] + 0.9 * loc[1])
+    npl = _plan_push(c.tolist(), g.tolist(), model, obst, push_z)
+    moved = float(np.linalg.norm(np.array(npl["start"]) - np.array(pl["start"]))) > 0.004 or npl["mode"] != pl["mode"] \
+        or abs(_wrap(npl["theta"] - pl["theta"])) > 1e-3
+    return {"note": "cal %s ds=%.3f dl=%.3f" % (pl["mode"], loc[0], loc[1]), "moved": moved, "plan": npl}
+
+
+def act_push(robot, target, model, push_z, lift_z, close_first=False, obstacles=None, max_legs=6):
+    """Closed-loop push of the cube to `target` with the held tool (or the closed gripper).
+
+    model: tool geometry in the gripper frame (s_tip/l_tip front point, shaft_w, phi = tool-axis minus TCP yaw).
+    Each leg: plan a tool pose (tip or side contact) avoiding obstacles, place it behind the cube,
+    calibrate the contact with the camera, then drive the contact toward a point just inside the cube's rear face."""
+    st = _state(robot, -1.0)
+    g = np.array(target, dtype=float)
+    obst = obstacles or []
+    if close_first:
+        _hold(robot, st, 12, -1.0)
+    c_xy, _ = _cube_obs(robot, None)
+    report = []
+    low_hover = push_z + 0.055
+    banned = []
+    for leg in range(max_legs):
+        if st["n"] > 1250:
+            break
+        c_xy, nobs = _cube_obs(robot, c_xy)
+        if c_xy is None:
+            break
+        c = np.array(c_xy)
+        dist = float(np.linalg.norm(g - c))
+        if dist < DONE_TOL:
+            report.append("done %.4f" % dist)
+            break
+        pl = _plan_push(c.tolist(), g.tolist(), model, obst, push_z, banned)
+        psi = _choose_yaw(st, robot, pl["psi"])
+        start = np.array(pl["start"])
+        c_leg0 = c.copy()
+        report.append("leg%d %s th=%.2f d=(%.2f,%.2f) dist=%.3f cost=%.2f" % (leg, pl["mode"], pl["theta"], pl["d"][0], pl["d"][1], dist, pl["cost"]))
+        cur = st["cmd"]
+        near = float(np.linalg.norm(np.array(cur[:2]) - start)) < 0.12 and abs(_wrap(psi - cur[3])) < 0.3
+        hover = low_hover if (near and leg > 0) else lift_z
+        if cur[2] < hover - 0.01:
+            _move(robot, st, [cur[0], cur[1], hover], vmax=0.01)
+        _move(robot, st, [start[0], start[1], hover], yaw=psi, vmax=0.011, wmax=0.04)
+        _move(robot, st, [start[0], start[1], push_z + 0.035], vmax=0.01)
+        _move(robot, st, [start[0], start[1], push_z], vmax=0.003, settle_max=15)
+        if model["s_tip"] > 0.05 and pl["mode"] != "pull":
+            cal = _calibrate_tip(robot, st, model, pl, c, g, obst, push_z)
+            report.append(cal["note"])
+            if cal["moved"]:
+                pl = cal["plan"]
+                psi = _choose_yaw(st, robot, pl["psi"])
+                st2 = np.array(pl["start"])
+                _move(robot, st, [st["cmd"][0], st["cmd"][1], push_z + 0.012], vmax=0.003)
+                _move(robot, st, [st2[0], st2[1], push_z + 0.012], yaw=psi, vmax=0.004, wmax=0.03)
+                _move(robot, st, [st2[0], st2[1], push_z], vmax=0.003, settle_max=10)
+        d = np.array(pl["d"])
+        pen = 0.006
+        stall = 0
+        last_c = c.copy()
+        result = "budget"
+        best_dist = dist
+        best_it = 0
+        for it in range(500):
+            if st["n"] > 1400:
+                break
+            if it % 2 == 0:
+                cx, nobs = _cube_obs(robot, c.tolist())
+                c = np.array(cx)
+            e = g - c
+            dist = float(np.linalg.norm(e))
+            if dist < DONE_TOL:
+                result = "reached %.4f" % dist
+                break
+            if dist < best_dist - 0.002:
+                best_dist, best_it = dist, it
+            elif it - best_it > 70:
+                result = "no progress %.3f" % dist
+                break
+            dcur = e / max(dist, 1e-9)
+            mt = np.asarray(robot.now().tcp, dtype=float)
+            tcp = mt[:2]
+            off = _rot(float(mt[5]) + model["phi"], pl["contact"])
+            contact = tcp + off
+            rel = c - contact
+            along = float(rel @ dcur)
+            lat = float(rel @ np.array([-dcur[1], dcur[0]]))
+            ang_err = math.acos(max(-1.0, min(1.0, float(dcur @ d))))
+            if dist > 0.02 and (ang_err > 0.35 or abs(lat) > pl["lat_tol"] or along < CUBE_HALF - 0.04):
+                result = "replan lat=%.3f ang=%.2f along=%.3f" % (lat, ang_err, along)
+                break
+            if (g - c) @ d < -0.004:
+                result = "overshoot"
+                break
+            if it % 10 == 0:
+                moved = float(np.linalg.norm(c - last_c))
+                if moved < 0.001 and along < CUBE_HALF + 0.004:
+                    stall += 1
+                    if stall >= 2:
+                        pen = min(0.035, pen + 0.004)
+                else:
+                    stall = 0
+                last_c = c.copy()
+            if pl["mode"] == "side":
+                # keep the cube where it is along the shaft; only push along dcur
+                goal_contact = contact + dcur * (along - (CUBE_HALF - pen))
+            else:
+                goal_contact = c - dcur * (CUBE_HALF - pen)
+            final_contact = g - dcur * (CUBE_HALF - pen)
+            if (goal_contact - final_contact) @ dcur > 0:
+                goal_contact = goal_contact - dcur * float((goal_contact - final_contact) @ dcur)
+            delta = goal_contact - contact
+            v = min(0.004, max(0.0012, 0.35 * dist))
+            nd = float(np.linalg.norm(delta))
+            if nd > v:
+                delta = delta * (v / nd)
+            nt = tcp + delta
+            _send(robot, st, nt[0], nt[1], push_z, psi, st["grip"])
+        report.append(result + " n=%d" % st["n"])
+        if float(np.linalg.norm(c - c_leg0)) < 0.006:
+            banned.append(pl["mode"])
+        if result.startswith("reached"):
+            _hold(robot, st, 12)
+            c_xy, _ = _cube_obs(robot, c.tolist())
+            if float(np.linalg.norm(g - np.array(c_xy))) < DONE_TOL + 0.002:
+                break
+        # retract along -d a little, then hover just above the cube height
+        cur = st["cmd"]
+        back = np.array(cur[:2]) - d * 0.025
+        _move(robot, st, [back[0], back[1], push_z + 0.004], vmax=0.004)
+        _move(robot, st, [back[0], back[1], low_hover], vmax=0.008)
+        c_xy = c.tolist()
+    cf, _ = _cube_obs(robot, c_xy)
+    print("[act_push]", report, "steps", st["n"])
+    return {"model_upd": [model["s_tip"], model["l_tip"], model["lat_min"], model["lat_max"], model["shaft_w"]],
+            "cube": cf, "err": float(np.linalg.norm(g - np.array(cf))) if cf else None,
+            "fingers": _fingers(robot), "steps": st["n"], "legs": report[-12:]}

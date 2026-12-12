@@ -61,6 +61,7 @@ def doctor(simulator=False, benchmark=None):
             try:
                 python = simulator_python(get_adapter(name))
                 required = {"robomme": ["torch", "sapien", "mani_skill", "robomme"],
+                            "robomme_plus": ["torch", "sapien", "mani_skill", "robomme_plus"],
                             "mikasa_robo": ["torch", "sapien", "mani_skill"],
                             "rmbench": ["torch", "sapien", "curobo"],
                             "robomemarena": ["torch", "robosuite", "mujoco"]}[name]

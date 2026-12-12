@@ -74,7 +74,8 @@ class RunConfig:
     training_seed_policy: str = "demo_cycle"
     depth: bool = True
     builtin_demo: bool = True
-    perceptual_variations: bool = False
+    perceptual_variations: bool | None = None
+    mechanism_variations: bool | None = None
     max_decisions: int = 40
     max_action_steps: int = 1500
     policy_timeout: int = 1800
@@ -86,6 +87,14 @@ class RunConfig:
     suite: str | None = None
 
     def __post_init__(self):
+        for name in ("perceptual_variations", "mechanism_variations"):
+            value = getattr(self, name)
+            if value is None:
+                object.__setattr__(self, name, self.benchmark == "robomme_plus")
+            elif type(value) is not bool:
+                raise ValueError(f"{name} must be a boolean")
+        if self.mechanism_variations and self.benchmark != "robomme_plus":
+            raise ValueError("Mechanism variations require RoboMME-Plus")
         if self.suite is not None:
             spec = COMPARISON_SUITES.get(self.suite)
             if spec is None or spec["benchmark"] != self.benchmark:

@@ -17,7 +17,7 @@ from cam.io import read, write
 from cam.config import COMPARISON_SUITES
 from cam.reporting.costs import PRICING_SOURCE, estimate_requests
 
-BENCHMARKS = ("robomme", "mikasa_robo", "rmbench", "robomemarena")
+BENCHMARKS = ("robomme", "robomme_plus", "mikasa_robo", "rmbench", "robomemarena")
 BEST_SETTINGS = {"robomme": "demo_only_25", "mikasa_robo": "demo_interaction_50",
                  "rmbench": "demo_only_50", "robomemarena": "demo_interaction_50"}
 SKIP = {"inputs", "runtime", "workspace", "history", "audit", "checkpoints", "policy",
@@ -254,6 +254,10 @@ def index_directory(data_root):
             if not archive:
                 published = load(directory / "inputs/published_solution.json")
                 setting = published.get("experiment", setting)
+            if (plan.get("initial_policy") or {}).get("kind") == "user_requested_solution_adaptation":
+                from cam.config import learning_setting
+                setting = ("demo_only_fewshot_adaptation" if config["mode"] == "demos" else
+                           learning_setting(config["mode"], config.get("both_protocol")))
             sanity = load(directory / "sanity_check.json")
             frozen = (folder / "policy/freeze.json").is_file()
             item = {"id": stable_id(relative, task), "benchmark": benchmark, "setting": setting,
@@ -288,7 +292,7 @@ def index_directory(data_root):
             # A run's assigned demos are portable inside its own preparation.
             manifest = load(directory / "inputs/dataset.json")
             assignment = manifest.get("tasks", {}).get(task, {})
-            if assignment.get("file") and not archive:
+            if assignment.get("file") and not archive and config.get("mode") != "interaction":
                 h5 = folder / "demonstrations" / Path(assignment["file"]).name
                 for e in assignment.get("episodes", []):
                     demo = _demo(root, benchmark, setting, task, h5, e, item["interface"], item["id"])

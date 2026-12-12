@@ -111,11 +111,13 @@ class Usage:
 
     @staticmethod
     def merge(row, usage):
+        if usage is None:
+            return
         for key in TOKEN_KEYS:
             if key in usage:
                 row["usage"][key] = max(row["usage"].get(key, 0), usage[key])
         for key in ("cache_creation", "output_tokens_details"):
-            for name, value in usage.get(key, {}).items():
+            for name, value in (usage.get(key) or {}).items():
                 target = row["usage"].setdefault(key, {})
                 target[name] = max(target.get(name, 0), value)
 

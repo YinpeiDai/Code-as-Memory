@@ -210,6 +210,23 @@ jobs.learn_task(Path({str(root)!r}), "BinFill", 0)
                 pass
 
 
+def test_usage_handles_null_details_in_authentication_failure(tmp_path):
+    session = tmp_path / "session_000"
+    session.mkdir()
+    records = [
+        {"type": "assistant", "session_id": "failed", "message": {
+            "id": "error", "model": "<synthetic>", "usage": {
+                "input_tokens": 0, "output_tokens": 0,
+                "output_tokens_details": None, "cache_creation": None}}},
+        {"type": "result", "session_id": "failed", "total_cost_usd": 0,
+         "usage": None, "is_error": True},
+    ]
+    (session / "events.jsonl").write_text("\n".join(json.dumps(r) for r in records))
+    usage = summarize_sessions(tmp_path, "claude_code")
+    assert usage["reported_cost_usd"] == 0
+    assert usage["sessions"][0]["tokens"]["input_tokens"] == 0
+
+
 def test_usage_preserves_unknown_cost_and_deduplicates(tmp_path):
     logs = tmp_path / "claude"
     session = logs / "session_000"

@@ -1,4 +1,4 @@
-"""Start a pinned demo-only or demo-plus-interaction development pool.
+"""Start a pinned development pool over an explicit learning assignment.
 
 Usage: .venv/bin/python scripts/develop_batch.py start PLAN --workers 8 --gpus 0 1
        .venv/bin/python scripts/develop_batch.py status BATCH
@@ -25,7 +25,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def frozen_evaluation(root, task):
+def frozen_evaluation(root, task, allow_early_stop=False):
     """Require completed learning and an intact final checkpoint before testing."""
     from cam.core.budget import program_hash
     from cam.core.history import select_checkpoint
@@ -38,7 +38,10 @@ def frozen_evaluation(root, task):
         raise ValueError("Evaluation requires successful learning completion")
     final = read(folder / "policy/freeze.json")
     budget = plan["config"]["budget"]
-    if final["checkpoint"] != budget or final["training"]["attempts"] != budget:
+    attempts = final["training"]["attempts"]
+    if final["checkpoint"] != attempts or not 0 <= attempts <= budget:
+        raise ValueError("Frozen checkpoint does not match the consumed training budget")
+    if not allow_early_stop and attempts != budget:
         raise ValueError("Automatic evaluation requires the full assigned training budget")
     _, checkpoint = select_checkpoint(folder, budget)
     if (program_hash(folder / "policy") != final["program_hash"]
@@ -66,6 +69,10 @@ def data_assignment(name, item, config):
         raise ValueError("demo_counts must map selected tasks to explicit counts")
     if any(type(value) is not int or value < 1 or value > count for value in counts.values()):
         raise ValueError("Per-task demo counts must be positive and no larger than demo_count")
+    blank = item.get("blank_policy_tasks", [])
+    if (not isinstance(blank, list) or len(set(blank)) != len(blank)
+            or set(blank) - set(item["tasks"])):
+        raise ValueError("blank_policy_tasks must name distinct selected tasks")
     interactions = item.get("interaction_counts", {})
     if not isinstance(interactions, dict) or set(interactions) - set(item["tasks"]):
         raise ValueError("interaction_counts must map selected tasks to explicit counts")
@@ -75,12 +82,18 @@ def data_assignment(name, item, config):
         raise ValueError("Per-task interaction counts must be positive and no larger than the budget")
     if cfg.benchmark != name:
         raise ValueError("Batch benchmark differs from configuration")
+    repeat = item.get("repeat_training_seeds", False)
+    if type(repeat) is not bool or (repeat and (
+            name != "robomme_plus" or cfg.mode not in ("interaction", "both")
+            or cfg.training_seed_policy != "demo_cycle" or interactions)):
+        raise ValueError("Repeated training seeds require an explicit RoboMME-Plus interaction plan")
     if cfg.mode == "demos":
         if cfg.budget != 0:
             raise ValueError("Demo-only batches require zero simulator attempts")
-    elif (cfg.mode != "both" or cfg.both_protocol not in ("v2", "demo_first")
+    elif (cfg.mode not in ("interaction", "both")
+          or (cfg.mode == "both" and cfg.both_protocol not in ("v2", "demo_first"))
           or cfg.training_seed_policy not in ("disjoint_once", "demo_cycle")
-          or cfg.budget < 1 or cfg.budget != cfg.training_seed_count):
+          or cfg.budget < 1 or (not repeat and cfg.budget != cfg.training_seed_count)):
         raise ValueError("Batch requires demo-only or v2 with one distinct training seed per allowed attempt")
     datasets = {}
     for path in item["datasets"]:
@@ -102,9 +115,11 @@ def data_assignment(name, item, config):
         expected = counts.get(task, count)
         if len(records) != expected:
             raise ValueError(f"Expected exactly {expected} demos: {name}/{task}, found {len(records)}")
-        if (cfg.mode == "both" and cfg.training_seed_policy == "demo_cycle"
+        if (not repeat and cfg.mode in ("interaction", "both") and cfg.training_seed_policy == "demo_cycle"
                 and expected != interactions.get(task, cfg.budget)):
             raise ValueError("Demo-seed batches require one attempt for every assigned demonstration")
+        if repeat and cfg.training_seed_count is not None and cfg.training_seed_count > expected:
+            raise ValueError("Cannot select more training seeds than the assigned identities")
         existing.setdefault(dataset, []).append(task)
     if missing and (name in ("mikasa_robo", "mikasa_robo_v2") or item.get("require_prepared_data", False)):
         raise ValueError(f"Complete the prepared demonstrations first: {name}: {', '.join(missing)}")
@@ -113,6 +128,8 @@ def data_assignment(name, item, config):
     if any(task in interactions for task in missing):
         raise ValueError("Explicit interaction counts require already prepared demonstrations")
     assignment = {"demo_count": count, "existing": existing, "missing": missing}
+    if repeat:
+        assignment["repeat_training_seeds"] = True
     if counts:
         assignment["demo_counts"] = {task: counts.get(task, count) for task in item["tasks"]}
     if interactions:
@@ -134,9 +151,13 @@ def preparation_groups(cfg):
         groups = {}
         for task in tasks:
             config = cfg.get("task_configs", {}).get(task, cfg["config"])
-            groups.setdefault(config, []).append(task)
-        for config, group in groups.items():
-            yield dataset, group, {**cfg, "config": config}
+            initial = cfg.get("initial_solution") if task not in cfg.get("blank_policy_tasks", []) else None
+            groups.setdefault((config, initial), []).append(task)
+        for (config, initial), group in groups.items():
+            settings = {**cfg, "config": config}
+            if initial is None:
+                settings.pop("initial_solution", None)
+            yield dataset, group, settings
 
 
 def assign_downloaded_pool(name, item, output):
@@ -194,6 +215,8 @@ def start(args):
         for key in ("demo_counts", "interaction_counts"):
             if key in item:
                 item[key] = {task: count for task, count in item[key].items() if task in args.tasks}
+        if "blank_policy_tasks" in item:
+            item["blank_policy_tasks"] = [task for task in item["blank_policy_tasks"] if task in args.tasks]
     tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
     output = Path(args.output).resolve() if getattr(args, "output", None) else None
     data = ((output / "datasets" if output else ROOT / "data/development_batches") / tag).resolve()
@@ -201,6 +224,15 @@ def start(args):
         assign_downloaded_pool(name, item, data)
     configs = {name: read(ROOT / item["config"]) for name, item in spec["benchmarks"].items()}
     assignments = {name: data_assignment(name, item, configs[name]) for name, item in spec["benchmarks"].items()}
+    initial = {}
+    for name, item in spec["benchmarks"].items():
+        initialized = [task for task in item["tasks"] if task not in item.get("blank_policy_tasks", [])]
+        if item.get("initial_solution") and initialized:
+            from cam.config import RunConfig
+            from cam.harness.solutions import initial_solutions
+            source = (ROOT / item["initial_solution"]).resolve()
+            initial[name] = (source, initial_solutions(
+                source, RunConfig.from_dict(configs[name]), initialized, get_adapter(name)))
     batch = ((output / "batches" if output else ROOT / "outputs/development_batches") / tag).resolve()
     batch.mkdir(parents=True)
     data.mkdir(parents=True, exist_ok=True)
@@ -251,8 +283,21 @@ def start(args):
                          "source_hash": source_hash(adapter), "asset_hashes": assets,
                          "config": str(batch / "inputs" / f"{name}.json"),
                          "task_configs": task_configs,
+                         "blank_policy_tasks": item.get("blank_policy_tasks", []),
                          "training_seed_policy": config.get("training_seed_policy", "demo_cycle"),
                          "new_data": str(data / name), "depth": config["depth"]}
+        if name in initial:
+            source, policies = initial[name]
+            pinned = batch / "inputs/initial_solutions" / name
+            solution = pinned / "solutions" / source.parent.name / source.name
+            for task, policy in policies.items():
+                (solution / task).mkdir(parents=True)
+                for filename in policy["provenance"]["source_code_sha256"]:
+                    shutil.copy2(source / task / filename, solution / task / filename)
+            catalog = Path("configs/solutions") / source.parent.name / (source.name + ".json")
+            (pinned / catalog).parent.mkdir(parents=True)
+            shutil.copy2(source.parents[2] / catalog, pinned / catalog)
+            benches[name].update(initial_solution=str(solution), original_initial_solution=str(source))
     evaluation = {"enabled": getattr(args, "evaluate_on_freeze", False),
                   "workers_per_gpu": getattr(args, "evaluation_workers_per_gpu", 5),
                   "task_concurrency": 1}
@@ -305,6 +350,11 @@ def start(args):
         + "Inspect: `.venv/bin/python scripts/develop_batch.py status BATCH`. "
         "Completed sessions are frozen automatically; failures retain evidence for explicit recovery.\n"
     )
+    if getattr(args, "defer", False):
+        write(batch / "status.json", {"status": "queued", "updated": time.time(), "tasks": {
+            f"{name}/{task}": {"benchmark": name, "task": task, "status": "queued"}
+            for name, cfg in benches.items() for task in cfg["tasks"]}})
+        return {"batch": str(batch), "pid": None, "tasks": sum(len(b["tasks"]) for b in benches.values())}
     with (batch / "supervisor.log").open("ab") as log:
         proc = subprocess.Popen([sys.executable, str(batch / "driver.py"), "_worker", str(batch)],
                                 stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -313,7 +363,7 @@ def start(args):
     return {"batch": str(batch), "pid": proc.pid, "tasks": sum(len(b["tasks"]) for b in benches.values())}
 
 
-def boundary_check(root, task, demo_count=25):
+def boundary_check(root, task, demo_count=25, repeat_training_seeds=False):
     from cam.harness.isolation import run
     from cam.io import read, write
 
@@ -331,8 +381,13 @@ def boundary_check(root, task, demo_count=25):
         assert plan["config"]["budget"] == 0
         assert "Zero simulator attempts are allowed" in prompt
     else:
-        interaction_count = plan["config"]["training_seed_count"]
-        assert len(train) == plan["config"]["budget"] == interaction_count
+        interaction_count = plan["config"]["training_seed_count"] or len(demos)
+        assert len(train) == interaction_count
+        if repeat_training_seeds:
+            assert plan["config"]["benchmark"] == "robomme_plus"
+            assert plan["config"]["training_seed_policy"] == "demo_cycle"
+        else:
+            assert plan["config"]["budget"] == interaction_count
         assert len({r["seed"] for r in train}) == interaction_count
         assert {r["seed"] for r in train}.isdisjoint(r["seed"] for r in tests)
         if plan["config"]["training_seed_policy"] == "disjoint_once":
@@ -353,21 +408,23 @@ private = PRIVATE
 assert not any(pathlib.Path(p).exists() for p in private), private
 assert not any(k.startswith(('AWS_', 'ANTHROPIC_', 'CAM_SIMULATOR_')) for k in os.environ)
 files = list(pathlib.Path('/demonstrations').glob('*.h5'))
-assert len(files) == 1
+assert len(files) == DEMO_FILES
 s = socket.socket(); s.settimeout(1)
 try: result = s.connect_ex(('192.0.2.1', 443))
 except OSError: result = -1
 assert result != 0
 s.close()
 print(json.dumps({'passed': True, 'public_demo_episodes': DEMO_COUNT, 'demo_count_source': 'prepared_manifest', 'h5_opened': False, 'private_paths_hidden': True, 'network_unreachable': True}))
-""".replace("PRIVATE", repr(private)).replace("DEMO_COUNT", str(demo_count))
+""".replace("PRIVATE", repr(private)).replace("DEMO_COUNT", str(0 if plan["config"]["mode"] == "interaction" else demo_count)).replace("DEMO_FILES", str(int(plan["config"]["mode"] != "interaction")))
     code, out, err = run(folder / "workspace", root / "runtime", ["python", "-c", script],
-                         feedback=folder / "feedback", demonstrations=folder / "demonstrations", readonly=True)
+                         feedback=folder / "feedback", readonly=True,
+                         demonstrations=None if plan["config"]["mode"] == "interaction" else folder / "demonstrations")
     if code:
         raise RuntimeError("Boundary preflight failed: " + (out + err).decode(errors="replace"))
     result = json.loads(out)
     result.update(
         training_seed_policy=plan["config"]["training_seed_policy"],
+        maximum_attempts=plan["config"]["budget"], repeat_training_seeds=repeat_training_seeds,
         interaction_identities=interaction_count,
         disjoint_interaction_identities=(interaction_count if plan["config"]["training_seed_policy"] == "disjoint_once" else 0),
         demo_seed_identities=(interaction_count if plan["config"]["mode"] == "both" and plan["config"]["training_seed_policy"] == "demo_cycle" else 0),
@@ -431,12 +488,16 @@ def worker(batch):
         def prepare_group(name, cfg, dataset, group):
             for task in group:
                 save(f"{name}/{task}", status="preparing", dataset=str(dataset))
-            log = command(f"prepare_{name}", [plan["python"], str(batch / "runner.py"), "prepare", plan["runs"],
+            argv = [plan["python"], str(batch / "runner.py"), "prepare", plan["runs"],
                           "--dataset", str(dataset), "--config", cfg["config"], "--benchmark-source", cfg["source"],
-                          "--timetag", plan["tag"], "--tasks", *group])
+                          "--timetag", plan["tag"], "--tasks", *group]
+            if cfg.get("initial_solution"):
+                argv.extend(["--initial-solution", cfg["initial_solution"]])
+            log = command(f"prepare_{name}", argv)
             for row in json.loads(log.read_text())["runs"]:
                 root, task = Path(row["root"]), row["task"]
-                boundary_check(root, task, cfg.get("demo_counts", {}).get(task, cfg.get("demo_count", 25)))
+                boundary_check(root, task, cfg.get("demo_counts", {}).get(task, cfg.get("demo_count", 25)),
+                               cfg.get("repeat_training_seeds", False))
                 save(f"{name}/{task}", status="queued", run=str(root))
                 ready.put((name, task, root))
 
@@ -494,7 +555,7 @@ def worker(batch):
                     save(key, status=completion["status"], completion=completion)
                     if completion["status"] == "finished" and evaluation["enabled"]:
                         try:
-                            assignment = frozen_evaluation(root, task)
+                            assignment = frozen_evaluation(root, task, plan["benchmarks"][name].get("repeat_training_seeds", False))
                             save(key, evaluation_status="queued", evaluation=assignment)
                             testing.put((name, task, root, assignment))
                         except Exception as exc:
@@ -519,7 +580,7 @@ def worker(batch):
                     continue
                 key = f"{name}/{task}"
                 try:
-                    if frozen_evaluation(root, task) != assignment:
+                    if frozen_evaluation(root, task, plan["benchmarks"][name].get("repeat_training_seeds", False)) != assignment:
                         raise ValueError("Frozen assignment changed while queued")
                     save(key, evaluation_status="waiting_resources")
                     with (resources / "evaluation.lock").open("a") as lease:
@@ -587,6 +648,7 @@ def main():
     p.add_argument("--resource-root", type=Path, help="Share training GPU leases and one evaluation queue across batches")
     p.add_argument("--tasks", nargs="+", help="Optionally select tasks from a single-benchmark plan")
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--defer", action="store_true", help="Pin inputs and queue the batch without starting its workers")
     p.add_argument("--prepare-workers", type=int, default=1,
                    help="Concurrent dataset preparations; use per-task datasets to start learning progressively")
     p.add_argument("--gpus", type=int, nargs="+", default=[0, 1])
