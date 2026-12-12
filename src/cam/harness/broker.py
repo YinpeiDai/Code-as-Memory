@@ -62,6 +62,7 @@ def execute(
     config,
     progress=None,
     policy_python=None,
+    native_split=None,
 ):
     """Same execution and recording path for training and held-out testing."""
     folder = Path(folder)
@@ -82,11 +83,16 @@ def execute(
     record_media = recording == "full"
     try:
         environment_options = {}
+        if adapter.name == "robomme_plus":
+            environment_options.update(
+                perceptual_variations=config["perceptual_variations"],
+                mechanism_variations=config["mechanism_variations"],
+            )
         if config.get("physics_backend") is not None:
             if adapter.name not in ("mikasa_robo", "mikasa_robo_v2"):
                 raise ValueError("A physics backend override requires MIKASA-Robo")
             environment_options["physics_backend"] = config["physics_backend"]
-        env = adapter.make_environment(metadata, task, episode, split, config["depth"], **environment_options)
+        env = adapter.make_environment(metadata, task, episode, native_split or split, config["depth"], **environment_options)
         stage = "environment_reset"
         initial = adapter.begin(
             env, builtin_demo=config["builtin_demo"], depth=config["depth"]
@@ -310,6 +316,7 @@ def execute(
             "task": task,
             "episode": episode,
             "split": split,
+            "native_split": native_split or split,
             "status": status,
             "success": status == "success",
             "scorable": status != "harness_error",
@@ -394,6 +401,7 @@ def run_episode(root, task, episode, split, maximum=0):
         if attempt
         else None,
         policy_python=plan.get("policy_python"),
+        native_split=plan.get("evaluation_split", "test") if split == "test" else "train",
     )
     result.update(
         mode=plan["config"]["mode"],

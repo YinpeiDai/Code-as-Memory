@@ -13,7 +13,14 @@ from cam.reporting.catalog import index_directory
 
 def build_dashboard(data_root, output):
     root, output = Path(data_root).resolve(), Path(output).resolve()
+    comparison = None
+    if (root / "comparison.json").is_file():
+        from cam.reporting.comparison import prepare_sources, apply_comparison, write_exports
+        comparison = read(root / "comparison.json")
+        selected = prepare_sources(root, comparison)
     content = index_directory(root)
+    if comparison:
+        apply_comparison(content, comparison, selected)
     output.mkdir(parents=True, exist_ok=True)
     artifacts, demos, posters, logs = {}, {}, {}, {}
 
@@ -59,6 +66,11 @@ def build_dashboard(data_root, output):
         demo["h5"] = asset(demo["h5"])
     content["downloads"] = {"results": asset("dashboard/results.json"),
                             "csv": asset("dashboard/results.csv"), "progress": asset("dashboard/PROGRESS.md")}
+    if comparison:
+        write_exports(content, output)
+        content["downloads"].update(results="comparison.json", csv="comparison.csv", progress="PROGRESS.md",
+                                    comparison_json="comparison.json", comparison_csv="comparison.csv",
+                                    figure_svg="comparison.svg", figure_png="comparison.png")
     source = Path(__file__).resolve().parents[1] / "web"
     for name in ("dashboard.html", "dashboard.css", "dashboard.js"):
         shutil.copy2(source / name, output / ("index.html" if name.endswith(".html") else name))

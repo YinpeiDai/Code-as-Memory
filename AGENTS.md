@@ -4,8 +4,13 @@ Read [docs/reproducing.md](docs/reproducing.md) before preparing or running an e
 
 ## Current public layout
 
-- The four simulator interfaces are `src/cam/interface/{robomme,mikasa_robo,rmbench,robomemarena}/`.
+- The simulator interfaces are `src/cam/interface/{robomme,robomme_plus,mikasa_robo,rmbench,robomemarena}/`.
   Each has its own environment in `envs/`; the root environment is the shared harness.
+- RoboMME-Plus uses `third_party/robomme_benchmark`, with separate v1/v2
+  training-data results and frozen solutions; v2 evidence is in
+  the Hugging Face dataset `Yinpei/CaM_robomme_plus_experiments`.
+  V2 is the current official training-data release. Its adaptation plans
+  initialize from regular RoboMME programs except MoveCube, which starts blank.
 - Active plans and mode-named run configurations live in `configs/<benchmark>/`.
   Choose the coding client/model through the configuration's `coding` object;
   do not duplicate run presets with client names in their filenames.
@@ -57,7 +62,7 @@ Read [docs/reproducing.md](docs/reproducing.md) before preparing or running an e
   with blank policies unless the user explicitly authorizes a repair import.
 - Hosts may repair infrastructure and public interfaces. Learners use only the
   CaM tools, assigned demonstrations and counted training feedback. Never expose
-  benchmark implementations, hidden state, held-out diagnostics, prior solutions,
+  benchmark implementations, hidden state, held-out diagnostics, unassigned prior solutions,
   task-specific fixes or unassigned identities to a learner.
 - Freeze before testing. Evaluation makes no model calls. Keep current-interface
   reruns separate from historical scores, with actual scored/expected coverage.
@@ -75,7 +80,9 @@ Read [docs/reproducing.md](docs/reproducing.md) before preparing or running an e
   attempt per assigned demo identity. RoboMemArena uses 50 demos/attempts except
   T04's actual 32. RMBench's larger pool has 49/49/48 demos for battery_try,
   blocks_ranking_try and observe_and_pickup; the other seven have 50.
-  Never pad counts or reuse consumed identities; exclude held-out seeds.
+  Never pad counts or reuse consumed identities in those protocols; exclude held-out seeds.
+  RoboMME-Plus instead cycles through its 3 assigned training identities/task
+  (5 for MoveCube), within a maximum of 10 attempts, as declared in its plans.
 - Preparation trusts released manifests. Do not replay or fully revalidate pools
   by default. Explicit subset preparation copies only assigned groups; publishing
   verifies transfer hashes without generating new simulator data.

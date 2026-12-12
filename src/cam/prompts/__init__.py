@@ -112,6 +112,17 @@ def render(config, task, episodes, training_episodes=None, adapter=None, interfa
         "Use only the assigned demos, public API and offline checks. Prior evaluation feedback is not supplied."
         if initial_policy else "Start from the supplied blank Python policy."
     )
+    if initial_policy and initial_policy.get("kind") == "user_requested_solution_adaptation":
+        evidence = {"demos": "the assigned demos, public API and offline checks",
+                    "interaction": "the public API, offline checks and counted training-rollout feedback",
+                    "both": "the assigned demos, public API, offline checks and counted training-rollout feedback"}[config.mode]
+        initialization = (
+            "Adapt the supplied regular RoboMME Python policy for this same task to RoboMME-Plus "
+            + ("using the assigned demonstrations. " if config.mode == "demos" else "using the permitted training evidence. ")
+            + "You may revise its strategy, memory and action routines. "
+            + f"Use only {evidence}. "
+            "No prior evaluation feedback or source-task demonstrations are supplied."
+        )
     assignment = f"""Task: {task}
 Method: Code-as-Memory. {initialization}
 Benchmark: {config.benchmark}; learning mode: {config.mode}.

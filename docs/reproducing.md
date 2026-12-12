@@ -7,8 +7,9 @@ New runs use the current harness and remain separate from published scores.
 
 ## Demonstration and interaction budgets
 
-Demo-only development permits **zero simulator training attempts**. Demo +
-interaction assigns **50 demonstrations and 50 total attempts per task**:
+Demo-only development permits **zero simulator training attempts**. The main
+MIKASA-Robo and RoboMemArena demo + interaction settings assign
+**50 demonstrations and 50 total attempts per task**:
 each attempt uses one assigned demo's reset seed, exactly once across all code
 revisions. Failed attempts count; there are no new seeds or retries.
 RoboMemArena T04 uses its actual **32 demos and 32 attempts**. Held-out identities
@@ -24,7 +25,9 @@ Normal preparation reads released manifests without replaying demonstrations.
 ## Concurrent development
 
 Authenticate your coding client and set the configuration's `coding` object.
-The supplied plans select Claude Code / Opus 5.5 and start from blank policies.
+The supplied plans select Claude Code / Opus 5.5. Primary benchmark plans start
+from blank policies; RoboMME-Plus adapts released regular RoboMME programs,
+except MoveCube, which starts blank.
 Public configs inherit routing and authentication from your client environment;
 see [coding settings](../configs/README.md).
 Published RMBench and RoboMemArena development used Claude Code **2.1.319**,
@@ -36,6 +39,7 @@ assignment and source snapshot: current prompts and interfaces have changed.
 | Benchmark | Plan under `configs/` | Published settings |
 |---|---|---|
 | RoboMME | `robomme/experiments/demo_only_25.json` | 25 demos |
+| RoboMME-Plus | `robomme_plus/experiments/demo_only_fewshot.json` | 3 demos/task, 5 for MoveCube; v1/v2 training data |
 | MIKASA-Robo, five-task VLA suite | `mikasa_robo_vla_suite/experiments/demo_interaction_50.json` | 25 demos, 50 demos, 50 demos + interaction |
 | RMBench | `rmbench/experiments/demo_only_50.json` | 25 or up to 50 demos |
 | RoboMemArena | `robomemarena/experiments/demo_interaction_50.json` | 25 demos, up to 50 demos, demos + interaction |
@@ -57,6 +61,13 @@ while development continues. Eight coding workers share training GPU leases;
 evaluation uses five episode workers per GPU. Each task receives a timestamped
 run with pinned source, configuration, assigned data and the exact composed prompt.
 See the [benchmark guides](benchmarks/README.md) for task names and other plans.
+
+RoboMME-Plus has its own [adaptation protocol](benchmarks/robomme_plus.md):
+demo-only, interaction-only and demo + interaction, with at most 10 attempts
+cycling through 3 training identities/task (5 for MoveCube). Results and
+[frozen solutions](../solutions/robomme_plus/README.md) retain separate runs for
+the original v1 recordings and the current official v2 training data. Keep new
+evaluations separate from archived scores; preserve prompts and source snapshots.
 
 ## MIKASA five-task publication comparison
 
@@ -110,8 +121,9 @@ ground-truth object poses or hidden task state, and no held-out evaluation feedb
 The learner's six tools are `command`, `read_image`, `usage`, `snapshot`,
 `validate` and `rollout`. Its sandbox exposes `/workspace`, assigned
 `/demonstrations`, counted training `/feedback` and public `/runtime` libraries.
-Simulator implementations, hidden state, held-out results, prior solutions,
-host credentials and network access are unavailable.
+Simulator implementations, hidden state, held-out results, host credentials
+and network access are unavailable. Prior solutions are unavailable except for
+the explicitly declared regular-RoboMME initialization in Plus adaptation.
 
 Evaluation executes only frozen code, with fresh episode memory and no demo
 mount. A harness, prompt, configuration or data change requires a fresh preparation;

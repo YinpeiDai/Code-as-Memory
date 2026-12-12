@@ -1,9 +1,11 @@
 # Robot Memory solutions
 
-Final Python programs, grouped by benchmark and setting. Open a setting README
-for its result, exact evaluation command, and development-prompt provenance.
+Final Python programs, grouped by benchmark and setting. Follow the links below
+for results, evaluation commands and development-prompt provenance.
 
 - [RoboMME](robomme/demo_only_25/README.md)
+- [RoboMME-Plus](robomme_plus/README.md): v1 and v2 policies for demo-only,
+  interaction-only, and demo + interaction, including R1/R3/R5/R10 checkpoints
 - MIKASA-Robo five-task VLA suite: [25 demos](mikasa_robo_vla_suite/demo_only_25/README.md),
   [50 demos](mikasa_robo_vla_suite/demo_only_50/README.md),
   [up to 250 demos](mikasa_robo_vla_suite/demo_only_250/README.md), or

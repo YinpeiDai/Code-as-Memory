@@ -1,0 +1,37 @@
+{
+  "selection_reason": "Use the 50 assigned Plus training demos: three per task, five for MoveCube. Adapt released regular RoboMME code for 15 tasks; start MoveCube from a blank policy. Zero simulator training attempts; keep held-out evaluation separate from zero-shot results.",
+  "benchmarks": {
+    "robomme_plus": {
+      "config": "configs/robomme_plus/demos.json",
+      "datasets": [],
+      "initial_solution": "solutions/robomme/demo_only_25",
+      "blank_policy_tasks": ["MoveCube"],
+      "demo_count": 5,
+      "demo_counts": {
+        "BinFill": 3,
+        "ButtonUnmask": 3,
+        "ButtonUnmaskSwap": 3,
+        "InsertPeg": 3,
+        "MoveCube": 5,
+        "PatternLock": 3,
+        "PickHighlight": 3,
+        "PickXtimes": 3,
+        "RouteStick": 3,
+        "StopCube": 3,
+        "SwingXtimes": 3,
+        "VideoPlaceButton": 3,
+        "VideoPlaceOrder": 3,
+        "VideoRepick": 3,
+        "VideoUnmask": 3,
+        "VideoUnmaskSwap": 3
+      },
+      "require_prepared_data": true,
+      "tasks": [
+        "BinFill", "ButtonUnmask", "ButtonUnmaskSwap", "InsertPeg",
+        "MoveCube", "PatternLock", "PickHighlight", "PickXtimes",
+        "RouteStick", "StopCube", "SwingXtimes", "VideoPlaceButton",
+        "VideoPlaceOrder", "VideoRepick", "VideoUnmask", "VideoUnmaskSwap"
+      ]
+    }
+  }
+}

@@ -16,7 +16,7 @@ def test_complete_setting_runs_every_task_and_resumes_without_repreparation(tmp_
     spec.loader.exec_module(module)
     runs = [{'task': task, 'root': str(tmp_path / 'runs' / task)} for task in ('BinFill', 'InsertPeg', 'VideoUnmask')]
     benchmark = 'mikasa_robo' if suite else 'robomme'
-    monkeypatch.setattr(module, 'prepare_solutions', lambda *a, **kw: {'runs': runs, 'benchmark': benchmark, 'suite': suite})
+    monkeypatch.setattr(module, 'prepare_solutions', lambda *a, **kw: {'runs': runs, 'benchmark': benchmark, 'suite': suite, 'evaluation_split': 'test'})
     calls = []
     def run(argv, **kwargs):
         calls.append(argv)

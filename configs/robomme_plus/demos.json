@@ -1,0 +1,22 @@
+{
+  "benchmark": "robomme_plus",
+  "mode": "demos",
+  "budget": 0,
+  "training_seed_count": null,
+  "depth": true,
+  "builtin_demo": true,
+  "perceptual_variations": true,
+  "mechanism_variations": true,
+  "recording": "full",
+  "evaluation_recording": "full",
+  "max_decisions": 40,
+  "max_action_steps": 1500,
+  "policy_timeout": 1800,
+  "coding": {
+    "agent": "claude_code",
+    "model": "claude-opus-5-5",
+    "provider": "client",
+    "reasoning_effort": "high",
+    "timeout": 21600
+  }
+}

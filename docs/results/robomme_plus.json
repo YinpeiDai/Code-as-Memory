@@ -1,0 +1,2541 @@
+{
+  "schema": "cam-robomme-plus-results/1",
+  "dataset": "Yinpei/robomme_plus_data_h5",
+  "versions": {
+    "v1": {
+      "training_data_revision": "dc3b14019363baa7f869dd2f91245674922de1d8",
+      "settings": {
+        "demo_only": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 407,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 83.7640108,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 43,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 19,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 15,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 40,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R1": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 114,
+          "policy_errors": 1,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 8,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 4,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 1,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 8,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 16,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 19,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 2,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R3": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 387,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 22,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 4,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R5": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 363,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 4,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 2,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R10": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 414,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 91.82151700000001,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 15,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R1": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 408,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 3,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 15,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 6,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 19,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 44,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R3": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 427,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 16,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 18,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 45,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R5": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 430,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 9,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 16,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 45,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R10": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 443,
+          "policy_errors": 1,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 103.31884560000003,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 7,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 19,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 45,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        }
+      }
+    },
+    "v2": {
+      "training_data_revision": "63cb9b5b62f5413993845c7d89b82b3bd58dc2fa",
+      "settings": {
+        "demo_only": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 379,
+          "policy_errors": 5,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 84.97977079999998,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 12,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 18,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 5,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R1": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 158,
+          "policy_errors": 0,
+          "policy_timeouts": 17,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 19,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 9,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 8,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 13,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 16,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 17
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 21,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 2,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R3": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 377,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 1,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R5": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 419,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 14,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 3,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 27,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "interaction_only_R10": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 439,
+          "policy_errors": 0,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 91.25600140000002,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 20,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 21,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 41,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 10,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 40,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 21,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 35,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R1": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 461,
+          "policy_errors": 51,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 11,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 17,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 50,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 32,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R3": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 479,
+          "policy_errors": 1,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 12,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 3,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 46,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 34,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R5": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 452,
+          "policy_errors": 1,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": null,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 12,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 23,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 3,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 46,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 29,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 0,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 38,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        },
+        "demo_interaction_R10": {
+          "expected": 800,
+          "scored": 800,
+          "successes": 486,
+          "policy_errors": 1,
+          "policy_timeouts": 0,
+          "complete": true,
+          "api_cost_usd": 108.93040439999999,
+          "tasks": {
+            "BinFill": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 36,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "ButtonUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 12,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "InsertPeg": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 26,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "MoveCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 5,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PatternLock": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 46,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickHighlight": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 30,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "PickXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "RouteStick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 28,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "StopCube": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "SwingXtimes": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceButton": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 33,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoPlaceOrder": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 25,
+              "complete": true,
+              "policy_errors": 1,
+              "policy_timeouts": 0
+            },
+            "VideoRepick": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 37,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmask": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 31,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            },
+            "VideoUnmaskSwap": {
+              "expected": 50,
+              "scored": 50,
+              "successes": 39,
+              "complete": true,
+              "policy_errors": 0,
+              "policy_timeouts": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "zero_shot": {
+    "successes": 67,
+    "scored": 800,
+    "historical_reference": true
+  },
+  "tasks": [
+    "BinFill",
+    "ButtonUnmask",
+    "ButtonUnmaskSwap",
+    "InsertPeg",
+    "MoveCube",
+    "PatternLock",
+    "PickHighlight",
+    "PickXtimes",
+    "RouteStick",
+    "StopCube",
+    "SwingXtimes",
+    "VideoPlaceButton",
+    "VideoPlaceOrder",
+    "VideoRepick",
+    "VideoUnmask",
+    "VideoUnmaskSwap"
+  ]
+}

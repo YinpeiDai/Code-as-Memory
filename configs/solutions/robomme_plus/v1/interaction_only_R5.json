@@ -1,0 +1,1367 @@
+{
+  "schema": "cam-solutions/1",
+  "benchmark": "robomme_plus",
+  "experiment": "v1_interaction_only_R5",
+  "training_data_version": "v1",
+  "training_data_revision": "dc3b14019363baa7f869dd2f91245674922de1d8",
+  "benchmark_source_sha256": "e64484b6409b3e20f7237f2b47787d0f945efe3305f9054653a62c79934f8b0c",
+  "evaluation_config": {
+    "benchmark": "robomme_plus",
+    "mode": "demos",
+    "budget": 0,
+    "training_seed_count": null,
+    "training_seed_policy": "demo_cycle",
+    "depth": true,
+    "builtin_demo": true,
+    "perceptual_variations": true,
+    "mechanism_variations": true,
+    "max_decisions": 40,
+    "max_action_steps": 1500,
+    "policy_timeout": 1800,
+    "coding": {
+      "agent": "claude_code",
+      "model": "claude-opus-5-5",
+      "provider": "client",
+      "reasoning_effort": "high",
+      "timeout": 21600
+    },
+    "both_protocol": null,
+    "physics_backend": null,
+    "recording": "full",
+    "evaluation_recording": "full",
+    "suite": null
+  },
+  "source_coding": {
+    "agent": "claude_code",
+    "model": "claude-opus-5-5",
+    "reasoning_effort": "high"
+  },
+  "description": "Exact saved Python checkpoint bytes; development provenance is retained per task.",
+  "compatibility_note": "New evaluations use the shared RoboMME checkout. Archived scores retain their original pinned sources; source hashes are recorded per task.",
+  "tasks": {
+    "BinFill": {
+      "task_spec": {
+        "task": "BinFill",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "remaining",
+            "type": "list",
+            "description": "cube colours still to be put into the bin (one entry per cube)"
+          },
+          {
+            "name": "placed",
+            "type": "list",
+            "description": "colours of cubes released into the bin so far"
+          },
+          {
+            "name": "bin",
+            "type": "position",
+            "description": "bin centre [x, y] from the first front frame"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "button centre [x, y] from the first front frame"
+          },
+          {
+            "name": "failures",
+            "type": "count",
+            "description": "failed grasp attempts"
+          },
+          {
+            "name": "avoid",
+            "type": "positions",
+            "description": "recent failed grasp positions [x, y, step] to skip (propagated with belt motion)"
+          },
+          {
+            "name": "bin_z",
+            "type": "number",
+            "description": "bin rim top z (m) from the first front frame"
+          },
+          {
+            "name": "belt_v",
+            "type": "position",
+            "description": "estimated cube velocity [vx, vy] in m per step (conveyor), from matched front detections"
+          },
+          {
+            "name": "status",
+            "type": "label",
+            "description": "last decision"
+          },
+          {
+            "name": "decisions",
+            "type": "count",
+            "description": "decisions taken so far this episode (paces idle waits under the 40-decision cap)"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "0ca43bfab7913d569f0ff273563b074091723d7d5db4d930e75d91a885b5112d"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "b30cca43e7bb8059a6c0e85a8bc24eeea3083710eb6df63a78d1653a64f95ca5",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "503b99bddc6cbfa39e2f0f5dc476de3f53db33fec35d5ff0e2f4f517509abe06",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/BinFill",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/BinFill",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "b4a3632be53152f2ad880d6aa2549c81e220644db5afb55904846f9d0ad48ec7",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 36
+      }
+    },
+    "ButtonUnmask": {
+      "task_spec": {
+        "task": "ButtonUnmask",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "observe1, press, observe2, pick"
+          },
+          {
+            "name": "targets",
+            "type": "list",
+            "description": "goal cube colours in pick order"
+          },
+          {
+            "name": "cubes",
+            "type": "list",
+            "description": "[colour, x, y, n_frames, last_step] of every uncovered cube seen in any frame"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "world xy of button base centre"
+          },
+          {
+            "name": "home",
+            "type": "position",
+            "description": "start TCP xyz (arm out of front view)"
+          },
+          {
+            "name": "next_index",
+            "type": "count",
+            "description": "index of next target to pick"
+          },
+          {
+            "name": "retries",
+            "type": "count",
+            "description": "failed grasp attempts on current target"
+          },
+          {
+            "name": "picked",
+            "type": "positions",
+            "description": "xy of containers already lifted"
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "diagnostics"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "9feca467f45a17d07a8d3cc5654b3886233dcfb4dbc38f09b5fa5690a2b9e6fe"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "422f2aa8f6e9f70b68bfa18e0baa74b6378fc08308ab009b82cb1fad0a705216",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "a666bb6ff2eac67995c5585f4e14b05c5ec198e423b66cc77acd2bcf9a2bebcb",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/ButtonUnmask",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/ButtonUnmask",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "190580a2b748d0b966357beb6d694642b4a39abd83caf5e895687b01aa08cb47",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 37
+      }
+    },
+    "ButtonUnmaskSwap": {
+      "task_spec": {
+        "task": "ButtonUnmaskSwap",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "start | press | watch | pick | picked | placed | done"
+          },
+          {
+            "name": "targets",
+            "type": "list",
+            "description": "goal cube colours in pick order"
+          },
+          {
+            "name": "target_index",
+            "type": "count",
+            "description": "index of the goal colour being picked"
+          },
+          {
+            "name": "cube_colors",
+            "type": "list",
+            "description": "colour names of the cubes seen before covering (nearest RGB prototype)"
+          },
+          {
+            "name": "cube_positions",
+            "type": "positions",
+            "description": "world XY of those cubes"
+          },
+          {
+            "name": "containers",
+            "type": "positions",
+            "description": "tracked world XY of each container top face"
+          },
+          {
+            "name": "container_labels",
+            "type": "list",
+            "description": "colour hidden under each container, or none"
+          },
+          {
+            "name": "buttons",
+            "type": "positions",
+            "description": "press XY of the buttons, +y first"
+          },
+          {
+            "name": "button_index",
+            "type": "count",
+            "description": "buttons already commanded"
+          },
+          {
+            "name": "frames_seen",
+            "type": "count",
+            "description": "execution frames processed"
+          },
+          {
+            "name": "static_frames",
+            "type": "count",
+            "description": "consecutive frames without container motion"
+          },
+          {
+            "name": "pick_attempts",
+            "type": "count",
+            "description": "failed grasps of the current target"
+          },
+          {
+            "name": "last_pick",
+            "type": "position",
+            "description": "[x, y, yaw] of the last commanded grasp"
+          },
+          {
+            "name": "tracking",
+            "type": "boolean",
+            "description": "whether container tracking is still active"
+          },
+          {
+            "name": "velocities",
+            "type": "positions",
+            "description": "per-container XY velocity estimate (m/frame) of the tracker"
+          },
+          {
+            "name": "track_frames",
+            "type": "count",
+            "description": "frames tracked since the containers covered the cubes"
+          },
+          {
+            "name": "obstacles",
+            "type": "positions",
+            "description": "1 cm cell centres of tall static objects (from the first frame) masked from tracking"
+          },
+          {
+            "name": "park",
+            "type": "position",
+            "description": "start TCP XYZ used as the high park/watch pose"
+          },
+          {
+            "name": "lost_frames",
+            "type": "list",
+            "description": "per-container count of consecutive frames without enough top-face points (coasting)"
+          }
+        ]
+      },
+      "code_sha256": {
+        "motion.py": "9e284dd7173b7bcbb0c256ac081adf7c49c4dbb1c926f85463b2364321bbfd26",
+        "policy.py": "899ca389f389e106af9d29dca2ef6d9e2741e463cb725020309ee77306b0c209",
+        "vision.py": "0561f89115e8dfccdc5163c9cb9f0ed6ac4b5ae4fe350c0d6921bfc5240307d3"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "23461d5210279ce2274784e814d16a1f9a0b9c038c17f56af57ead5bfce2d6bf",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "338d5caeb73ae644e83fba0f6e3452879bbfa21be3616a2e60b8ac54850bfb06",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/ButtonUnmaskSwap",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/ButtonUnmaskSwap",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "1cdc2d717039b87e67cc0b06d623c9aac5268bb2bbc67e64250a1667163d7818",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 11
+      }
+    },
+    "InsertPeg": {
+      "task_spec": {
+        "task": "InsertPeg",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "ref",
+            "type": "positions",
+            "description": "per-step demonstrated TCP reference rows [x,y,z,roll,pitch,yaw,closed] from the reset video"
+          },
+          {
+            "name": "close_index",
+            "type": "count",
+            "description": "reference index where the demo gripper closes"
+          },
+          {
+            "name": "source",
+            "type": "label",
+            "description": "pose source used: tcp or wrist (extrinsic hand-eye)"
+          },
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "measure, insert, hold, follow, push or no_demo"
+          },
+          {
+            "name": "axis",
+            "type": "position",
+            "description": "unit horizontal insertion axis [ux,uy,0] from the demo low segment"
+          },
+          {
+            "name": "k_meas",
+            "type": "count",
+            "description": "reference index of the stand-off pose used for peg/hole measurement"
+          },
+          {
+            "name": "demo_rel",
+            "type": "positions",
+            "description": "demo peg-vs-hole geometry [tip-top height above hole floor, peg centre minus hole edge (m), tilt slope, yaw slope]"
+          },
+          {
+            "name": "edge",
+            "type": "label",
+            "description": "hole floor lateral edge used (lo/hi), the one stable along the axis in the demo"
+          },
+          {
+            "name": "offset",
+            "type": "position",
+            "description": "accumulated world [dx,dy,dz] correction of the stand-off/insertion path"
+          },
+          {
+            "name": "rot",
+            "type": "positions",
+            "description": "accumulated orientation correction [about lateral v, about world z] (rad)"
+          },
+          {
+            "name": "rounds",
+            "type": "count",
+            "description": "measurement/correction rounds used"
+          },
+          {
+            "name": "tries",
+            "type": "count",
+            "description": "number of jam recoveries used"
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "measurement log for diagnosis"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "e69847f1fe824b66dfd76200db57002bf901b336d757d2de9db5e69d099f79c2"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "2910e0d6895b31e72c398a16c0d1165d5029b1356af1001d13efb96e20e48603",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "b3df5819c347b5cf7d68ec82bd6c481e502413ba86255555439f6534ee25c239",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/InsertPeg",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/InsertPeg",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "72c4fbbac69de76398d3158b67d6cfd1c92beb3607ca48311af20673ade5db5c",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 20
+      }
+    },
+    "MoveCube": {
+      "task_spec": {
+        "task": "MoveCube",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "count",
+            "description": "number of decisions taken this episode"
+          },
+          {
+            "name": "manner",
+            "type": "label",
+            "description": "manner inferred from the reset video: tool | pick | push_open | push_closed | unknown"
+          },
+          {
+            "name": "params",
+            "type": "text",
+            "description": "plan parameters (JSON object): demo analysis, perceived cube/target/tool, tool offset"
+          },
+          {
+            "name": "queue",
+            "type": "list",
+            "description": "remaining motion stages: [kind, args] items (path waypoints, grip, plan_pull, check_pull)"
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "diagnostic notes (perception and checks)"
+          },
+          {
+            "name": "tries",
+            "type": "count",
+            "description": "number of corrective re-pulls / grasp failures"
+          }
+        ]
+      },
+      "code_sha256": {
+        "actions.py": "42e8485d19d6a8eacea08e07f257ba4d5dfad45dd1130e3876a9d073a77b1de5",
+        "perception.py": "e2c5bcf42616d706b90056aef0a6383c645a05770c613945dcc8a2853c3c9225",
+        "policy.py": "a0275b47a0579d555db870c1d984cd772ca119343c9298f4e7f0984394ab62f2"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "549472af9831acf0584f72718bf24c666f14684b74aa1a17e2cb1341ac1b1911",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "4b2b3de20f8d006e6dbae9c9ee2a62dca7703c34080a042c1cc7f53e3b3af75f",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/MoveCube",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/MoveCube",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "1654c69dbe2afbf9fca9e87a98fb91768bd5cfbe0c3fd2113d7752f9a25b54eb",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 4
+      }
+    },
+    "PatternLock": {
+      "task_spec": {
+        "task": "PatternLock",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "plan",
+            "type": "positions",
+            "description": "Ordered [x,y] execution-board targets of the demonstrated pattern."
+          },
+          {
+            "name": "demo_nodes",
+            "type": "positions",
+            "description": "Ordered [x,y] dwell points of the demo TCP at drawing height (demo board)."
+          },
+          {
+            "name": "grid",
+            "type": "list",
+            "description": "Lattice indices 'i,j' of the demo nodes relative to the board centre."
+          },
+          {
+            "name": "draw_z",
+            "type": "number",
+            "description": "TCP z for drawing on the execution board (m)."
+          },
+          {
+            "name": "probe",
+            "type": "position",
+            "description": "[tip_dx, tip_dy, button_top_z]: exec stick-tip xy offset from TCP and button-top z, used to watch the button light in the wrist camera."
+          },
+          {
+            "name": "board",
+            "type": "text",
+            "description": "Diagnostics: demo/exec lattice fits and dwell offset."
+          },
+          {
+            "name": "traced",
+            "type": "boolean",
+            "description": "True once act_trace_pattern has been issued."
+          },
+          {
+            "name": "decisions",
+            "type": "count",
+            "description": "Number of decisions made this episode."
+          }
+        ]
+      },
+      "code_sha256": {
+        "board.py": "d394d626a5d22ef3c8748adefeb941fe1d7c1a1518c2776ba0094e5f16de6a49",
+        "policy.py": "6ffe4939e4ecb28f00c496924f6d37dc2f014a334493695ee1c2a951aabadedd"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "8c7e5a57c247084c695c8376a00f2c00638e16cb9d8112f618106489dd9381b8",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "e897ca58ec1608f74724749151b6c74b403d4feb2a9338b3f761024ac044b4da",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/PatternLock",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/PatternLock",
+      "interface_sha256": "5874d2b98f054ae38052683245a71b931a8c7939d0c39def9c2a8db2073d7b08",
+      "test_records_sha256": "bf5fd0e337f4f596c0267c080ff5eab3b51a6a7f43886a8b1cf53dd8342d7cfe",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 10
+      }
+    },
+    "PickHighlight": {
+      "task_spec": {
+        "task": "PickHighlight",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "start | observe | work | final | finished"
+          },
+          {
+            "name": "tracks",
+            "type": "positions",
+            "description": "tracked world xy of every cube (index = track id)"
+          },
+          {
+            "name": "vels",
+            "type": "positions",
+            "description": "per-track xy velocity (m/frame) for prediction through swaps"
+          },
+          {
+            "name": "hl",
+            "type": "list",
+            "description": "1 if the track was seen highlighted, else 0"
+          },
+          {
+            "name": "rmin",
+            "type": "list",
+            "description": "per-track min white-ring count in the current still segment (-1 unset)"
+          },
+          {
+            "name": "rmax",
+            "type": "list",
+            "description": "per-track max white-ring count in the current still segment"
+          },
+          {
+            "name": "events",
+            "type": "list",
+            "description": "episode steps at which swap motions started (seen while parked)"
+          },
+          {
+            "name": "moving",
+            "type": "boolean",
+            "description": "a swap is in progress at the last processed frame"
+          },
+          {
+            "name": "run",
+            "type": "count",
+            "description": "consecutive moving frames"
+          },
+          {
+            "name": "quiet",
+            "type": "count",
+            "description": "consecutive still frames"
+          },
+          {
+            "name": "last_step",
+            "type": "count",
+            "description": "last processed episode step"
+          },
+          {
+            "name": "parked_run",
+            "type": "count",
+            "description": "consecutive frames with the arm parked high (swap starts registered only after >=8)"
+          },
+          {
+            "name": "swap_len",
+            "type": "number",
+            "description": "measured duration of the last swap (steps)"
+          },
+          {
+            "name": "hl_on",
+            "type": "count",
+            "description": "1 when a highlight is visible in the last processed still frame"
+          },
+          {
+            "name": "hl_step",
+            "type": "number",
+            "description": "step when a highlight was first detected"
+          },
+          {
+            "name": "done",
+            "type": "list",
+            "description": "track ids already picked (or abandoned)"
+          },
+          {
+            "name": "tries",
+            "type": "count",
+            "description": "failed grasps on the current target"
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "description": "track id of the current target"
+          },
+          {
+            "name": "observe_count",
+            "type": "count",
+            "description": "observation holds performed"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "perceived button disc centre"
+          },
+          {
+            "name": "presses",
+            "type": "count",
+            "description": "completed button presses"
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "description": "last scheduling note"
+          }
+        ]
+      },
+      "code_sha256": {
+        "motion.py": "638d8098b2dd37c1a981549b530e9c838476ea9ffbcc569e8919d19866bbbc4c",
+        "perception.py": "5f277d18e1173bbd392c6fd799b047d225ac357e1a2f499d4e7ac532d7c81efd",
+        "policy.py": "770b0ea641ab400384f0ab24ae8a77a0feaaf9a82d6d9efdf91225dfbe5d74bc",
+        "tracking.py": "5348e9f7aa3bfc41335bb65abe5f2a325adfd8523525ab3994071c660c4c5cd8"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "d2ae0751571eb31a1f9c33a717a2f20b7bf1e944116cc5c9d7c72403ef081fa2",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "9def16f8520bd0793f7c6b63939a979ae4800f1b115faa42ee29990b5330d76a",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/PickHighlight",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/PickHighlight",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "3a1fae45211194b04545dcca72ba11bea1c3e30556ece0dfa8e7b4f4aef3ce23",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 2
+      }
+    },
+    "PickXtimes": {
+      "task_spec": {
+        "task": "PickXtimes",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "start | picking | placing | pressing | observing (last issued action)"
+          },
+          {
+            "name": "placed",
+            "type": "count",
+            "description": "completed pick-and-place cycles"
+          },
+          {
+            "name": "fails",
+            "type": "count",
+            "description": "failed grasps / repeated presses"
+          },
+          {
+            "name": "n_required",
+            "type": "count",
+            "description": "repetitions parsed from goal"
+          },
+          {
+            "name": "target",
+            "type": "position",
+            "description": "perceived target centre (world xy)"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "perceived button centre (world xy)"
+          },
+          {
+            "name": "last_cube",
+            "type": "position",
+            "description": "last perceived goal-colour cube top centre"
+          },
+          {
+            "name": "grasp_yaw",
+            "type": "number",
+            "description": "gripper yaw used for the current grasp"
+          },
+          {
+            "name": "tgt_obs",
+            "type": "positions",
+            "description": "recent front-camera target samples [step, x, y, pixel_count] (<=200, every 2nd frame)"
+          },
+          {
+            "name": "moving",
+            "type": "boolean",
+            "description": "target judged to move (periodic fit) rather than static"
+          },
+          {
+            "name": "pause_seen",
+            "type": "boolean",
+            "description": "a moving target was seen to stop under a released cube (then a release followed by continued motion is a miss)"
+          },
+          {
+            "name": "unverified",
+            "type": "count",
+            "description": "tracked releases after which the target kept moving while no pause has been seen yet"
+          },
+          {
+            "name": "no_pause",
+            "type": "boolean",
+            "description": "assume this moving target never pauses (3 unverified releases, no pause seen)"
+          }
+        ]
+      },
+      "code_sha256": {
+        "motion.py": "fd7470586337c8246f16579876456ce978ea6d437d8d1f4fad5b03d703f59373",
+        "policy.py": "f334964cbffd93cba8de990d00488ddcf274ce835149e39174cf8561889ac27f"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "7d112a8c3f75662b0e532d450600369b05c6760fec4f4080f3d46979398fffaa",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "6b4554a906323afb7f8e1d517f50724589751f9d2478d045438ce5b2ffd9568e",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/PickXtimes",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/PickXtimes",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "b088e145b063d6c813d826b8b96470602016df3bc00f4fbcd0969854454ef56a",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 27
+      }
+    },
+    "RouteStick": {
+      "task_spec": {
+        "task": "RouteStick",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "route",
+            "type": "positions",
+            "description": "Demonstrated TCP route from the instruction video, resampled at 2 mm"
+          },
+          {
+            "name": "stops",
+            "type": "list",
+            "description": "Route indices where the demo paused (targets to reach exactly), in order"
+          },
+          {
+            "name": "wide_axis",
+            "type": "position",
+            "description": "Desired world xy direction of the wrist-camera x axis (wide hand axis) during dips; [0,0] if unused"
+          },
+          {
+            "name": "yaw_delta",
+            "type": "number",
+            "description": "Hand yaw rotation (rad) used when the stick must dip at stops; 0 otherwise"
+          },
+          {
+            "name": "dwell",
+            "type": "list",
+            "description": "Demo pause length (frames) at each stop, same order as stops"
+          },
+          {
+            "name": "source",
+            "type": "label",
+            "description": "Which signal produced the route: tcp, wrist_extrinsic, front_depth or none"
+          },
+          {
+            "name": "layout",
+            "type": "list",
+            "description": "Demo->execution scene similarity from front-depth discs/uprights: [scale, angle_rad, tx, ty, ok(1/0), residual_mm]"
+          },
+          {
+            "name": "discs",
+            "type": "positions",
+            "description": "Execution-scene target disc xy centroids from front depth (used to snap stops)"
+          },
+          {
+            "name": "tip_offset",
+            "type": "position",
+            "description": "World shift (m) of execution stick tip vs demo stick tip relative to TCP, from wrist depth; TCP command = route - tip_offset"
+          },
+          {
+            "name": "progress",
+            "type": "count",
+            "description": "Index into route reached so far"
+          },
+          {
+            "name": "follow_calls",
+            "type": "count",
+            "description": "Number of route-following act calls issued"
+          },
+          {
+            "name": "done",
+            "type": "boolean",
+            "description": "Route completed (or abandoned); hold afterwards"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "416062e9c506da506dc03f40b9ef6a4a90bb11625600138f431f0c462859109f"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "975588d267ed2e0383a8fccee98358c090852ce4e873ad7d6ad9edd14490b3b7",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "ca515f0aa77263d7280528f826f4d1eb69a309cb0f7030af61213c2bf8b101e7",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/RouteStick",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/RouteStick",
+      "interface_sha256": "5874d2b98f054ae38052683245a71b931a8c7939d0c39def9c2a8db2073d7b08",
+      "test_records_sha256": "bb2f2b46af6a0adae5095da48adab7b2a5e723aed451b8b67b6d981fa40c72b8",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 10
+      }
+    },
+    "StopCube": {
+      "task_spec": {
+        "task": "StopCube",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "count",
+            "type": "count",
+            "description": "N parsed from the goal: press when the cube reaches the target for the N-th time"
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "description": "true once act_stop_cube has been issued; later decisions only hold"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "17b3fa8162410b48c0ea7dd8e36b0d6ea766f2f76e6e53e9f77e7aaca66fd734",
+        "vision.py": "385ca7ed3915557754a1fb03b402ad4692614e76f8897b5ba8d6cc84d4c2081a"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "e46e71f3fb71ffa4e9626b7bb7cfc907625db760bbcdc1417ff54a6a795912f7",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "ce1e1a2e8fc8065d76913c49e45bc04a12b04dde56341bb4937c8593e7ecb639",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/StopCube",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/StopCube",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "e865f44a40b94c62c86fb9317de6cfa374dce0253cf560b2ad90bea121ca4e3a",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 26
+      }
+    },
+    "SwingXtimes": {
+      "task_spec": {
+        "task": "SwingXtimes",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "scan/refine/grasped/swing/press/done"
+          },
+          {
+            "name": "color",
+            "type": "label",
+            "description": "goal cube colour"
+          },
+          {
+            "name": "count",
+            "type": "count",
+            "description": "number of right-left back-and-forth cycles"
+          },
+          {
+            "name": "cube",
+            "type": "position",
+            "description": "cube centre xy (world m)"
+          },
+          {
+            "name": "cube_yaw",
+            "type": "number",
+            "description": "grasp yaw (rad)"
+          },
+          {
+            "name": "target_r",
+            "type": "position",
+            "description": "right-side (-y) target xy"
+          },
+          {
+            "name": "target_l",
+            "type": "position",
+            "description": "left-side (+y) target xy"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "button cap xy"
+          },
+          {
+            "name": "legs",
+            "type": "count",
+            "description": "target visits completed while holding"
+          },
+          {
+            "name": "tries",
+            "type": "count",
+            "description": "recovery attempts used"
+          },
+          {
+            "name": "home",
+            "type": "position",
+            "description": "initial TCP xyz used as viewing pose"
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "description": "last diagnostic"
+          },
+          {
+            "name": "first",
+            "type": "label",
+            "description": "side named first in the goal: 'right' (-y) or 'left' (+y)"
+          }
+        ]
+      },
+      "code_sha256": {
+        "decide.py": "d4ce3fbdbf62c9eee6046e70817e790a5e56ef98e68b80a0f91430e13734a956",
+        "motion.py": "857139d1933412929de1c50da73d8ddb60824a9b68607e37db4f3709a18653b7",
+        "perception.py": "e4d404ec538fc5bb5f88ffd0182bc32d803a4c7c14659b6ecab528bc395b6bb7"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "e9d1b7f3771594641c1ee400752a38ac28edc7ee65bebb4713ef93d1afe515df",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "02b694d0828973b53048f3450f120f0496886725b405f0fe69d5c2d385831d69",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/SwingXtimes",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/SwingXtimes",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "52e0b6c85b32590fef8510b908d44653d36fa74d6b786a5a0677bb2d86111adb",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 36
+      }
+    },
+    "VideoPlaceButton": {
+      "task_spec": {
+        "task": "VideoPlaceButton",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "target",
+            "type": "position",
+            "description": "World [x, y] of the goal target after following any target swaps in the video"
+          },
+          {
+            "name": "analysed",
+            "type": "boolean",
+            "description": "Instruction video already analysed"
+          },
+          {
+            "name": "attempts",
+            "type": "count",
+            "description": "Pick-and-place attempts made"
+          },
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "place or done"
+          },
+          {
+            "name": "info",
+            "type": "text",
+            "description": "Video-analysis diagnostics"
+          },
+          {
+            "name": "color",
+            "type": "label",
+            "description": "Goal cube colour"
+          }
+        ]
+      },
+      "code_sha256": {
+        "control.py": "2d56fe7781def590a22f500756ad43d7a46d41fb5d73e6c0efea22034799ef0a",
+        "decide.py": "7ab7aebec3a01ffa627fc92e4a6dcc69243533d583ea67bb756fc7aedd43d634",
+        "demo.py": "d5af975c69812cbe2abd0d2966b6764c075e752ebe9b0f6866107625a8fc9197",
+        "perception.py": "242add40cf9ba589998dbf63fdecce370bc36569f6a2b5c18f70662d7e990f98"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "23c6992b72fd1bea1dbc2c9d8c0b28c49545e218ada6a5464d2f2118e3b34e7c",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "9abc6bf5b239cabadfe231c22d8532124b0fa9575d34def6c1e5603346f73bff",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/VideoPlaceButton",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/VideoPlaceButton",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "7f4b69ade0d8eaff5c62796e2955ce4ed40f5d2c40cc2dce584964b119b6a026",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 25
+      }
+    },
+    "VideoPlaceOrder": {
+      "task_spec": {
+        "task": "VideoPlaceOrder",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "analyse | pick | place | done"
+          },
+          {
+            "name": "color",
+            "type": "label",
+            "description": "goal cube colour parsed from the goal"
+          },
+          {
+            "name": "order",
+            "type": "list",
+            "description": "target identities visited by the goal cube in the video, in order (after swap tracking)"
+          },
+          {
+            "name": "target_pos",
+            "type": "position",
+            "description": "current world XY of the chosen target identity"
+          },
+          {
+            "name": "cube_pos",
+            "type": "position",
+            "description": "last estimated goal cube centre"
+          },
+          {
+            "name": "attempts",
+            "type": "count",
+            "description": "pick attempts so far"
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "video analysis summary"
+          },
+          {
+            "name": "base",
+            "type": "positions",
+            "description": "rest XY positions of the target discs (they swap among these)"
+          },
+          {
+            "name": "ident",
+            "type": "list",
+            "description": "identity (int) of the target currently resting at each base position"
+          },
+          {
+            "name": "target_id",
+            "type": "count",
+            "description": "identity of the target the cube must go to (k-th placement in the video)"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "c5e9ce151a0a83f6e51cc9cf9b82625fe97f0b6e061bf4108f49f5883a3b2966"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "f4c9a27fa1bfd24966caf6195657e1898548f4d9cf0d1de585f00b38ae47d008",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "6b2bfd12600e715645db5e4272c491cfb8fff7c7ea207d87dddbbac201e529a0",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/VideoPlaceOrder",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/VideoPlaceOrder",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "b8b849362eed89bbb745baff8b0d6fdc5517099460ecee5a3832f1cc09cd6b3c",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 27
+      }
+    },
+    "VideoRepick": {
+      "task_spec": {
+        "task": "VideoRepick",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "repick or press"
+          },
+          {
+            "name": "target",
+            "type": "position",
+            "description": "world [x, y] of the tracked target object centre"
+          },
+          {
+            "name": "obstacles",
+            "type": "positions",
+            "description": "static tall obstacles as [cx, cy, half-size] boxes (metres), excluded from object points"
+          },
+          {
+            "name": "button",
+            "type": "position",
+            "description": "world [x, y] of the button, or null"
+          },
+          {
+            "name": "count",
+            "type": "count",
+            "description": "required number of pick-and-put-down repetitions parsed from the goal"
+          },
+          {
+            "name": "done",
+            "type": "count",
+            "description": "successful repetitions so far"
+          },
+          {
+            "name": "attempts",
+            "type": "count",
+            "description": "repick attempts so far"
+          },
+          {
+            "name": "yaw",
+            "type": "number",
+            "description": "grasp yaw estimate (rad) from the front camera"
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "diagnostics from video tracking"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "70a0927cee7ea1f7d280c093c04cbd01ed12af70bc56d849d95f93fe0c1050d8"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "bb2250a5555959eedfcd3da44ae81fde4bccaa405931a6070908c2bbf91ff59d",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "12dc2de90060b976b7fd13c828e3d4e8459f6670ff9bcde161c99a120571f824",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/VideoRepick",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/VideoRepick",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "2a6ac9547367862610c27359439827ec47b14b20da4dce45805f4b26fb138ae1",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 31
+      }
+    },
+    "VideoUnmask": {
+      "task_spec": {
+        "task": "VideoUnmask",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "colors",
+            "type": "list",
+            "description": "colour label of each planned target container, in pick order (one entry per cube instance)"
+          },
+          {
+            "name": "targets",
+            "type": "positions",
+            "description": "container [x, y, z_top] per planned target, from cube tracks in the video (front+wrist RGB-D) + container fit in first exec frame"
+          },
+          {
+            "name": "yaws",
+            "type": "text",
+            "description": "comma-separated grasp yaw (rad) per target"
+          },
+          {
+            "name": "stage",
+            "type": "count",
+            "description": "index of the next target to pick"
+          },
+          {
+            "name": "attempts",
+            "type": "count",
+            "description": "failed grasp attempts on the current target"
+          },
+          {
+            "name": "status",
+            "type": "label",
+            "description": "planned / picking / done"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "bc5039a68a575ed0d495531d9a0825eceb653340a3e74cb378789284118fb28e"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "f7a0e1f3f25224653483ca09a346e8441df0556dfe2af1d7292061912481afae",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "6b86b971256559e45a38396dbc8bb05230946c281fe230562f0a67a909858577",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/VideoUnmask",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/VideoUnmask",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "889dd5c557701e2e2a57a1ec509d2a765b24e82ffbb74efd6fabfc80c408d66c",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 41
+      }
+    },
+    "VideoUnmaskSwap": {
+      "task_spec": {
+        "task": "VideoUnmaskSwap",
+        "runtime": "python",
+        "memory": [
+          {
+            "name": "tracks",
+            "type": "positions",
+            "description": "[x, y] world position of every container track (updated every decision)"
+          },
+          {
+            "name": "track_vel",
+            "type": "positions",
+            "description": "[vx, vy] per-frame velocity of every container track"
+          },
+          {
+            "name": "track_colours",
+            "type": "list",
+            "description": "colour of the cube each track covers ('none' if unknown)"
+          },
+          {
+            "name": "order",
+            "type": "list",
+            "description": "track indices to lift, in goal order"
+          },
+          {
+            "name": "stage",
+            "type": "label",
+            "description": "watch | pick | done"
+          },
+          {
+            "name": "watch_count",
+            "type": "count",
+            "description": "watch actions issued while containers still move"
+          },
+          {
+            "name": "next_index",
+            "type": "count",
+            "description": "index into order of the next container to lift"
+          },
+          {
+            "name": "attempts",
+            "type": "count",
+            "description": "failed grasp attempts on the current target"
+          },
+          {
+            "name": "pending",
+            "type": "label",
+            "description": "last action kind issued"
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "description": "perception diagnostics"
+          }
+        ]
+      },
+      "code_sha256": {
+        "policy.py": "a3c6a97f15d02a4bf13361e313090123726abf4430097095dc92b676b7215524"
+      },
+      "source_run_tag": "20261114T192521_582777Z",
+      "source_program_hash": "2853bcad22bb24ec21b23b33afd2cdc3c9b7a0575c70a80598240b5f670786f0",
+      "source_harness_sha256": "9bd77673af09d67de96f63dd97f0a920affa2d5bb0f41f9fb2d4349c9acbcc2b",
+      "source_benchmark_sha256": "037028364792cd12891017d7d981599adc50f94812cdb8dce7c6ef892d7dff9a",
+      "source_prompt_sha256": "ed317276735d831799d79752b486a842db91db65937a28d6c2a43d35cd4e65ff",
+      "source_checkpoint": 5,
+      "requested_checkpoint": 5,
+      "training_attempts": 5,
+      "assigned_demos": 0,
+      "source_development": "dev_logs/robomme_plus/v1/interaction_only_R10/VideoUnmaskSwap",
+      "source_evaluation": "eval/robomme_plus/v1/interaction_only_R5/VideoUnmaskSwap",
+      "interface_sha256": "04c521f339d7490ecf273eaeb02da513c7f967a199f04e90b93cb9c319c16556",
+      "test_records_sha256": "227da65c161f187fa11764438bcc30af1b49e295253b23768a731d125a9cebb1",
+      "archived_result": {
+        "expected": 50,
+        "scored": 50,
+        "successes": 20
+      }
+    }
+  },
+  "archived_result": {
+    "expected": 800,
+    "scored": 800,
+    "successes": 363
+  }
+}

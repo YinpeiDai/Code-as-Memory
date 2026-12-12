@@ -1,0 +1,194 @@
+"""Perception helpers for MoveCube: world-grid colour segmentation from RGB-D."""
+
+GRID = {"x0": -0.75, "y0": -0.6, "res": 0.005, "nx": 220, "ny": 240}
+
+
+def _cloud(K, E, d):
+    d = np.asarray(d, dtype=float) / 1000.0
+    h, w = d.shape
+    v, u = np.mgrid[0:h, 0:w]
+    K = np.asarray(K, dtype=float)
+    E = np.asarray(E, dtype=float)
+    x = (u + 0.5 - K[0, 2]) * d / K[0, 0]
+    y = (v + 0.5 - K[1, 2]) * d / K[1, 1]
+    P = np.stack([x, y, d], -1)
+    W = (P - E[:, 3]) @ E[:, :3]
+    return W, d > 0
+
+
+def _classes(rgb):
+    c = np.asarray(rgb).astype(float)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    rr = np.maximum(r, 1.0)
+    red = (r > 110) & (g < 0.35 * rr) & (b < 0.4 * rr)
+    purple = (b > 110) & (r > 90) & (g < 0.8 * b) & (b > g + 30)
+    teal = (g > 55) & (g > 1.4 * rr) & (b > 1.4 * rr) & (b - g < 9)
+    pink = (r > 120) & (b > 0.48 * rr) & (g > 0.6 * rr) & (g < 0.82 * rr) & (b < 0.78 * rr)
+    grey = (np.abs(r - g) < 22) & (np.abs(g - b) < 22) & (b >= r - 8) & ((r + g + b) > 270)
+    return {"red": red, "purple": purple, "teal": teal, "pink": pink, "grey": grey}
+
+
+def _frame_points(frame, cams=("wrist", "front")):
+    """Return dict class -> (N,3) world points from the given cameras of one frame."""
+    out = {}
+    for cam in cams:
+        rgb = getattr(frame, cam + "_rgb", None)
+        dep = getattr(frame, cam + "_depth", None)
+        if rgb is None or dep is None:
+            continue
+        W, ok = _cloud(getattr(frame, cam + "_K"), getattr(frame, cam + "_extrinsic"), dep)
+        ok = ok & (W[..., 2] > -0.01) & (W[..., 2] < 0.2)
+        ok = ok & (W[..., 0] > -0.75) & (W[..., 0] < 0.35) & (W[..., 1] > -0.6) & (W[..., 1] < 0.6)
+        m = _classes(rgb)
+        for k, mk in m.items():
+            sel = mk & ok
+            if k == "grey":
+                sel = sel & (W[..., 2] > 0.003) & (W[..., 2] < 0.05)
+            pts = W[sel]
+            out[k] = np.concatenate([out[k], pts], 0) if k in out else pts
+    return out
+
+
+def _grid_mask(pts):
+    g = GRID
+    m = np.zeros((g["nx"], g["ny"]), dtype=bool)
+    if len(pts) == 0:
+        return m
+    ix = ((pts[:, 0] - g["x0"]) / g["res"]).astype(int)
+    iy = ((pts[:, 1] - g["y0"]) / g["res"]).astype(int)
+    ok = (ix >= 0) & (ix < g["nx"]) & (iy >= 0) & (iy < g["ny"])
+    m[ix[ok], iy[ok]] = True
+    return m
+
+
+def _components(mask, min_cells=2):
+    """8-connected components of a boolean grid; returns list of (cells_x, cells_y) arrays."""
+    idx = np.argwhere(mask)
+    if len(idx) == 0:
+        return []
+    n = len(idx)
+    lab = np.full(mask.shape, -1, dtype=int)
+    lab[idx[:, 0], idx[:, 1]] = np.arange(n)
+    big = n + 10
+    cur = np.where(mask, lab, big)
+    for _ in range(400):
+        p = np.pad(cur, 1, constant_values=big)
+        nb = cur.copy()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                nb = np.minimum(nb, p[1 + dx:1 + dx + mask.shape[0], 1 + dy:1 + dy + mask.shape[1]])
+        nb = np.where(mask, nb, big)
+        if np.array_equal(nb, cur):
+            break
+        cur = nb
+    vals = cur[idx[:, 0], idx[:, 1]]
+    comps = []
+    for v in np.unique(vals):
+        sel = idx[vals == v]
+        if len(sel) >= min_cells:
+            comps.append(sel)
+    comps.sort(key=lambda s: -len(s))
+    return comps
+
+
+def _cells_xy(cells):
+    g = GRID
+    return np.stack([g["x0"] + (cells[:, 0] + 0.5) * g["res"], g["y0"] + (cells[:, 1] + 0.5) * g["res"]], 1)
+
+
+def _pts_in_comp(pts, cells):
+    g = GRID
+    m = np.zeros((g["nx"], g["ny"]), dtype=bool)
+    m[cells[:, 0], cells[:, 1]] = True
+    ix = np.clip(((pts[:, 0] - g["x0"]) / g["res"]).astype(int), 0, g["nx"] - 1)
+    iy = np.clip(((pts[:, 1] - g["y0"]) / g["res"]).astype(int), 0, g["ny"] - 1)
+    return pts[m[ix, iy]]
+
+
+def _find_cube(P):
+    comps = _components(_grid_mask(P.get("red", np.zeros((0, 3)))))
+    if not comps:
+        return None
+    pts = _pts_in_comp(P["red"], comps[0])
+    ztop = float(np.percentile(pts[:, 2], 95))
+    top = pts[pts[:, 2] > ztop - 0.008]
+    if len(top) < 5:
+        top = pts
+    xy = np.median(top[:, :2], 0)
+    return {"xy": [float(xy[0]), float(xy[1])], "ztop": ztop, "n": int(len(pts))}
+
+
+def _find_target(P):
+    comps = _components(_grid_mask(P.get("purple", np.zeros((0, 3)))))
+    if not comps:
+        return None
+    pts = _pts_in_comp(P["purple"], comps[0])
+    xy = 0.5 * (pts[:, :2].min(0) + pts[:, :2].max(0))
+    return {"xy": [float(xy[0]), float(xy[1])], "n": int(len(pts))}
+
+
+def _find_pegs(P):
+    """Pegs = teal handle + grey shaft + pink end. Returns list sorted by hook-likeness (pink lateral extent)."""
+    teal = P.get("teal", np.zeros((0, 3)))
+    pink = P.get("pink", np.zeros((0, 3)))
+    grey = P.get("grey", np.zeros((0, 3)))
+    tcomps = [c for c in _components(_grid_mask(teal), 3) if len(c) < 400]
+    pcomps = _components(_grid_mask(pink), 3)
+    gxy = grey[:, :2]
+    angs = np.arange(0, 2 * math.pi, math.pi / 90)
+    dirs = np.stack([np.cos(angs), np.sin(angs)], 1)
+    pegs = []
+    for tc in tcomps:
+        hxy = _cells_xy(tc).mean(0)
+        if len(gxy) < 5:
+            continue
+        rel = gxy - hxy
+        near = np.linalg.norm(rel, axis=1) < 0.3
+        rel = rel[near]
+        if len(rel) < 5:
+            continue
+        along = rel @ dirs.T
+        lat = rel[:, :1] * dirs[:, 1][None, :] - rel[:, 1:2] * dirs[:, 0][None, :]
+        cnt = ((along > 0.03) & (along < 0.28) & (np.abs(lat) < 0.012)).sum(0)
+        k = int(np.argmax(cnt))
+        if cnt[k] < 8:
+            continue
+        a = dirs[k]
+        sel = (along[:, k] > 0.03) & (along[:, k] < 0.28) & (np.abs(lat[:, k]) < 0.012)
+        sp = rel[sel]
+        # refine direction: line through handle centre and shaft points
+        u_, s_, vt = np.linalg.svd(np.concatenate([sp, np.zeros((1, 2))], 0) - 0.0)
+        a2 = vt[0]
+        if a2 @ a < 0:
+            a2 = -a2
+        a = a2 / np.linalg.norm(a2)
+        best = None
+        for pc in pcomps:
+            pxy = _cells_xy(pc) - hxy
+            pal = pxy @ a
+            plat = pxy[:, 1] * a[0] - pxy[:, 0] * a[1]
+            if pal.max() < 0.15 or pal.min() > 0.45:
+                continue
+            dline = float(np.min(np.abs(plat) + np.maximum(0, 0.12 - pal)))
+            if dline > 0.025:
+                continue
+            if best is None or dline < best[0]:
+                best = (dline, pc, pal, plat)
+        if best is None:
+            continue
+        dline, pc, pal, plat = best
+        lat_ext = float(plat.max() - plat.min())
+        side = 1.0 if float(np.mean(plat)) >= 0 else -1.0
+        hz = _pts_in_comp(teal, tc)[:, 2]
+        pegs.append({"handle": [float(hxy[0]), float(hxy[1])], "axis": float(math.atan2(a[1], a[0])),
+                     "side": side, "lat_ext": lat_ext, "lat_far": float(np.max(np.abs(plat))),
+                     "tip_along": float(pal.max()), "pink_along_min": float(pal.min()),
+                     "handle_ztop": float(np.percentile(hz, 95)) if len(hz) else 0.03,
+                     "handle_cells": int(len(tc)), "pink_cells": int(len(pc)), "grey": int(cnt[k])})
+    pegs.sort(key=lambda p: -p["lat_ext"])
+    return pegs
+
+
+def _scene(frame):
+    P = _frame_points(frame)
+    return {"cube": _find_cube(P), "target": _find_target(P), "pegs": _find_pegs(P)}

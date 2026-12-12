@@ -18,8 +18,11 @@ BENCHMARKS = {
         "environment": "envs/robomme/.venv",
     },
     "robomme_plus": {
-        "status": "protocol_draft",
+        "status": "implemented",
         "url": "https://github.com/RoboMME/robomme_benchmark",
+        "adapter": "cam.interface.robomme_plus.adapter:RoboMMEPlus",
+        "data": "cam.interface.robomme.data",
+        "environment": "envs/robomme_plus/.venv",
     },
     "mikasa_robo": {
         "status": "implemented",

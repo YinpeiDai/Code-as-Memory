@@ -49,6 +49,23 @@ def test_demo_mode_cannot_reset(run_factory):
         service.lock.close()
 
 
+@pytest.mark.parametrize("mode", ["interaction", "both"])
+def test_ten_attempt_cap_counts_failures_while_cycling_assigned_seeds(run_factory, mode):
+    root = run_factory(mode, 10, training_seed_count=None,
+                       both_protocol="v2" if mode == "both" else None)
+    cfg = read(root / "tasks/BinFill/state/config.json")
+    ledger = Ledger(cfg["ledger"])
+    ids = cfg["train_episodes"]
+    assert len(ids) == 3
+    for index in range(10):
+        number = ledger.reserve(cfg, ids[index % len(ids)])
+        ledger.update(number, status=("fail", "harness_error", "success")[index % 3], steps=0, step_calls=0)
+    with pytest.raises(ValueError, match="exhausted"):
+        ledger.reserve(cfg, ids[10 % len(ids)])
+    assert len(ledger.rows()) == 10
+    assert {row["episode"] for row in ledger.rows()} == set(ids)
+
+
 def test_pin_integrity_and_mode_mounts(run_factory):
     root = run_factory("interaction", 1)
     assert not (root / "tasks/BinFill/demonstrations").exists()

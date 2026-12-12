@@ -1,6 +1,7 @@
 # Benchmark guides
 
 - [RoboMME](robomme.md)
+- [RoboMME-Plus](robomme_plus.md): adaptation using the v1 and v2 training-data releases
 - [MIKASA-Robo](mikasa_robo.md): five-task VLA comparison and full 90-task solutions
 - [RMBench](rmbench.md)
 - [RoboMemArena](robomemarena.md)

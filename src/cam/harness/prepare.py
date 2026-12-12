@@ -156,7 +156,7 @@ def preparation_inputs(dataset, config, tasks=None, benchmark_source=None, valid
     dataset = Path(dataset).resolve()
     config = config if isinstance(config, RunConfig) else RunConfig.from_dict(config)
     adapter = get_adapter(config.benchmark, benchmark_source)
-    if config.perceptual_variations:
+    if config.perceptual_variations and config.benchmark != "robomme_plus":
         raise ValueError(
             "Perceptual variation protocols are not implemented in this RoboMME release"
         )
@@ -238,10 +238,15 @@ def initial_policy_input(source, config, tasks, selected):
 
 
 def prepare(root, dataset, config, tasks=None, benchmark_source=None, initial_policy_run=None,
-            validate_data=False):
+            validate_data=False, initial_solution=None):
     """Prepare an exact run path; retained for embedded callers and old runs."""
     dataset, config, tasks, adapter, selected = preparation_inputs(dataset, config, tasks, benchmark_source, validate_data)
+    if initial_solution and (initial_policy_run or len(tasks) != 1):
+        raise ValueError("Choose one initialization source and one task per run")
     initial = initial_policy_input(initial_policy_run, config, tasks, selected)
+    if initial_solution:
+        from cam.harness.solutions import initial_solutions
+        initial = initial_solutions(initial_solution, config, tasks, adapter)[tasks[0]]
     return _prepare(Path(root).resolve(), dataset, config, tasks, adapter, selected, initial, validate_data=validate_data)
 
 
@@ -261,13 +266,19 @@ def coding_run_name(coding):
 
 def prepare_runs(
     base, dataset, config, tasks=None, benchmark_source=None, timetag=None, initial_policy_run=None,
-    validate_data=False,
+    validate_data=False, initial_solution=None,
 ):
     """Create one task per benchmark/task/client-model/setting/timetag leaf."""
     dataset, config, tasks, adapter, selected = preparation_inputs(
         dataset, config, tasks, benchmark_source, validate_data
     )
+    if initial_solution and initial_policy_run:
+        raise ValueError("Choose one initialization source")
     initial = initial_policy_input(initial_policy_run, config, tasks, selected)
+    initial_by_task = {}
+    if initial_solution:
+        from cam.harness.solutions import initial_solutions
+        initial_by_task = initial_solutions(initial_solution, config, tasks, adapter)
     timetag = timetag or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
     if timetag in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", timetag):
         raise ValueError("Timetag must be a single alphanumeric path component")
@@ -285,7 +296,8 @@ def prepare_runs(
     write_runs_readme(base)
     results = []
     for task, root in zip(tasks, roots):
-        _prepare(root, dataset, config, [task], adapter, selected, initial, validate_data=validate_data)
+        _prepare(root, dataset, config, [task], adapter, selected,
+                 initial_by_task.get(task, initial), validate_data=validate_data)
         results.append({"task": task, "root": str(root)})
     return {
         "schema": "cam-preparation/1",
@@ -297,7 +309,9 @@ def prepare_runs(
 
 
 def _prepare(root, dataset, config, tasks, adapter, selected, initial=None, published=None,
-             validate_data=False):
+             validate_data=False, evaluation_split="test"):
+    if evaluation_split != "test" and not (published and adapter.name == "robomme" and evaluation_split == "ood_test"):
+        raise ValueError("ood_test requires published RoboMME evaluation without training")
     if config.suite and set(tasks) - set(COMPARISON_SUITES[config.suite]["tasks"]):
         raise ValueError(f"Tasks are outside comparison suite {config.suite}")
     if root.exists():
@@ -308,7 +322,7 @@ def _prepare(root, dataset, config, tasks, adapter, selected, initial=None, publ
     benchmark = root / "inputs/benchmark" / adapter.package
     assets = pin_source(adapter, benchmark)
     if initial and tree_hash(benchmark) != initial["provenance"]["benchmark_hash"]:
-        raise ValueError("Initial-policy repair must keep the same native benchmark snapshot")
+        raise ValueError("Initial policy target benchmark snapshot changed")
     package = root / "inputs/harness/cam"
     copy_tree(Path(package_file).parent, package, ("legacy",))
     runtime = make_runtime(
@@ -363,7 +377,7 @@ def _prepare(root, dataset, config, tasks, adapter, selected, initial=None, publ
         training_records = [] if published else training_schedule(adapter, task, records, config)
         counts[task] = len(records) if config.mode != "interaction" else 0
         train = {} if published else {int(row["episode"]): row for row in adapter.records(task, "train")}
-        test = adapter.records(task, "test")
+        test = adapter.records(task, evaluation_split)
         for row in records:
             native = train[int(row["episode"])]
             if (
@@ -491,10 +505,11 @@ if __name__ == "__main__":
         "benchmark_assets": assets,
         "inputs": inputs,
         "test_episodes": {
-            task: [int(row["episode"]) for row in adapter.records(task, "test")]
+            task: [int(row["episode"]) for row in adapter.records(task, evaluation_split)]
             for task in tasks
         },
         "evaluation_api_calls": 0,
+        "evaluation_split": evaluation_split,
         "test_feedback_to_coding": False,
         "fresh_policy": initial is None and published is None,
         "initial_policy": initial["provenance"] if initial else None,

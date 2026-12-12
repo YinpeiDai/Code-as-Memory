@@ -75,8 +75,8 @@ class RoboMME:
 
     def records(self, task, split):
         task_name(task)
-        if split not in ("train", "test"):
-            raise ValueError("Choose train or test")
+        if split not in ("train", "test", "ood_test"):
+            raise ValueError("Choose train, test, or ood_test")
         records = read(
             self.source
             / "env_metadata"
@@ -213,7 +213,7 @@ class RoboMME:
             dataset=split,
             action_space="ee_pose",
             gui_render=False,
-            max_steps=1300,
+            max_steps=1500 if split == "ood_test" else 1300,
             override_metadata_path=metadata,
         )
         records = read(metadata / f"record_dataset_{task}_metadata.json")["records"]

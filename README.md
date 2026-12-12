@@ -1,4 +1,4 @@
-# 🧠 Code-as-Memory: Self-improved Robot Memory via Coding Agents
+# 🧠 Code-as-Memory: Self-improving Robot Memory via Coding Agents
 
 <h3><strong><em>Can robot memory just be an executable Python program?</em></strong></h3>
 
@@ -10,13 +10,21 @@
 - **Zero model/API calls** during inference
 - **<5 ms average policy computation per control step**
 
-CaM achieves **near-perfect performance across four popular robot memory benchmarks**, significantly outperforming prior approaches with much lower **computational cost, financial expense, and inference latency**.
+## 🔥 News
+
+- **[2026-12] RoboMME-Plus.** On this harder variant with perceptual and mechanism changes, CaM adapts its released RoboMME programs using only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, raising success from a zero-shot **8.4%** to **60.8% (486/800)**. [Results →](docs/results/robomme_plus.md) · [Logs →](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments)
+- **[2026-11] RoboMME OOD test.** Without any retraining, the 25-demo RoboMME programs reach **95.3% (305/320)** on the out-of-distribution split, ahead of Embodied Astra (84.1%), SimpleMemVLA (33.1%), PonderPounce (30.0%) and FrameSamp+Modul (8.1%). [Results →](docs/results/robomme.md#ood-test-results)
+- **[2026-10] Initial release.** Code, [website](https://code-as-memory.github.io/), and [demos & logs](https://huggingface.co/collections/Yinpei/code-as-memory) for four Robot Memory benchmarks, where CaM’s best settings reach **97.8–100%** success (see [Main Results](#-main-results)).
+
+## 📊 Main Results
+
+On four established Robot Memory benchmarks (RoboMME, MIKASA-Robo, RMBench and RoboMemArena), CaM achieves **near-perfect performance**, significantly outperforming prior approaches with much lower **computational cost, financial expense and inference latency**.
 
 ![CaM offline-demo and demo-plus-interaction settings: budgets, success rates and development API costs across four Robot Memory benchmarks](docs/figures/benchmark_comparison.webp)
 
-**Settings:** The official training-demo counts per task are 100 for RoboMME, 250 for MIKASA-Robo, 50 for RMBench, and 100 for RoboMemArena. **CaM** learns from offline demos (25/task for RoboMME, 250 for MIKASA-Robo, 50 for RMBench/RoboMemArena). **CaM w/ rollouts** use 50 demos/task and allows up to 50 rollout attempts to interact with simulators using the same demo seeds. Reported costs reflect only development-time API usage (Opus 5.5).
+**Settings.** The benchmarks release 100 (RoboMME), 250 (MIKASA-Robo), 50 (RMBench) and 100 (RoboMemArena) training demos per task. **CaM** learns from offline demos only: 25/task for RoboMME, 250 for MIKASA-Robo, and 50 for RMBench and RoboMemArena. **CaM w/ rollouts** uses 50 demos/task plus up to 50 simulator rollouts per task, started from the same demo seeds. Costs cover development-time API usage only (Opus 5.5); evaluation makes no API calls.
 
-[More results can be found here →](docs/results.md)
+[All results, including RoboMME-Plus and RoboMME OOD →](docs/results.md)
 
 
 ## Rollout Examples
@@ -86,6 +94,7 @@ are needed for this step.
 | Benchmark | Published memory programs | Run and reproduce |
 |---|---|---|
 | RoboMME | [Learning from 25 demos](solutions/robomme/demo_only_25/) | [Guide](docs/benchmarks/robomme.md) |
+| RoboMME-Plus | [Adaptation with v1/v2 training data](solutions/robomme_plus/) | [Guide](docs/benchmarks/robomme_plus.md) |
 | RMBench | [Learning from  50 demos](solutions/rmbench/demo_only_50/) | [Guide](docs/benchmarks/rmbench.md) |
 | MIKASA-Robo | [Learning from 50 demos + 50 rollouts](solutions/mikasa_robo_vla_suite/demo_interaction_50/) | [Guide](docs/benchmarks/mikasa_robo.md) |
 | RoboMemArena | [Learning from 50 demos + 50 rollouts](solutions/robomemarena/demo_interaction_50/) | [Guide](docs/benchmarks/robomemarena.md) |
@@ -96,7 +105,7 @@ are needed for this step.
 
 The prepared packages include successful relayed trajectoris, and memory-based code polices development for different settings. Final evaluation uses separate, unseen seeds after the policy is frozen.
 
-**Development access:** The coding agent uses assigned demonstrations, public task/interface documentation, and budgeted training-rollout feedback when interaction is enabled. It has no access to privileged simulator state (ground-truth object poses or hidden task state), simulator source code, held-out evaluation data/results, or prior solutions. See the [development protocol](docs/reproducing.md#prompts-and-isolation).
+**Development access:** The coding agent uses assigned demonstrations, public task/interface documentation, and budgeted training-rollout feedback when interaction is enabled. It has no access to privileged simulator state (ground-truth object poses or hidden task state), simulator source code, or held-out evaluation data/results. Primary benchmarks start from blank programs; RoboMME-Plus explicitly adapts released regular RoboMME code, except MoveCube, which starts blank. See the [development protocol](docs/reproducing.md#prompts-and-isolation).
 
 [Download the demonstrations and configure your coding client](docs/getting_started.md),
 then choose a data path and a directory for development logs:

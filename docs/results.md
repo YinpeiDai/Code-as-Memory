@@ -24,6 +24,27 @@ See the [per-task OOD comparison](results/robomme.md#ood-test-results).
 
 [All 16 tasks and provenance](results/robomme.md).
 
+## RoboMME-Plus
+
+CaM uses **3 demonstrations/task, or 5 for MoveCube** (50 total): the original
+archived recordings in **v1**, and the current official training recordings in
+**v2**. Interaction-only receives no demonstrations; interactive settings allow
+up to 10 training attempts/task. Each setting adapts regular RoboMME programs,
+except MoveCube, which starts blank. The shared zero-shot reference is
+**67/800 (8.4%)**.
+
+| Training data | Setting | Successful/total | Success rate | API cost (Opus 5.5) |
+|---|---|---:|---:|---:|
+| v1 | Demo-only | 407/800 | 50.9% | $83.76 |
+| v1 | Interaction-only, R10 | 414/800 | 51.8% | $91.82 |
+| v1 | Demo + interaction, R10 | 443/800 | 55.4% | $103.32 |
+| v2 | Demo-only | 379/800 | 47.4% | $84.98 |
+| v2 | Interaction-only, R10 | 439/800 | 54.9% | $91.26 |
+| v2 | Demo + interaction, R10 | 486/800 | 60.8% | $108.93 |
+
+All nine settings per version have complete 800-episode evaluations.
+[All tasks, R1/R3/R5/R10 results and provenance](results/robomme_plus.md).
+
 ## MIKASA-Robo
 
 Our primary comparison uses the five-task selection from prior VLA publications;

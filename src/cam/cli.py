@@ -69,10 +69,17 @@ def main(argv=None):
     prep.add_argument("--benchmark-source", type=Path)
     prep.add_argument("--tasks", nargs="+")
     prep.add_argument("--recording", choices=("full", "results"), help="Published evaluation: omit media/arrays with results")
+    prep.add_argument("--evaluation-split", choices=("test", "ood_test"),
+                      help="Published RoboMME evaluation may select the OOD split")
+    prep.add_argument("--target-benchmark", choices=("robomme_plus",),
+                      help="Evaluate unchanged regular RoboMME solutions on RoboMME-Plus")
     prep.add_argument("--validate-data", action="store_true",
                       help="Opt in to a full dataset audit; default uses the already validated release manifest")
-    prep.add_argument("--initial-policy-run", type=Path,
+    initialization = prep.add_mutually_exclusive_group()
+    initialization.add_argument("--initial-policy-run", type=Path,
                       help="Explicit repair: initialize one demo-only task from its frozen prior policy with identical config and demos")
+    initialization.add_argument("--initial-solution", type=Path,
+                      help="Initialize RoboMME-Plus development from released regular RoboMME code")
     prep.add_argument(
         "--timetag", help="Explicit leaf tag; defaults to a unique UTC timestamp"
     )
@@ -144,7 +151,7 @@ def main(argv=None):
         "doctor", help="Check local dependencies without model calls"
     )
     doctor.add_argument("--simulator", action="store_true")
-    doctor.add_argument("--benchmark", choices=("robomme", "mikasa_robo", "rmbench", "robomemarena"), help="Check this simulator's dedicated environment")
+    doctor.add_argument("--benchmark", choices=("robomme", "robomme_plus", "mikasa_robo", "rmbench", "robomemarena"), help="Check this simulator's dedicated environment")
     recover = sub.add_parser(
         "recover-test",
         help="Archive an infrastructure failure before a deterministic retry",
@@ -242,12 +249,20 @@ def main(argv=None):
         if args.solution:
             from cam.harness.solutions import prepare_solutions
 
-            if args.initial_policy_run or args.validate_data:
-                parser.error("--solution cannot be combined with --initial-policy-run or --validate-data")
+            if args.initial_policy_run or args.initial_solution or args.validate_data:
+                parser.error("--solution cannot be combined with policy initialization or --validate-data")
             options = {"recording": args.recording} if args.recording else {}
+            if args.target_benchmark:
+                options["target_benchmark"] = args.target_benchmark
+            if args.evaluation_split:
+                options["evaluation_split"] = args.evaluation_split
             result = prepare_solutions(args.root, args.solution, args.tasks,
                                        args.benchmark_source, args.timetag, args.config, **options)
         else:
+            if args.evaluation_split:
+                parser.error("--evaluation-split requires --solution")
+            if args.target_benchmark:
+                parser.error("--target-benchmark requires --solution")
             if args.recording:
                 parser.error("Use the recording field in the development config")
             from cam.harness.prepare import prepare_runs
@@ -259,6 +274,7 @@ def main(argv=None):
                 args.benchmark_source, args.timetag,
                 initial_policy_run=args.initial_policy_run,
                 validate_data=args.validate_data,
+                initial_solution=args.initial_solution,
             )
     elif args.command in ("learn", "evaluate", "preflight", "_learn-task"):
         from cam.harness import jobs

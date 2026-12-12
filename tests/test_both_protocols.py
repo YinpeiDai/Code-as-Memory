@@ -35,6 +35,11 @@ def test_all_versioned_templates_and_client_independent_prompts():
     versioned = set()
     for path in templates:
         config = RunConfig.from_dict(read(path))
+        if config.benchmark == "robomme_plus":
+            # RoboMME-Plus cycles its 3 (MoveCube: 5) training identities within 10 attempts.
+            assert path.name == "both.json" and config.budget == 10
+            assert config.training_seed_policy == "demo_cycle"
+            continue
         # MIKASA and RoboMemArena assign 50 demos and one attempt on each demo identity.
         single = config.benchmark in ("mikasa_robo", "robomemarena")
         assert config.budget == (50 if single else 25)
