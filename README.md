@@ -12,9 +12,9 @@
 
 ## 🔥 News
 
-- **[2026-11] RoboMME-Plus.** On this harder variant with perceptual and mechanism changes, CaM adapts its released RoboMME programs using only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, raising success from a zero-shot **8.4%** to **60.8% (486/800)**. [Results →](docs/results/robomme_plus.md)
+- **[2026-12] RoboMME-Plus.** On this harder variant with perceptual and mechanism changes, CaM adapts its released RoboMME programs using only **3 demos/task** (5 for MoveCube) and up to **10 rollouts/task**, raising success from a zero-shot **8.4%** to **60.8% (486/800)**. [Results →](docs/results/robomme_plus.md)
 - **[2026-11] RoboMME OOD test.** Without any retraining, the 25-demo RoboMME programs reach **95.3% (305/320)** on the out-of-distribution split, ahead of Embodied Astra (84.1%), SimpleMemVLA (33.1%), PonderPounce (30.0%) and FrameSamp+Modul (8.1%). [Results →](docs/results/robomme.md#ood-test-results)
-- **[2026-11] Initial release.** Code, development logs and evaluation logs for four Robot Memory benchmarks, where CaM’s best settings reach **97.8–100%** success (see [Main Results](#-main-results)).
+- **[2026-10] Initial release.** Code, development logs and evaluation logs for four Robot Memory benchmarks, where CaM’s best settings reach **97.8–100%** success (see [Main Results](#-main-results)).
 
 ## 📊 Main Results
 
