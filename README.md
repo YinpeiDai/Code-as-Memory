@@ -1,4 +1,4 @@
-# 🧠 Code-as-Memory: Self-improved Robot Memory via Coding Agents
+# 🧠 Code-as-Memory: Self-improving Robot Memory via Coding Agents
 
 <h3><strong><em>Can robot memory just be an executable Python program?</em></strong></h3>
 
