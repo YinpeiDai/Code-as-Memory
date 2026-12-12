@@ -2,7 +2,9 @@
 
 <h3><strong><em>Can robot memory just be an executable Python program?</em></strong></h3>
 
-🌐 [Website](https://code-as-memory.github.io/) · 🤗 [HF collection: demos & logs](https://huggingface.co/collections/Yinpei/code-as-memory) · 🤗 [Development logs](https://huggingface.co/datasets/Yinpei/CaM_development_logs) · 🤗 [Evaluation logs](https://huggingface.co/datasets/Yinpei/CaM_evaluation_logs) · 🤗 [RoboMME-Plus logs](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments)
+🌐 [Website](https://code-as-memory.github.io/) · 🤗 [Hugging Face collection](https://huggingface.co/collections/Yinpei/code-as-memory)<br>
+📦 **Demos:** [RoboMME](https://huggingface.co/datasets/Yinpei/robomme-25-demos) · [RoboMME-Plus](https://huggingface.co/datasets/Yinpei/robomme_plus_data_h5) · [MIKASA-Robo](https://huggingface.co/datasets/Yinpei/mikasa_robo-50-demos) · [MIKASA-Robo five-task](https://huggingface.co/datasets/Yinpei/mikasa_robo-vla-suite-250-demos) · [RMBench](https://huggingface.co/datasets/Yinpei/rmbench-50-demos) · [RoboMemArena](https://huggingface.co/datasets/Yinpei/robomemarena-50-demos)<br>
+📜 **Logs:** [Development](https://huggingface.co/datasets/Yinpei/CaM_development_logs) · [Evaluation](https://huggingface.co/datasets/Yinpei/CaM_evaluation_logs) · [RoboMME-Plus](https://huggingface.co/datasets/Yinpei/CaM_robomme_plus_experiments)
 
 **Code-as-Memory (CaM)** introduces **executable code as explicit, persistent robot memory**. A coding agent distills demonstrations into a Python program that maintains and updates memory through structured variables (e.g., `dict`, `list`), enabling robots to **perceive, remember, reason and act** entirely through Python execution, without relying on any external models during inference.
 
