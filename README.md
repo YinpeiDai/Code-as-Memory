@@ -121,7 +121,7 @@ python scripts/develop_batch.py start configs/robomme/experiments/demo_only_25.j
 ## Citation
 
 ```bibtex
-@misc{dai2026cam,
+@misc{dai2026codeasmemory,
   title        = {Code-as-Memory: Self-improving Robot Memory via Coding Agents},
   author       = {Dai, Yinpei and Ryu, Sooyoung and Du, Yilun and Finn, Chelsea and Fazeli, Nima and Chai, Joyce and Liu, Yuejiang},
   year         = {2026},
