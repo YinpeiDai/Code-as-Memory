@@ -20,6 +20,16 @@ borrowed from their RoboMME-Plus integrations and keep their native workflows.
 Shared accounting comes from the same commit's `scripts/plus_eval/benchmark_io`
 (ledger, demo export, freeze, deadline, Bedrock relay, queue).
 
+Each method keeps its own harness and its own design. Nothing is carried over
+from CaM: not its tool service or `perceive_*`/`act_*` contract, not its policy
+runtime, memory declaration or revision model, and not its prompts. CaM supplies
+only the shared boundary — episode construction and native scoring, the public
+observation/action contract and step limits, the ledger, identity schedule,
+clock, freeze and held-out evaluation. The host-side glue is accounting and
+transport; it adds no perception, planning or policy selection to either method.
+A baseline that borrowed CaM's design would stop measuring the published method.
+See [setup.md](setup.md) for the provisioned host.
+
 ## 2. Fixed decisions (user, 2026-12-12)
 
 1. MIKASA demo-only matches CaM's **up-to-250/task** arm.

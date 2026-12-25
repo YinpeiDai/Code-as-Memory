@@ -1,0 +1,330 @@
+# Baseline implementation
+
+How RAX and ASPIRE are wired to the four Robot Memory benchmarks. Status and
+host provisioning are in [setup.md](setup.md); the study design is in
+[plan.md](plan.md).
+
+## The split
+
+Each method keeps its own harness, agent workflow, program format and prompts.
+The host owns only what a fair comparison requires.
+
+| Host (`src/cam_baselines/`) | Each method |
+|---|---|
+| Episode construction and native scoring, through CaM's benchmark adapters at CaM's simulator pins | Its entire development loop and agent workflow |
+| The public observation and action contract, and the native step limit | How it perceives, plans and controls |
+| Attempt ledger, identity schedule, development clock, freeze | Its own program format and revision model |
+| Demonstration export (assigned episodes only) | The native format it builds on top |
+| Held-out episodes and their execution | Nothing: outcomes never return to development |
+
+Nothing in `cam_baselines` adds perception, planning or policy selection, and no
+part of CaM's design is carried into either method.
+
+## Host modules
+
+| Module | Role |
+|---|---|
+| `settings.py` | The six settings (S1-S6), read from the benchmarks' own released configurations so they cannot drift |
+| `pools.py` | Which demonstrations a setting assigns, from the published pool at its pinned revision |
+| `ledger.py` | `Study`: attempt ledger, identity schedule, per-task clock, freeze |
+| `episode.py` | One episode over a CaM benchmark adapter, driven step by step by the method |
+| `packet.py` | The public-field whitelist, and array transport between host processes |
+| `calibration.py` | Public robot mounting and tool reference, for a method that solves its own kinematics |
+| `demonstrations.py` | Export of a task's assigned episodes, with the count asserted |
+| `gpu.py` | GPU admission: one simulator per GPU in development, more in evaluation |
+| `service.py` | `Host`: reserves, starts, relays, scores and records; also the generic driver used by tests |
+| `worker.py` | An episode process inside the benchmark's own environment |
+| `runtime.py` | Immutable runtime assembly from a method's pinned core, patches and overlay; the manifest covers source, not the caches an import leaves behind |
+| `preflight.py` | Launch-time assertions on a prepared study |
+
+Three rules the ledger exists to enforce, all of them the published protocol's:
+
+1. The attempt is committed *before* the simulator is constructed, so a failed
+   setup still spends it. There are no refunds.
+2. The N counted attempts use exactly the N assigned demonstration identities,
+   each once, in assigned order, across every revision, worker and resumed
+   session. A request for any other identity is refused.
+3. Freeze precedes testing. Development attempts close at the freeze, and a
+   held-out episode is refused until it.
+
+## Per-benchmark episode facts
+
+Taken from each benchmark's own adapter and released run configuration.
+
+| Benchmark | Action | Cameras | Step limit |
+|---|---|---|---|
+| RoboMME | 7-D absolute world TCP (xyz, rpy, gripper); gripper -1 closes | front, wrist at 256x256 | 1,300, after a conditioning video |
+| MIKASA-Robo | 7-D normalized `pd_ee_delta_pose`; 0.1 m / 0.1 rad | front, wrist at 256x256 | 25-60 per task |
+| RoboMemArena | 7-D OSC_POSE delta; 0.05 m / 0.5 rad, gripper +1 closes | agentview, wrist at 256x256 | 2,500 |
+| RMBench | 16-D absolute end-effector pose per arm (xyz + quaternion wxyz + gripper) | head, left wrist, right wrist at 240x320 | 250-3,500 per task |
+
+## RAX
+
+Tree: `/scratch/CaM_baselines/methods/rax/` -- `core/` at `d49c8ad6`,
+`patches/`, `adapter/`, assembled into `runtime/` with a hash manifest.
+
+Three patches, each one concern, applied in this order:
+
+| Patch | What it changes | Why |
+|---|---|---|
+| `cam-baselines.patch` (17 lines) | Registers the four benchmarks in RAX's own benchmark registry | Its documented extension point |
+| `session-directory.patch` (365 lines) | A private directory per task development under `RAX_ARTIFACT_ROOT`, in place of a per-trial loop-mounted ext4 image, for both the agent workspace and the controller sandbox's output; lets that selection reach the host MCP frontend | A loop-mounted image per concurrent trial publishes an extra filesystem per trial into the host mount table, needs privileged Docker, and is the wrong thing to put on network storage |
+| `setting-expressiveness.patch` (63 lines) | Accepts `high` reasoning effort; accepts a setting that grants no interaction, where a rehearsal is impossible by the setting rather than by the agent; accepts the hyphens a published benchmark's task names carry | Three things the published settings and task names require and the harness could not express |
+
+Everything else is an overlay under `services/cam_bench/`:
+
+| Module | Role |
+|---|---|
+| `catalog.py` | Per-benchmark facts: tool names, cameras, arms, native scales, gripper sign |
+| `registry.py` | The four `Benchmark` registry entries, built from the catalog |
+| `tasks.py` | Task catalog, timeouts, and resolution of an identity the agent may name |
+| `tools.py` | MCP schemas, request validation and depth-pixel geometry |
+| `session.py` | RAX's simulator RPC session over one episode |
+| `server.py`, `process.py` | The simulator subprocess and its host-side owner |
+| `backend.py` | The controller backend: packets, frame sequences, lifecycle, native evaluation |
+| `hooks.py` + four modules | The registry hooks RAX's harness calls |
+
+RAX's robot interface is unchanged: `<prefix>_status`, `<prefix>_observe`,
+`<prefix>_step` with rows of a normalized delta command in [-1, 1], and
+`<prefix>_pixel_to_position`. What differs per benchmark is the scale those
+normalized numbers carry and how the host turns a row into the native action --
+both of which belong to the benchmark, not to RAX. RMBench's rows carry one
+seven-value block per arm.
+
+One fidelity fault in the overlay was found from the results and fixed on
+2026-12-18. RAX's own `observe` description names the proprioceptive state's
+contents -- "the 8-D proprioceptive state (end-effector position and axis-angle
+orientation, gripper finger positions)" -- and the first port dropped that
+parenthetical, leaving only "the proprioceptive state". The `state_layout` the
+`status` tool returns still named the field
+`end_effector_orientation_axis_angle_rad`, but every agent-written RoboMME
+controller ignored the declared layout and sniffed the reply instead; at reset a
+straight-down gripper's axis-angle is `(pi, 0, 0)`, which also reads as a valid
+Euler triple, so the sniffers decoded the orientation as Euler angles. The
+belief is exact at reset and diverges with yaw -- measured at a median 76-90
+degrees on the failing episodes -- and the controllers that closed an
+orientation loop on it wound the wrist monotonically off straight-down until the
+pose left the arm's reachable set and RoboMME ended the episode. The fix
+restores upstream's wording, parameterised for the dual-arm benchmark; it adds
+nothing RAX does not say about its own benchmark. The affected arm is re-run as
+a fresh preparation (`CAM_BASELINES_REVISION`) beside the first, which is kept
+and reported.
+
+The assigned demonstrations arrive through RAX's own channel for complete expert
+episodes: `Configuration.expert_demonstrations` with `expert_content: full`,
+which the harness mounts read-only at `runtime/experts`. The adapter's
+`reference_mounts` hook returns the host's staged export for that task and
+refuses a trial that asks for a different number than the setting assigns, and
+`validate_config` refuses one that asks for fewer. This is what makes a setting
+of 50 or 250 demonstrations usable at all: the agent reads them with its own
+code rather than through its context window. RAX's other demonstration channel,
+keyframe images under `runtime/demonstrations`, stays off
+(`demonstration_context: none`) -- it exists for a benchmark that has no complete
+episodes, which is not the case here.
+
+## ASPIRE
+
+Tree: `/scratch/CaM_baselines/methods/aspire/` -- `core/` at `fa00f0ef`,
+`patches/cam-baselines.patch`, `adapter/`, assembled into `runtime/` with a hash
+manifest. `cap_harness` installs client-only into each benchmark environment, as
+upstream intends, so the adapter and the episode share one process.
+
+The upstream changes only declare the new embodiments and give the pinned Panda
+service the one operation these benchmarks need:
+
+| File | Change |
+|---|---|
+| `contracts.py` | Four entries in `JOINT_DIMENSIONS` |
+| `registry.py` | `CAM_BENCH_PUBLIC_TOOL_NAMES` and four approved tool prefixes |
+| `api.py` | `get_conditioning_video` as an observation extension |
+| `providers/pyroki/client.py` | The three Panda embodiments, and `forward_kinematics` |
+| `providers/pyroki/{wire,service}.py` | A `/fk` endpoint on the pinned model |
+| `providers/curobo/client.py` | The three Panda embodiments |
+| `providers/sam3/service.py` | `--checkpoint`, so the gated download is not repeated |
+
+Everything else is an overlay under `cap_harness/cam_bench/`:
+
+| Module | Role |
+|---|---|
+| `catalog.py` | Per-benchmark facts: cameras, image size, measured-orientation and command conventions, gripper encoding |
+| `adapter.py` | `CamBenchAdapter(LiberoAdapter)`: typed observations, and one `ArmCommand` as one native action |
+| `dual.py` | `CamBenchDualArmAdapter(CamBenchAdapter)`: the same, for RMBench's two arms |
+| `kinematics.py` | `RmbenchKinematics`: ASPIRE's IK provider contract over RMBench's published robot model |
+| `run.py` | One budgeted episode: providers, tool registry, program execution, recording |
+
+ASPIRE's typed API is unchanged. Its one control primitive stays an absolute
+seven-joint `ArmCommand` with a normalized gripper, and upstream keeps its
+trajectory execution, gripper feedback loop, perception, IK, planning and
+program runtime. These four benchmarks all command the tool rather than the
+joints, so the adapter runs the commanded configuration through the same pinned
+PyRoki model ASPIRE's own IK solves against -- making pose, IK, joints, FK, pose
+a round trip within the solver's residual -- and then expresses the resulting
+tool pose the way the benchmark wants it: an absolute world TCP for RoboMME, a
+normalized delta for MIKASA-Robo and RoboMemArena.
+
+The whole chain is checked against the benchmark instead of being assumed:
+forward kinematics of the *measured* joints must land on the tool pose the
+adapter derives from the benchmark's own measured TCP and published calibration.
+
+| Benchmark | FK vs calibration | Hold drift | Reach 3 cm along +x |
+|---|---|---|---|
+| RoboMME `MoveCube` | 2.9e-7 m, 3.9e-7 rad | 2.2e-7 m | 0.030 -> 0.00002 m in 15 steps |
+| MIKASA `RememberColor3-VLA-v0` | 2.8e-7 m, 6.0e-7 rad | 1.1e-8 m | 0.030 -> 0.00043 m in 12 steps |
+| RoboMemArena `T01_CookiesTomatoBasket` | 5.0e-4 m, 4.9e-4 rad | 1.2e-4 m | 0.030 -> 0.0006 m, settling at 0.003 m |
+
+RoboMemArena's half-millimetre agreement and its overshoot are the simulator's
+own: robosuite publishes the measured orientation as `quat2axisangle` and its
+OSC controller is driven toward a constant target here, which one trajectory
+waypoint per control period would not do.
+
+Upstream's own suite is unaffected: against the patched runtime and against the
+unpatched core, in matched environments, both are 654 passed / 17 failed /
+2 skipped, and the 17 failing names are the same set. Every one of them needs
+BEHAVIOR-1K assets, the YAM station or release documentation that is not
+installed here.
+
+`ToolRegistry` confirms the public surface: 27 tools on RoboMME, including
+`cam_robomme.get_conditioning_video`, and 26 on the other two, which publish no
+reset video.
+
+### RMBench, the two-arm station
+
+RMBench is the one benchmark of the four whose station has two arms, each with
+six joints. Upstream already supports a second arm -- its Robosuite adapter
+publishes `primary` and `secondary` chains, plans synchronized trajectories and
+drives each gripper separately -- so `dual.py` supplies this station's own
+arithmetic and nothing else: both arms in one typed `RobotState`; one native
+action per control step, which this benchmark expresses as an absolute world
+pose and a gripper opening per arm, submitted to its own planner; and the
+arm-indexed forms of upstream's trajectory and gripper loops, whose algorithms
+are unchanged. An arm the program does not name holds its last commanded pose,
+which is exactly what the benchmark's own starter action does. Poses are in the
+world frame, because that is the frame this benchmark publishes its end-effector
+sensors and camera calibration in, so no calibration stands between a commanded
+pose and the pose the planner receives.
+
+What the pinned Panda description cannot do is solve a six-joint arm: the PyRoki
+client rejects the embodiment rather than answering wrongly. Upstream met this
+same problem on its own YAM station and answered it with `yam_real/kinematics.py`,
+a local solver over that robot's own model, and `kinematics.py` follows that
+precedent. The model is the one RMBench publishes -- `cam.runtime.rmbench`, a
+frozen, task-independent record of joint geometry, released limits and the fixed
+base and action-frame calibration, with source checksums, which every method on
+this benchmark reads and which carries no task, object, contact or scoring
+information. It answers `solve_ik` and `forward_kinematics` in ASPIRE's own typed
+records, is registered under both its own name and the API's documented default
+so an unmodified `MotionStrategy()` reaches it, and names itself in the
+controller metadata, the IK diagnostics and the trace span. cuRobo has no
+configuration for this station, so no trajectory or pose planner is offered and
+an explicit request for one reports that the backend is not configured.
+
+Checked against the benchmark rather than assumed, on `press_button` and
+`put_back_block`:
+
+| Check | Result |
+|---|---|
+| Recomputed FK vs the published `forward_kinematics` | 0.0, bit for bit, on both arms over a recorded episode |
+| Published FK vs the benchmark's own `*_ee_pose` | <= 1.9e-3 m, 6.2e-3 rad over a recorded episode |
+| IK of the measured pose | 1.4e-6 m, 4.8e-6 rad; joint error 0.0 |
+| `move_to_joints` holding the measured configuration | converged, joint error 0.0 |
+| Commanded +5 cm in world z | measured tool moved +4.97 cm |
+| `set_gripper(0.5, arm="secondary")` | reached 0.5, the second arm alone |
+
+The one repair this needed is in the host's own glue: the published model
+formats its answer with `Rotation.as_quat(canonical=True)`, which is newer than
+the SciPy this benchmark's pinned environment carries, so `kinematics.py`
+recomputes the same transform from the model's published origins, axes and
+calibration instead. Upgrading a recorded benchmark's environment for a
+baseline's convenience is not a trade this project makes.
+
+### The development loop
+
+ASPIRE ships no agent loop for a simulated benchmark: upstream drives its
+Code-as-Policy campaigns from a coding agent working in a task directory, which
+reads the API reference and the method's shared skill library, writes a program,
+runs it with `cap-harness run`, reads the run directory and writes the next
+version. The host builds that directory and starts that agent.
+
+| Piece | Where |
+|---|---|
+| Task directory, task brief, agent launch, submission, held-out batch | `cam_baselines.launch` (`aspire_*`) |
+| The one command the directory may call to run an episode | `cam_baselines.aspire_episode` |
+| The brief itself, one template for all four benchmarks | `cam_baselines/prompts/aspire_task.md` |
+
+The directory holds the API reference, the run-artifact contract, the method's
+shipped skill library, the assigned demonstrations read-only at `experts/`, and
+two scripts. `bin/episode` runs one episode on the next assigned reset identity
+-- the ledger chooses it, so the method names a program and a purpose but never
+an episode -- and `bin/submit` freezes a program by hashing its bytes. Upstream's
+curriculum, its cross-task skill promotion and its verifier stage are not run:
+each task develops alone, as each task did for RAX, so no task's result carries
+another task's work.
+
+### Host defects found while scoring, and their repairs
+
+Three faults in the host's own code voided whole tasks or arms. Each was found
+because a result looked like a method failure and was not: a program that
+executes no steps is not a program that drives badly. All three are repaired in
+the overlay or in `cam_baselines`, the affected arms were archived with their
+evidence and prepared fresh, and their episodes are retained unscored.
+
+| Defect | Reached | Looked like | Repair |
+|---|---|---|---|
+| `ProgramExecutor` passed `__builtins__` as a `MappingProxyType`; CPython 3.10's `IMPORT_NAME` reads that slot as a real dict, so `import math` -- the one import the program contract allows -- raised `SystemError` before the first statement | RMBench and RoboMemArena, the two Python 3.10 environments | `program_ok: false`, `steps_executed: 0`, scored as a timeout | `dict(_SAFE_BUILTINS)`, a fresh copy of the same restricted mapping per execution, in `patches/cam-baselines.patch` |
+| `CamBenchAdapter._camera` labelled every camera pose `robot_base`, while the two-arm adapter publishes state in `world`. The frames are numerically identical here, so only the label disagreed -- and `mask_to_point_cloud(..., target_frame="world")` refuses to convert between frames it was not given | RMBench, all ten tasks | four tasks raising from their own localization guard, six catching it and returning without commanding the robot | `base_frame` property on the adapter, overridden to `world` by the two-arm subclass, used by `_camera` and `_state` |
+| The runner read the frozen program with `Path(program).read_text()`, no encoding. Under an episode whose locale resolved to ASCII, a program opening with an em dash died decoding | one task per arm carried a non-ASCII byte; it only struck RMBench's `press_button` | 100 episodes scored `timeout` having executed no steps | explicit `encoding="utf-8"`, plus `PYTHONUTF8`/`LANG` pinned in every episode environment |
+
+The third defect exposed a scoring bug worth its own note. An episode that
+reaches its first observation and then stops is scored `timeout`, because that
+is what a method which stops driving looks like. When the *host* fails around
+the program, the same silence was being charged to the method. `Episode` now has
+`host_fault()`, which the runner calls when a failure escapes to it, so such an
+episode is recorded `harness_error` and left unscored.
+
+Two operational faults in the same period were not defects in the harness but
+did cost episodes, and are archived the same way. A task cannot seal while a
+counted attempt is open, so three attempts left `running` when the host killed
+their processes blocked their held-out batches for two days. And placing every
+batch on one card drove it to 81.1 of 81.9 GB, at which point the benchmark's
+own renderer returned `RuntimeError: cannot create buffer` at the first
+observation of 40 consecutive episodes; `aspire-evaluate` gained a `--shard i/n`
+option so one task's identities spread across cards without two collections
+racing for the same episode.
+
+## Known deviations
+
+- Three of RAX's own tests fail against the patched runtime, each a test of
+  something a patch deliberately changes. Measured like for like in one
+  environment, the benchmark-registry patch alone gives 44 failed / 775 passed /
+  44 skipped, and all three patches give the same 44 plus these:
+  `test_controller_backend.py::test_repeated_exploration_layouts_are_accepted_but_formal_stays_held_out`
+  asserts the old "1..1000" message for a setting that may now grant zero
+  attempts; `test_claude_relay.py::test_the_frontend_runs_in_its_own_session_without_operator_variables`
+  asserts that no `RAX_` variable reaches the host MCP frontend, which is exactly
+  the selection a per-task artifact root has to pass through; and
+  `test_controller_docker.py::test_evaluation_output_filesystem_enforces_byte_cap`
+  asserts a kernel quota on the bundle's output filesystem, which is now an
+  operator budget. Of the other container tests in that file, 10 of 11 pass
+  against real containers. Two further tests of the deleted privileged helper
+  (`test_auto_research_codex.py::test_mkfs_is_found_in_sbin_when_path_omits_it`,
+  `test_workspace_storage.py::test_the_helper_waits_out_a_busy_docker_daemon`)
+  are removed along with it.
+- The controller sandbox's output cap is advisory. `snapshot` still refuses a
+  bundle whose files exceed `artifact_bytes`, so nothing oversized is ever
+  registered, but a runaway controller can fill its own task directory before
+  that check runs.
+- `msgpack` is installed into each benchmark environment and into the host
+  environment, because RAX's simulator RPC needs it in the simulator process.
+  The reference integration adds it the same way.
+- ASPIRE's IK on RMBench is not ASPIRE's own solver. The pinned Panda
+  description cannot represent a six-joint arm, so the benchmark's published
+  robot model answers `solve_ik` and `forward_kinematics` behind the unchanged
+  typed tools, following upstream's own `yam_real/kinematics.py` precedent. Both
+  are bounded least-squares pose solvers and the numbers above show the
+  round trip is exact, but the solver behind that one tool differs from the one
+  the other three benchmarks use, and a program's experience of a failed solve
+  differs with it. cuRobo is unavailable on that station for the same reason, so
+  RMBench programs plan transits with interpolation and staging only.
+- `requests` is installed into the RoboMemArena environment; the other three
+  already carried it. It is a core `cap-harness` dependency, and the provider
+  clients are HTTP clients.

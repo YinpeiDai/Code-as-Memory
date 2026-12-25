@@ -1,0 +1,93 @@
+"""Run one ASPIRE program on one budgeted episode of a task.
+
+ASPIRE ships no agent loop for a simulated benchmark: upstream drives its
+Code-as-Policy campaigns from a coding agent that writes a program, runs it with
+``cap-harness run``, reads the run directory and writes the next version. This is
+the ``cap-harness run`` of that loop for the Robot Memory studies -- the one
+command a task's development workspace may call.
+
+It exists rather than the workspace calling ``cap_harness.cam_bench.run``
+directly because of the identity protocol. A counted attempt must use the next
+assigned reset identity, and the ledger refuses any other, so something has to
+resolve it. Resolving it here keeps the study out of the development workspace:
+the method names a program and a purpose, never an episode.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def resolve(study_root, task, purpose):
+    """The reset identity this episode must use, from the ledger's own schedule."""
+    from cam_baselines.ledger import Study, next_identity
+
+    study = Study(Path(study_root))
+    entry = study.task(task)
+    if purpose == "evaluation":
+        raise ValueError("A held-out episode names its own identity")
+    assigned = [int(value) for value in entry["demonstrations"]]
+    budget = int(entry["attempts"])
+    used = study.used(task)
+    if used >= budget:
+        raise SystemExit(
+            f"{task}: the development attempt budget is spent ({used}/{budget}). "
+            "No further rollouts; submit the program you have."
+        )
+    return next_identity(assigned, used)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--benchmark", required=True)
+    parser.add_argument("--study", required=True)
+    parser.add_argument("--task", required=True)
+    parser.add_argument("--program", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--purpose", default="exploration")
+    parser.add_argument("--identity", type=int, default=None,
+                        help="Held-out episodes only; a counted attempt takes the next assigned.")
+    args = parser.parse_args(argv)
+
+    from cap_harness.cam_bench.run import run
+
+    identity = args.identity
+    if args.purpose != "evaluation":
+        identity = resolve(args.study, args.task, args.purpose)
+    elif identity is None:
+        raise SystemExit("A held-out episode must name its identity")
+    program = Path(args.program)
+    if not program.is_file():
+        raise SystemExit(f"No program at {program}")
+    try:
+        outcome = run(
+            benchmark=args.benchmark,
+            study_root=args.study,
+            output_root=args.output,
+            task=args.task,
+            identity=int(identity),
+            program=str(program),
+            purpose=args.purpose,
+            collection="test" if args.purpose == "evaluation" else "train",
+        )
+    except BaseException as exc:
+        # The attempt is spent either way -- the ledger reserves it before any
+        # simulator exists -- so report the failure as the episode's outcome
+        # rather than only as a traceback, and keep the exit status non-zero.
+        print(json.dumps({
+            "task": args.task,
+            "identity": int(identity),
+            "purpose": args.purpose,
+            "error": f"{type(exc).__name__}: {exc}",
+        }))
+        raise
+    outcome.update(task=args.task, identity=int(identity), purpose=args.purpose,
+                   program=str(program))
+    print(json.dumps(outcome))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
