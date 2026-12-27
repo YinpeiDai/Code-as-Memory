@@ -46,7 +46,8 @@ def main(argv=None):
     parser.add_argument("--benchmark", required=True)
     parser.add_argument("--task", required=True)
     parser.add_argument("--identity", type=int, required=True)
-    parser.add_argument("--split", required=True, choices=("train", "test"))
+    parser.add_argument("--split", required=True,
+                        choices=("train", "test", "ood_test"))
     parser.add_argument("--metadata", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--config", required=True, help="JSON run configuration")

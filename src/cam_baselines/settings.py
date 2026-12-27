@@ -1,6 +1,8 @@
-"""The six baseline settings, and the episode facts each benchmark fixes.
+"""The baseline settings, and the episode facts each benchmark fixes.
 
-Twelve studies run: {RAX, ASPIRE} x these six. Task lists, demonstration counts
+Twelve development studies run: {RAX, ASPIRE} x the six settings in SETTINGS,
+plus the transfer studies in TRANSFERS, which develop nothing and re-run a
+development setting's frozen programs on a split they never saw. Task lists, demonstration counts
 and episode limits are read from the benchmark's own released configuration so
 they cannot drift from the published setting.
 """
@@ -80,6 +82,45 @@ SETTINGS = {
     },
 }
 
+#: Transfer settings: the frozen programs of a development setting, run
+#: unchanged on a held-out split they were never developed against. No
+#: demonstrations, no attempts, no model calls -- only the sealed bytes.
+TRANSFERS = {
+    "robomme_ood_zeroshot": {
+        "id": "T1",
+        "benchmark": "robomme",
+        "experiment": "configs/robomme/experiments/demo_only_25.json",
+        "run_config": "configs/robomme/demos.json",
+        "demonstrations": 0,
+        "attempts": 0,
+        #: Every episode the benchmark publishes in this split.
+        "test_episodes": 0,
+        "split": "ood_test",
+        "episode_seconds": 1800,
+        # RoboMME grants its out-of-distribution split 1,500 native steps where
+        # the in-distribution test split gets 1,300 (interface adapter,
+        # make_environment). The action spec does not vary by split, so the
+        # host has to be told, or it would hold the program to the tighter
+        # budget the benchmark does not impose here.
+        "step_limit": 1500,
+        "transfer_from": "robomme_demo_only_25",
+    },
+    "robomme_plus_zeroshot": {
+        "id": "T2",
+        "benchmark": "robomme_plus",
+        "experiment": "configs/robomme_plus/experiments/demo_only_fewshot.json",
+        "run_config": "configs/robomme_plus/demos.json",
+        "demonstrations": 0,
+        "attempts": 0,
+        "test_episodes": 0,
+        "split": "test",
+        "episode_seconds": 1800,
+        "transfer_from": "robomme_demo_only_25",
+    },
+}
+
+SETTINGS.update(TRANSFERS)
+
 METHODS = ("rax", "aspire")
 
 #: MIKASA physics: CPU everywhere except this task, which needs GPU physics/IK.
@@ -91,6 +132,16 @@ def root():
     if path is None:
         raise FileNotFoundError("The baseline settings require the CaM checkout")
     return path
+
+
+def held_out_split(name):
+    """The split a setting's held-out episodes are drawn from."""
+    return SETTINGS[name].get("split", "test")
+
+
+def is_transfer(name):
+    """True where the setting runs frozen programs from another setting."""
+    return name in TRANSFERS
 
 
 def setting(name):
@@ -114,6 +165,11 @@ def episode_config(name, task):
     if config.get("physics_backend") is not None:
         config["physics_backend"] = "gpu" if task in GPU_PHYSICS_TASKS else "cpu"
     config["episode_seconds"] = entry["episode_seconds"]
+    if entry.get("step_limit"):
+        config["step_limit"] = int(entry["step_limit"])
+    #: Carried so an episode opened by a method's own path, which names no
+    #: split, still draws its held-out episodes from the setting's split.
+    config["held_out_split"] = held_out_split(name)
     return config
 
 
@@ -131,6 +187,13 @@ def expected_episodes(setting_name):
 
 
 def studies():
+    """The development studies: {RAX, ASPIRE} x the six settings they develop in."""
     return [
         (method, name) for method in METHODS for name in SETTINGS
+        if name not in TRANSFERS
     ]
+
+
+def transfers():
+    """The transfer studies, which develop nothing and only re-run frozen bytes."""
+    return [(method, name) for method in METHODS for name in TRANSFERS]

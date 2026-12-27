@@ -25,7 +25,7 @@ from cam_baselines.episode import identity_metadata
 from cam_baselines.gpu import Admission
 from cam_baselines.ledger import BudgetError, ClockError, Study
 from cam_baselines.packet import decode_frames, public_error
-from cam_baselines.settings import episode_config, setting
+from cam_baselines.settings import episode_config, held_out_split, setting
 
 #: The coding agent both methods use. Checked at launch by cam_baselines.preflight.
 _CODING = {
@@ -154,6 +154,9 @@ class Host:
         self.study = Study(self.root)
         self.record = self.study.record()
         self.setting = setting(self.record["setting"])
+        #: Held-out episodes come from this split. A transfer study points it at
+        #: a split the frozen program was never developed against.
+        self.held_out_split = held_out_split(self.record["setting"])
         self.benchmark = self.setting["benchmark"]
         self.source = self.root / "inputs/benchmark" / self.record["benchmark_package"]
         self.metadata = self.root / "inputs/metadata"
@@ -189,8 +192,9 @@ class Host:
         assets = pin_source(adapter, source) if not source.exists() else {}
         pinned = get_adapter(entry["benchmark"], source)
         tasks = {}
+        split = held_out_split(setting_name)
         for task in entry["tasks"]:
-            test_rows = pinned.records(task, "test")
+            test_rows = pinned.records(task, split)
             train_rows = {int(r["episode"]): r for r in pinned.records(task, "train")}
             held_out = [int(r["episode"]) for r in test_rows]
             if test_episodes is not None:
@@ -218,12 +222,13 @@ class Host:
                 # The benchmark's own native step limit, so a method can size a
                 # recording before it builds the first episode.
                 "step_limit": int(
-                    spec.get("native_max_steps")
+                    entry.get("step_limit")
+                    or spec.get("native_max_steps")
                     or spec.get("native_max_steps_argument")
                     or entry.get("max_action_steps", 0)
                 ),
             }
-        for split in ("train", "test"):
+        for split in dict.fromkeys(("train", "test", split)):
             destination = root / "inputs/metadata" / split
             destination.mkdir(parents=True, exist_ok=True)
             for task in entry["tasks"]:
@@ -269,7 +274,7 @@ class Host:
         )
         kind = "evaluation" if purpose == "evaluation" else "development"
         lease = self.admission[kind].acquire(timeout=timeout)
-        split = "test" if purpose == "evaluation" else "train"
+        split = self.held_out_split if purpose == "evaluation" else "train"
         folder = self._folder(task, attempt, split)
         config = episode_config(self.record["setting"], task)
         config["recording"] = self.record.get("recording", "results")
@@ -362,8 +367,8 @@ class Host:
         return state
 
     def _folder(self, task, attempt, split):
-        if split == "test":
-            folder = self.rollouts / task / "test" / f"ep{attempt['identity']:04d}"
+        if split != "train":
+            folder = self.rollouts / task / split / f"ep{attempt['identity']:04d}"
         else:
             folder = self.rollouts / task / "train" / f"A{attempt['id']:04d}"
         folder.parent.mkdir(parents=True, exist_ok=True)

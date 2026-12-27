@@ -64,11 +64,17 @@ class Episode:
             )
             identity = attempt["identity"]
             if split is None:
-                split = "test" if purpose == "evaluation" else "train"
+                # A caller that does not name the split gets the setting's own:
+                # a transfer study's held-out episodes are drawn from a split
+                # the program never developed against, and defaulting to "test"
+                # here would quietly run the in-distribution episodes instead.
+                split = (config.get("held_out_split") or "test") \
+                    if purpose == "evaluation" else "train"
         if identity is None or split is None:
             raise ValueError("An episode needs an identity and a split")
         self.benchmark, self.task, self.identity = benchmark, task, int(identity)
         self.split = split
+        self.metadata_path = Path(metadata)
         self.config = dict(config)
         self.output = Path(output)
         self.output.mkdir(parents=True, exist_ok=False)
@@ -103,13 +109,14 @@ class Episode:
             #: limit (per task for MIKASA and RMBench); the run configuration's
             #: action ceiling is only the fallback.
             self.limit = int(
-                self.action_spec.get("native_max_steps")
+                self.config.get("step_limit")
+                or self.action_spec.get("native_max_steps")
                 or self.action_spec.get("native_max_steps_argument")
                 or self.config["max_action_steps"]
             )
             self.frequency = self.action_spec.get("control_frequency")
             self.recording = self.config.get("recording", "results")
-            if split == "test":
+            if split != "train":
                 self.recording = (
                     self.config.get("evaluation_recording") or self.recording
                 )
@@ -306,6 +313,10 @@ class Episode:
             "task": self.task,
             "episode": self.identity,
             "split": self.split,
+            # Which pinned record set the episode was built from. A transfer
+            # study draws from a different split of the same benchmark, so the
+            # directory is the thing that proves which episodes ran.
+            "metadata": str(self.metadata_path),
             "status": self.status,
             "success": self.status == "success",
             "scorable": self.status != "harness_error",
@@ -328,7 +339,7 @@ class Episode:
         }
         if self.metrics is not None:
             # Native partial scores are evidence, never method feedback.
-            if self.split == "test":
+            if self.split != "train":
                 self.result["native_metrics"] = self.metrics
             else:
                 write(self.output / "private_native_metrics.json", self.metrics)

@@ -20,6 +20,14 @@ from pathlib import Path
 import sys
 
 
+def held_out_collection(study_root):
+    """The metadata collection this study's held-out episodes are drawn from."""
+    from cam_baselines.ledger import Study
+    from cam_baselines.settings import held_out_split
+
+    return held_out_split(Study(study_root).record()["setting"])
+
+
 def resolve(study_root, task, purpose):
     """The reset identity this episode must use, from the ledger's own schedule."""
     from cam_baselines.ledger import Study, next_identity
@@ -70,7 +78,8 @@ def main(argv=None):
             identity=int(identity),
             program=str(program),
             purpose=args.purpose,
-            collection="test" if args.purpose == "evaluation" else "train",
+            collection=held_out_collection(args.study) if args.purpose == "evaluation"
+            else "train",
         )
     except BaseException as exc:
         # The attempt is spent either way -- the ledger reserves it before any

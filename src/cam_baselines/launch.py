@@ -33,8 +33,9 @@ from cam.io import write
 from cam_baselines import preflight
 from cam_baselines.demonstrations import export_task
 from cam_baselines.pools import POOLS, assigned, h5_root, pool
+from cam_baselines.ledger import Study
 from cam_baselines.service import Host
-from cam_baselines.settings import SETTINGS, setting
+from cam_baselines.settings import SETTINGS, TRANSFERS, setting
 
 METHODS = ("rax", "aspire")
 #: Where this workspace keeps baseline studies and their staged demonstrations.
@@ -86,6 +87,16 @@ def development_path(method, setting_name, task):
     return study_path(method, setting_name) / "development" / task
 
 
+def frozen_source(setting_name):
+    """The setting whose frozen programs this one runs.
+
+    A development setting runs its own. A transfer setting runs another's,
+    unchanged: the bytes, the digest and the runtime all come from there, while
+    the ledger, the held-out split and the artifacts are this study's own.
+    """
+    return setting(setting_name).get("transfer_from") or setting_name
+
+
 # -- preparation ---------------------------------------------------------
 
 
@@ -102,6 +113,63 @@ def prepare(method, setting_name, *, test_episodes=None, clock_seconds=None):
         host = Host.prepare(root, method=method, setting_name=setting_name,
                             demonstrations=demonstrations, test_episodes=test_episodes,
                             clock_seconds=clock_seconds)
+    preflight.check(root, expected_setting=setting_name, expected_method=method)
+    return host
+
+
+def transfer_prepare(method, setting_name):
+    """Create a transfer study and seal every task at the source's frozen digest.
+
+    A transfer study develops nothing. It assigns no demonstrations and no
+    attempts, so the only thing it can do is re-run bytes that are already
+    frozen somewhere else, on a held-out split those bytes never saw. Sealing
+    here rather than on the first episode is deliberate: the digest is not this
+    study's to choose, and a transfer whose source never froze must fail before
+    an episode runs rather than seal itself at whatever arrives first.
+    """
+    entry = setting(setting_name)
+    source_setting = frozen_source(setting_name)
+    if source_setting == setting_name:
+        raise ValueError(f"{setting_name} is not a transfer setting")
+    root = study_path(method, setting_name)
+    if (root / "study.json").exists():
+        host = Host(root)
+    else:
+        host = Host.prepare(
+            root, method=method, setting_name=setting_name,
+            demonstrations={task: [] for task in entry["tasks"]},
+        )
+    frozen = {}
+    for task in entry["tasks"]:
+        if method == "rax":
+            record = submitted(source_setting, task, method=method)
+            digest, where = record["sha256"], record.get("bundle")
+        else:
+            record = aspire_submission(source_setting, task, method=method)
+            digest, where = record["sha256"], record.get("program")
+        source_seal = Study(study_path(method, source_setting)).sealed(task)
+        if not source_seal:
+            raise RuntimeError(f"{task}: {source_setting} never froze; nothing to transfer")
+        if str(source_seal["digest"]) != str(digest):
+            raise RuntimeError(
+                f"{task}: the submission's digest does not match {source_setting}'s seal"
+            )
+        here = host.study.sealed(task)
+        if not here:
+            host.study.seal(task, digest)
+        elif str(here["digest"]) != str(digest):
+            raise RuntimeError(f"{task}: already frozen at another digest")
+        frozen[task] = {"digest": digest, "artifact": where,
+                        "runtime": record.get("runtime")}
+    write(root / "transfer.json", {
+        "method": method,
+        "setting": setting_name,
+        "source_setting": source_setting,
+        "source_study": str(study_path(method, source_setting)),
+        "held_out_split": host.held_out_split,
+        "prepared": time.time(),
+        "tasks": frozen,
+    })
     preflight.check(root, expected_setting=setting_name, expected_method=method)
     return host
 
@@ -156,8 +224,13 @@ def stage(setting_name, *, tasks=None, images=True, stride=1):
 # -- RAX -----------------------------------------------------------------
 
 
-def rax_environment(setting_name, task, *, method="rax"):
-    """The host environment one RAX task development runs in."""
+def rax_environment(setting_name, task, *, method="rax", staged_setting=None):
+    """The host environment one RAX task development runs in.
+
+    ``staged_setting`` names where the demonstrations live, which is the setting
+    itself except in a transfer run: there the frozen bundle was developed
+    against another setting's pool, and a transfer study stages none of its own.
+    """
     study = study_path(method, setting_name)
     artifacts = development_path(method, setting_name, task)
     artifacts.mkdir(parents=True, exist_ok=True)
@@ -165,7 +238,7 @@ def rax_environment(setting_name, task, *, method="rax"):
     environment = dict(os.environ)
     environment.update(
         CAM_BASELINES_STUDY=str(study),
-        CAM_BASELINES_STAGED=str(staged_path(setting_name)),
+        CAM_BASELINES_STAGED=str(staged_path(staged_setting or setting_name)),
         CAM_BASELINES_CHECKOUT=str(CHECKOUT),
         RAX_ARTIFACT_ROOT=str(artifacts),
         # The host environment is assembled beside the runtime, and every cache
@@ -326,7 +399,8 @@ def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
     study = study_path(method, setting_name)
     host = Host(study)
     entry = host.study.task(task)
-    submission = submitted(setting_name, task, method=method)
+    source_setting = frozen_source(setting_name)
+    submission = submitted(source_setting, task, method=method)
     digest = submission["sha256"]
     frozen = host.study.sealed(task)
     if not frozen:
@@ -339,10 +413,15 @@ def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
     recorded = {int(row["identity"]) for row in host.study.attempts(task)
                 if row["purpose"] == "evaluation"}
     missing = [identity for identity in wanted if identity not in recorded]
-    trial = latest_trial(setting_name, task, method=method)
+    trial = latest_trial(source_setting, task, method=method)
     root = development_path(method, setting_name, task) / "evaluation"
     root.mkdir(parents=True, exist_ok=True)
-    environment = rax_environment(setting_name, task, method=method)
+    environment = rax_environment(setting_name, task, method=method,
+                                  staged_setting=source_setting)
+    if source_setting != setting_name:
+        # See rax_evaluation: a transfer reads a configuration written in
+        # the source study and writes episodes into this one.
+        environment["RAX_ARTIFACT_ROOT"] = str(study_path(method, setting_name).parent)
     environment.update(CAM_BASELINES_PURPOSE="evaluation", CAM_BASELINES_PROGRAM_DIGEST=digest)
     running, started = {}, []
     log = root.parent / "evaluation.log"
@@ -387,17 +466,26 @@ def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None
     """
     host = Host(study_path(method, setting_name))
     entry = host.study.task(task)
-    submission = submitted(setting_name, task, method=method)
+    source_setting = frozen_source(setting_name)
+    submission = submitted(source_setting, task, method=method)
     digest = submission["sha256"]
     frozen = host.study.sealed(task)
     if not frozen:
         host.study.seal(task, digest)
     elif frozen["digest"] != digest:
         raise ValueError(f"{task} is frozen at {frozen['digest'][:12]}, not {digest[:12]}")
-    trial = latest_trial(setting_name, task, method=method)
+    trial = latest_trial(source_setting, task, method=method)
     output = development_path(method, setting_name, task) / "evaluation"
-    environment = rax_environment(setting_name, task, method=method)
+    environment = rax_environment(setting_name, task, method=method,
+                                  staged_setting=source_setting)
     environment.update(CAM_BASELINES_PURPOSE="evaluation", CAM_BASELINES_PROGRAM_DIGEST=digest)
+    if source_setting != setting_name:
+        # A transfer run reads a trial configuration written in the source
+        # study and writes its episodes into this one, so RAX's artifact root
+        # has to span both. Widening it to this method's studies directory is
+        # the narrowest root that contains the pair; it still admits nothing
+        # outside the method's own data.
+        environment["RAX_ARTIFACT_ROOT"] = str(study_path(method, setting_name).parent)
     command = [
         str(METHOD_ROOT / "rax/hostenv/bin/python"), "-m", "services.controller.parallel_batch",
         "--source-session", str(trial), "--bundle", submission["bundle"],
@@ -791,7 +879,7 @@ def aspire_evaluation(setting_name, task, *, method="aspire", gpu=0, concurrency
     """
     host = Host(study_path(method, setting_name))
     entry = host.study.task(task)
-    submission = aspire_submission(setting_name, task, method=method)
+    submission = aspire_submission(frozen_source(setting_name), task, method=method)
     wanted = [int(v) for v in entry["test_episodes"]][: episodes or None]
     recorded = {int(row["identity"]) for row in host.study.attempts(task)
                 if row["purpose"] == "evaluation"}
@@ -853,6 +941,12 @@ def main(argv=None):
     prepared.add_argument("--setting", required=True, choices=sorted(SETTINGS))
     prepared.add_argument("--test-episodes", type=int)
     prepared.add_argument("--clock-seconds", type=int)
+
+    transfer = sub.add_parser(
+        "transfer-prepare",
+        help="Create a transfer study sealed at another setting's frozen programs")
+    transfer.add_argument("--method", required=True, choices=METHODS)
+    transfer.add_argument("--setting", required=True, choices=sorted(TRANSFERS))
 
     staging = sub.add_parser("stage", help="Export a setting's assigned demonstrations")
     staging.add_argument("--setting", required=True, choices=sorted(SETTINGS))
@@ -917,6 +1011,10 @@ def main(argv=None):
         host = prepare(args.method, args.setting, test_episodes=args.test_episodes,
                        clock_seconds=args.clock_seconds)
         print(json.dumps({"study": str(host.root), "tasks": sorted(host.record["tasks"])}))
+    elif args.command == "transfer-prepare":
+        host = transfer_prepare(args.method, args.setting)
+        print(json.dumps({"study": str(host.root), "split": host.held_out_split,
+                          "tasks": sorted(host.record["tasks"])}))
     elif args.command == "stage":
         staged = stage(args.setting, tasks=args.task, stride=args.stride)
         print(json.dumps({task: m["demonstration_count"] for task, m in staged.items()}))
