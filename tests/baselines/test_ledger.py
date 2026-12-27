@@ -223,3 +223,47 @@ def test_status_is_the_only_development_state_a_method_sees(tmp_path):
         "task", "attempts_used", "attempts_total", "attempts_remaining",
         "demonstrations", "seconds_remaining", "frozen",
     }
+
+
+def test_a_busy_write_lock_is_waited_out_not_lost(tmp_path, monkeypatch):
+    """A held-out episode must not be lost because a peer held the lock.
+
+    The ledger sits on a shared filesystem where a dozen workers commit at
+    once; before this, the loser of that race raised "database is locked" and
+    the host scored its own failure as the method's.
+    """
+    import sqlite3
+
+    import cam_baselines.ledger as ledger
+
+    monkeypatch.setattr(ledger.time, "sleep", lambda seconds: None)
+    collisions = iter([sqlite3.OperationalError("database is locked")])
+    real_connect = sqlite3.connect
+
+    def flaky(*arguments, **keywords):
+        collision = next(collisions, None)
+        if collision is not None:
+            raise collision
+        return real_connect(*arguments, **keywords)
+
+    kept = study(tmp_path)
+    monkeypatch.setattr(ledger.sqlite3, "connect", flaky)
+    attempt = kept.reserve("TaskA", purpose="exploration", program_digest="d")
+    assert attempt["identity"] == 3
+    assert len(kept.attempts("TaskA")) == 1
+
+
+def test_a_lock_that_never_clears_is_still_reported(tmp_path, monkeypatch):
+    import sqlite3
+
+    import cam_baselines.ledger as ledger
+
+    monkeypatch.setattr(ledger.time, "sleep", lambda seconds: None)
+    kept = study(tmp_path)
+
+    def busy(*arguments, **keywords):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(ledger.sqlite3, "connect", busy)
+    with pytest.raises(sqlite3.OperationalError):
+        kept.used("TaskA")

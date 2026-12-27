@@ -1,9 +1,14 @@
 # RAX and ASPIRE coding-agent baselines: detailed plan
 
-Status: plan, 2026-12-12. Nothing has been developed or evaluated.
-Worktree `baselines/rax-aspire` from `a1e94c2`. All data, development logs and
-evaluation live under `/data/daiyp/CaM_baselines` (`data/`, `runs/`, `outputs/`
-in the worktree are symlinks). Results tables: [results.md](results.md).
+Status: executed. All six settings are developed, frozen and scored for both
+methods as of 2026-12-27; the numbers are in [results.md](results.md) and the
+harness repairs made while scoring are in [implementation.md](implementation.md).
+This document remains the protocol of record — what was planned and why — and is
+not rewritten to match the outcome.
+
+Branch `baselines/rax-aspire` from `a1e94c2`. Data, development logs and
+evaluation live under the run root configured for the workspace
+(`/shared/CaM_baselines` here).
 
 ## 1. Purpose
 

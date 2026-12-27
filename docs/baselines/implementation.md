@@ -262,9 +262,9 @@ another task's work.
 
 ### Host defects found while scoring, and their repairs
 
-Three faults in the host's own code voided whole tasks or arms. Each was found
+Five faults in the host's own code voided whole tasks or arms. Each was found
 because a result looked like a method failure and was not: a program that
-executes no steps is not a program that drives badly. All three are repaired in
+executes no steps is not a program that drives badly. All five are repaired in
 the overlay or in `cam_baselines`, the affected arms were archived with their
 evidence and prepared fresh, and their episodes are retained unscored.
 
@@ -273,6 +273,8 @@ evidence and prepared fresh, and their episodes are retained unscored.
 | `ProgramExecutor` passed `__builtins__` as a `MappingProxyType`; CPython 3.10's `IMPORT_NAME` reads that slot as a real dict, so `import math` -- the one import the program contract allows -- raised `SystemError` before the first statement | RMBench and RoboMemArena, the two Python 3.10 environments | `program_ok: false`, `steps_executed: 0`, scored as a timeout | `dict(_SAFE_BUILTINS)`, a fresh copy of the same restricted mapping per execution, in `patches/cam-baselines.patch` |
 | `CamBenchAdapter._camera` labelled every camera pose `robot_base`, while the two-arm adapter publishes state in `world`. The frames are numerically identical here, so only the label disagreed -- and `mask_to_point_cloud(..., target_frame="world")` refuses to convert between frames it was not given | RMBench, all ten tasks | four tasks raising from their own localization guard, six catching it and returning without commanding the robot | `base_frame` property on the adapter, overridden to `world` by the two-arm subclass, used by `_camera` and `_state` |
 | The runner read the frozen program with `Path(program).read_text()`, no encoding. Under an episode whose locale resolved to ASCII, a program opening with an em dash died decoding | one task per arm carried a non-ASCII byte; it only struck RMBench's `press_button` | 100 episodes scored `timeout` having executed no steps | explicit `encoding="utf-8"`, plus `PYTHONUTF8`/`LANG` pinned in every episode environment |
+| `calibration._pose_matrix` read a pose as seven floats. Under GPU physics ManiSkill reports it as a batched tensor on the card, which NumPy will not convert, so the read returned `{"error": "TypeError: can't convert cuda:0 device type tensor..."}` and the adapter refused the episode for having no calibration | MIKASA-Robo's `ShellGameTouch-VLA-v0`, the only GPU-physics task in the suite, in both its arms. RAX was untouched: it drives the native action space and never asks for calibration | 0/50 in each MIKASA arm, read as a task the method could not do at all | bring the tensor back to host memory and take the single environment's row; verified by reporting calibration identical to CPU-physics `RememberColor3` |
+| The attempt ledger is a SQLite file on the shared filesystem, where five held-out workers commit at once and one metadata round trip can take seconds. A worker that lost the write lock raised `OperationalError: database is locked` | any arm scored at concurrency; it surfaced on the ShellGameTouch re-score, costing 25 of 50 episodes | 21 episodes with no row at all (the loss was inside `reserve`) and 4 rows stuck `running`, which then blocked their identities | the lock wait is 600 s and `_patient` retries the whole transaction six times. Retrying the transaction rather than the statement is what makes it safe: `connect()` commits through `with db`, so a timed-out transaction rolls back whole and no attempt can be counted twice |
 
 The third defect exposed a scoring bug worth its own note. An episode that
 reaches its first observation and then stops is scored `timeout`, because that
@@ -290,6 +292,17 @@ own renderer returned `RuntimeError: cannot create buffer` at the first
 observation of 40 consecutive episodes; `aspire-evaluate` gained a `--shard i/n`
 option so one task's identities spread across cards without two collections
 racing for the same episode.
+
+One of these repairs reached further than a re-score. The calibration fault
+refused the episode at construction, so in MIKASA's 50+50 arm it also consumed
+all fifty of `ShellGameTouch-VLA-v0`'s *counted* attempts: that program was
+written against fifty rollouts that never happened. A re-score would only have
+measured a policy developed blind, so the task was prepared fresh under
+`mikasa_demo_interaction_50.20261226T221205Z` -- same assigned demonstrations,
+same attempt budget, same clock, same held-out identities, verified equal to
+the original record -- and re-developed from a blank program. Its demo-only arm
+needed only the re-score, because a demo-only study never reaches the
+simulator during development and the fault could not touch it.
 
 ## Known deviations
 

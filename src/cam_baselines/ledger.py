@@ -19,8 +19,10 @@ libraries are not CaM checkpoints, and the host does not model them.
 """
 
 from contextlib import contextmanager
+from functools import wraps
 import json
 from pathlib import Path
+import random
 import sqlite3
 import time
 
@@ -33,6 +35,38 @@ OUTCOMES = ("success", "fail", "timeout", "error", "harness_error")
 #: Read-only grace after the clock expires: submit an existing eligible program,
 #: no edits and no rollouts (plan Section 2, decision 2).
 WRAP_UP_SECONDS = 120
+#: How long a worker waits for the ledger's write lock. The ledger lives on the
+#: shared filesystem, where a held-out batch commits from a dozen workers at
+#: once and a single metadata round trip can take seconds, so a short wait loses
+#: episodes to the host rather than to the method.
+LOCK_WAIT_SECONDS = 600
+#: Retries of a whole transaction after the wait above still times out.
+LOCK_RETRIES = 6
+
+
+def _patient(method):
+    """Retry a whole ledger transaction when the write lock stays busy.
+
+    Retrying the transaction, rather than the statement, is what makes this
+    safe: :meth:`Study.connect` commits through ``with db``, so a transaction
+    that raises is rolled back whole and nothing it inserted survives to be
+    inserted twice. A caller that loses the race therefore sees a slower
+    ledger, never a double-counted attempt.
+    """
+
+    @wraps(method)
+    def patiently(*arguments, **keywords):
+        for remaining in reversed(range(LOCK_RETRIES + 1)):
+            try:
+                return method(*arguments, **keywords)
+            except sqlite3.OperationalError as error:
+                if not remaining or "locked" not in str(error).lower():
+                    raise
+                # Spread the retries, so workers that collided once do not
+                # collide again in step.
+                time.sleep(random.uniform(1.0, 5.0))
+
+    return patiently
 
 
 class BudgetError(RuntimeError):
@@ -121,7 +155,7 @@ class Study:
     def connect(self, create=False):
         if not create and not self.path.exists():
             raise FileNotFoundError(f"No ledger at {self.path}")
-        db = sqlite3.connect(self.path, timeout=60)
+        db = sqlite3.connect(self.path, timeout=LOCK_WAIT_SECONDS)
         db.row_factory = sqlite3.Row
         try:
             with db:
@@ -129,6 +163,7 @@ class Study:
         finally:
             db.close()
 
+    @_patient
     def record(self):
         with self.connect() as db:
             return json.loads(db.execute("SELECT record FROM protocol").fetchone()[0])
@@ -141,6 +176,7 @@ class Study:
 
     # -- clock -----------------------------------------------------------
 
+    @_patient
     def open_clock(self, task):
         """Begin or resume the task's development session. Returns seconds left."""
         self.task(task)
@@ -158,6 +194,7 @@ class Study:
             )
         return remaining
 
+    @_patient
     def close_clock(self, task):
         """Accumulate the open session. Idempotent if no session is open."""
         with self.connect() as db:
@@ -175,6 +212,7 @@ class Study:
             )
         return remaining
 
+    @_patient
     def remaining(self, task):
         """Seconds of development left, counting any session currently open."""
         with self.connect() as db:
@@ -186,6 +224,7 @@ class Study:
             elapsed += max(0.0, time.time() - row["opened"])
         return row["budget"] - elapsed
 
+    @_patient
     def expire(self, task):
         """Mark the clock spent; the read-only wrap-up window stays available."""
         self.close_clock(task)
@@ -194,12 +233,14 @@ class Study:
 
     # -- attempts --------------------------------------------------------
 
+    @_patient
     def used(self, task):
         with self.connect() as db:
             return db.execute(
                 "SELECT COUNT(*) FROM attempts WHERE task=? AND counted=1", (task,)
             ).fetchone()[0]
 
+    @_patient
     def reserve(self, task, identity=None, *, purpose, program_digest):
         """Commit one attempt before any simulator is constructed. No refunds.
 
@@ -299,6 +340,7 @@ class Study:
             "index": self.used(task) if counted else None,
         }
 
+    @_patient
     def progress(self, attempt, *, steps, step_calls):
         with self.connect() as db:
             db.execute(
@@ -307,6 +349,7 @@ class Study:
                 (int(steps), int(step_calls), time.time(), attempt),
             )
 
+    @_patient
     def finish(self, attempt, outcome, *, steps=0, step_calls=0, error=None):
         if outcome not in OUTCOMES:
             raise BudgetError(f"Unknown outcome: {outcome}")
@@ -317,6 +360,7 @@ class Study:
                 (outcome, int(steps), int(step_calls), error, time.time(), attempt),
             )
 
+    @_patient
     def attempts(self, task=None, *, counted_only=False):
         query = "SELECT * FROM attempts"
         clauses, values = [], []
@@ -332,6 +376,7 @@ class Study:
 
     # -- freeze ----------------------------------------------------------
 
+    @_patient
     def seal(self, task, digest):
         """Freeze the task before any held-out episode. Evaluation makes no model calls."""
         self.task(task)
@@ -349,6 +394,7 @@ class Study:
                 (task, time.time(), str(digest)),
             )
 
+    @_patient
     def sealed(self, task):
         with self.connect() as db:
             row = db.execute("SELECT * FROM seal WHERE task=?", (task,)).fetchone()

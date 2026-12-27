@@ -14,8 +14,21 @@ import numpy as np
 
 
 def _pose_matrix(pose):
-    """A SAPIEN/ManiSkill pose as a 4x4 matrix."""
-    raw = np.asarray(getattr(pose, "raw_pose", pose), dtype=np.float64).reshape(-1)
+    """A SAPIEN/ManiSkill pose as a 4x4 matrix.
+
+    Under GPU physics ManiSkill reports a pose as a batched tensor on the
+    card -- one row per parallel environment -- rather than seven floats. An
+    episode here always has exactly one environment, so the first row is the
+    pose, but the tensor has to come back to host memory before NumPy will look
+    at it. MIKASA-Robo's ShellGameTouch-VLA-v0 is always GPU-physics, so
+    without this its calibration read raised and every episode of it was
+    refused.
+    """
+    raw = getattr(pose, "raw_pose", pose)
+    to_cpu = getattr(raw, "cpu", None)
+    if callable(to_cpu):
+        raw = to_cpu()
+    raw = np.asarray(raw, dtype=np.float64).reshape(-1, 7)[0]
     position, quaternion = raw[:3], raw[3:7]
     return _transform(_quaternion_matrix(quaternion), position)
 
