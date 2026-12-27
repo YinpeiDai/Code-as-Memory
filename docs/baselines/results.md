@@ -197,11 +197,15 @@ RMBench, per task, 50 demonstrations:
 | `press_button` | 0/100 | 100/100 | 100/100 |
 
 The two methods fail on disjoint tasks. ASPIRE solves outright the two that
-cost RAX 176 of its 276 failures, and gives away `press_button` entirely: its
-program localizes the buttons, drives the arms for 83 to 299 steps of a
-1,000-step budget, and returns without pressing them. Nothing stops a
-demonstration-only program from being wrong in a way one rollout would have
-exposed, and RMBench assigns no rollouts.
+cost RAX 176 of its 276 failures, and gives away `press_button` entirely — but
+not by driving badly. That program localizes all three buttons and does press
+them; it is simply profligate, issuing a median 1,022 planned steps where its
+siblings need 21 to 705. At the 5 to 7 seconds a planned step costs on this
+benchmark, that is a median episode wall of 7,219 s against a 7,200 s limit, so
+all 100 episodes are cut off mid-sequence, 61 of them with the adapter refusing
+further control. The binding constraint on RMBench is therefore wall clock at
+roughly a thousand planned steps, well inside the 1,500-step budget the tasks
+advertise, and nothing in a demonstration tells a method where that line is.
 
 MIKASA-Robo, per task:
 
