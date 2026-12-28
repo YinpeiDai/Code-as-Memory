@@ -114,6 +114,38 @@ RoboMemArena numbers above are whole-task success. CaM also reports a
 cumulative stage-completion rate (94.3% and 98.2% for these two settings); no
 equivalent has been computed for RAX, so the two measures should not be mixed.
 
+### One draw is not a capability
+
+S3 was re-developed twice more per method, from blank, under fresh timestamped
+preparations with the identical protocol -- same assigned demonstrations, same
+zero attempt budget, same clock, same held-out identities, nothing carried over.
+Every task was re-rolled for both methods, because re-rolling only the draws
+that scored badly would be selection by cherry-pick.
+
+| Task | RAX A | RAX B | RAX C | ASPIRE A | ASPIRE B | ASPIRE C |
+|---|---:|---:|---:|---:|---:|---:|
+| RememberColor3 | 46/50 | 49/50 | 50/50 | 50/50 | 50/50 | 49/50 |
+| RememberColor5 | 0/50 | 50/50 | 50/50 | 50/50 | 50/50 | 5/50 |
+| RememberColor9 | 43/50 | 3/50 | 1/50 | 50/50 | 49/50 | 49/50 |
+| InterceptMedium | 50/50 | 11/50 | 8/50 | 31/50 | 19/50 | 38/50 |
+| ShellGameTouch | 6/50 | 4/50 | 0/50 | 0/50 | 39/50 | 47/50 |
+| **Total** | **145** | **117** | **109** | **181** | **207** | **188** |
+
+RAX averages 123.7/250 (49.5%) over the three, range 109-145; ASPIRE averages
+192.0/250 (76.8%), range 181-207. Draw A -- the one the table above reports --
+is RAX's best of three and ASPIRE's worst, so the published S3 gap understates
+the difference rather than inventing it.
+
+Only two of the five tasks are settled. `RememberColor3` is solved by both in
+every draw, and `ShellGameTouch-VLA-v0` is reached by neither from
+demonstrations alone, though both solve it outright once they may interact (S4).
+The other three swing between 1/50 and 50/50 across draws of the *same* method:
+RAX's `RememberColor5` 0/50 is a bad draw of a task it otherwise solves
+perfectly, and its `RememberColor9` 43/50 and `InterceptMedium` 50/50 are lucky
+draws of tasks it otherwise fails. A per-task reading of a single MIKASA draw is
+therefore not evidence about the task, and the seed table should be cited
+instead.
+
 ## Provenance
 
 Audited over the 176 task-settings these tables are taken from — 88 per method,

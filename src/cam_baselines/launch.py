@@ -56,6 +56,11 @@ RAX_BENCHMARKS = {
     "robomemarena": "cam_robomemarena",
     "rmbench": "cam_rmbench",
 }
+#: ASPIRE's own registry name per benchmark. It carries one entry RAX's does
+#: not: RoboMME-Plus, whose zero-shot arm reuses the RoboMME embodiment under
+#: its own interface name. RAX reaches RoboMME-Plus through the frozen RoboMME
+#: trial configuration instead, so its registry has no separate name for it.
+ASPIRE_BENCHMARKS = {**RAX_BENCHMARKS, "robomme_plus": "cam_robomme_plus"}
 
 
 #: A harness, prompt or configuration change needs a fresh preparation rather
@@ -577,7 +582,7 @@ def aspire_spec(benchmark):
         sys.path.insert(0, runtime)
     from cap_harness.cam_bench.catalog import spec
 
-    return spec(RAX_BENCHMARKS[benchmark])
+    return spec(ASPIRE_BENCHMARKS[benchmark])
 
 
 def aspire_workspace_path(setting_name, task, *, method="aspire"):
@@ -722,7 +727,7 @@ def aspire_workspace(setting_name, task, *, gpu, method="aspire"):
     workspace = aspire_workspace_path(setting_name, task, method=method)
     runtime = aspire_task_runtime(setting_name, task, method=method)
     study = study_path(method, setting_name)
-    benchmark = RAX_BENCHMARKS[host.benchmark]
+    benchmark = ASPIRE_BENCHMARKS[host.benchmark]
     for name in ("code", "debug", "notes", "archive", "bin"):
         (workspace / name).mkdir(parents=True, exist_ok=True)
     for name in ("api-reference.md", "run-artifacts.md"):
@@ -906,7 +911,7 @@ def aspire_evaluation(setting_name, task, *, method="aspire", gpu=0, concurrency
             identity = missing.pop(0)
             command = [
                 str(interpreter), "-m", "cam_baselines.aspire_episode",
-                "--benchmark", RAX_BENCHMARKS[host.benchmark],
+                "--benchmark", ASPIRE_BENCHMARKS[host.benchmark],
                 "--study", str(study_path(method, setting_name)), "--task", task,
                 "--program", submission["program"],
                 "--output", str(output), "--purpose", "evaluation",

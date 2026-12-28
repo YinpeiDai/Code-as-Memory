@@ -115,6 +115,15 @@ TRANSFERS = {
         "test_episodes": 0,
         "split": "test",
         "episode_seconds": 1800,
+        #: RoboMME-Plus publishes no native step limit of its own: it resolves
+        #: an execution budget privately per episode. The host's own ceiling is
+        #: what actually ends an episode here, so that is what the record
+        #: carries and what a method is told, rather than a bare zero.
+        "step_limit": 1500,
+        #: RoboMME-Plus's run configuration captures every frame. These episodes
+        #: only re-run frozen bytes, and 800 captured rollouts are media nobody
+        #: reads, so the held-out episodes record results alone.
+        "evaluation_recording": "results",
         "transfer_from": "robomme_demo_only_25",
     },
 }
@@ -167,6 +176,12 @@ def episode_config(name, task):
     config["episode_seconds"] = entry["episode_seconds"]
     if entry.get("step_limit"):
         config["step_limit"] = int(entry["step_limit"])
+    if entry.get("evaluation_recording"):
+        #: A setting may decline the benchmark's frame capture for its held-out
+        #: episodes. Nothing in the measurement reads those frames -- a method
+        #: receives its observations through the episode packet, not from the
+        #: capture directory -- so writing them is retained media, not evidence.
+        config["evaluation_recording"] = entry["evaluation_recording"]
     #: Carried so an episode opened by a method's own path, which names no
     #: split, still draws its held-out episodes from the setting's split.
     config["held_out_split"] = held_out_split(name)
