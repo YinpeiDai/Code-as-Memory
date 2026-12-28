@@ -343,9 +343,9 @@ its observations through the episode packet, never from the capture directory.
 
 ### Host defects found while scoring, and their repairs
 
-Six faults in the host's own code voided whole tasks or arms. Each was found
+Seven faults in the host's own code voided whole tasks or arms. Each was found
 because a result looked like a method failure and was not: a program that
-executes no steps is not a program that drives badly. All six are repaired in
+executes no steps is not a program that drives badly. All seven are repaired in
 the overlay, in a patch, or in `cam_baselines`; the affected arms were archived
 with their evidence and prepared fresh or re-run, and their episodes are
 retained unscored.
@@ -357,6 +357,7 @@ retained unscored.
 | The runner read the frozen program with `Path(program).read_text()`, no encoding. Under an episode whose locale resolved to ASCII, a program opening with an em dash died decoding | one task per arm carried a non-ASCII byte; it only struck RMBench's `press_button` | 100 episodes scored `timeout` having executed no steps | explicit `encoding="utf-8"`, plus `PYTHONUTF8`/`LANG` pinned in every episode environment |
 | `calibration._pose_matrix` read a pose as seven floats. Under GPU physics ManiSkill reports it as a batched tensor on the card, which NumPy will not convert, so the read returned `{"error": "TypeError: can't convert cuda:0 device type tensor..."}` and the adapter refused the episode for having no calibration | MIKASA-Robo's `ShellGameTouch-VLA-v0`, the only GPU-physics task in the suite, in both its arms. RAX was untouched: it drives the native action space and never asks for calibration | 0/50 in each MIKASA arm, read as a task the method could not do at all | bring the tensor back to host memory and take the single environment's row; verified by reporting calibration identical to CPU-physics `RememberColor3` |
 | RAX's supervisor takes a read-only boundary observation at episode start, for its own recording, under a fixed 30 s limit. On a benchmark whose first observation after reset is large -- RoboMME prepends a conditioning video of several hundred frames, RoboMemArena publishes a two-camera RGB-D scene -- that read costs tens of seconds, and `propagate_timeout=True` turns the overrun into the episode's own execution deadline. Because the stage label has not advanced, the supervisor files it as `reason=timeout, timeout_stage=environment_setup` | every RAX arm with an expensive first observation: RoboMME's `VideoPlaceButton` (49/50) and `VideoPlaceOrder` (45/50), ten RoboMemArena tasks (106 episodes), and both transfer arms | episodes scored `timeout` with no container created, no stdout, no model call and no step: the program never loaded. Re-running them at a quarter of the concurrency reproduced it, so it is a limit, not contention | `patches/boundary-observation.patch`: the boundary read's limit is 300 s. It cannot favour the method -- the boundary frame is never shown to the controller, and the episode's own 4,500 s wall limit still bounds it. One traced episode spent 28.0 s of 30 on that read, which is how close to the edge every conditioning-video episode sat |
+| `CamBenchAdapter._camera` converts the benchmark's integer depth to metres by dividing by 1,000 and then asserts the result is non-negative, which held on every camera of the first four benchmarks. RoboMME-Plus's `MoveCube` wrist camera looks past the scene, and the benchmark reports those 2,415 unmeasurable pixels as the `int16` floor `-32768` rather than as the documented 0, so the assertion fired before the program saw its first frame | the ASPIRE RoboMME-Plus transfer arm, `MoveCube` only; the same episodes' front camera is clean (min 220, max 2,939, no negatives) | `program_ok: false` with no step executed, scored as a timeout, in 10 of 50 episodes | the sentinel reads as unknown: `depth_m[depth_m < 0.0] = 0.0`, the same value the benchmark documents for a pixel it cannot measure. CaM passes the raw `int16` through untouched, so the repair belongs to ASPIRE's adapter and not to the benchmark |
 | The attempt ledger is a SQLite file on the shared filesystem, where five held-out workers commit at once and one metadata round trip can take seconds. A worker that lost the write lock raised `OperationalError: database is locked` | any arm scored at concurrency; it surfaced on the ShellGameTouch re-score, costing 25 of 50 episodes | 21 episodes with no row at all (the loss was inside `reserve`) and 4 rows stuck `running`, which then blocked their identities | the lock wait is 600 s and `_patient` retries the whole transaction six times. Retrying the transaction rather than the statement is what makes it safe: `connect()` commits through `with db`, so a timed-out transaction rolls back whole and no attempt can be counted twice |
 
 The third defect exposed a scoring bug worth its own note. An episode that
@@ -412,7 +413,15 @@ simulator during development and the fault could not touch it.
   that check runs.
 - `msgpack` is installed into each benchmark environment and into the host
   environment, because RAX's simulator RPC needs it in the simulator process.
-  The reference integration adds it the same way.
+  The reference integration adds it the same way. This is provisioning, not
+  code, so a benchmark environment added later needs it added too:
+  `envs/robomme_plus/.venv` had none, and because RoboMME-Plus's zero-shot arm
+  had borrowed RoboMME's registry entry -- and so RoboMME's environment -- the
+  gap only appeared when the adaptation settings gave it a registry entry of its
+  own. Every held-out launch of the first task then died in about two seconds
+  with `ModuleNotFoundError`. No attempt was counted and no episode recorded, so
+  there was nothing to archive; the arm was simply re-run once the environment
+  carried `msgpack==1.2.4`.
 - ASPIRE's IK on RMBench is not ASPIRE's own solver. The pinned Panda
   description cannot represent a six-joint arm, so the benchmark's published
   robot model answers `solve_ik` and `forward_kinematics` behind the unchanged
