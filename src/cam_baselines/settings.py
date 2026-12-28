@@ -1,10 +1,12 @@
 """The baseline settings, and the episode facts each benchmark fixes.
 
-Twelve development studies run: {RAX, ASPIRE} x the six settings in SETTINGS,
-plus the transfer studies in TRANSFERS, which develop nothing and re-run a
-development setting's frozen programs on a split they never saw. Task lists, demonstration counts
-and episode limits are read from the benchmark's own released configuration so
-they cannot drift from the published setting.
+Twelve development studies run: {RAX, ASPIRE} x the six settings in SETTINGS.
+Beside them are the transfer studies in TRANSFERS, which develop nothing and
+re-run a development setting's frozen programs on a split they never saw, and
+the adaptation studies in ADAPTATIONS, which do develop, but start from the
+method's own frozen program instead of from nothing. Task lists, demonstration
+counts and episode limits are read from the benchmark's own released
+configuration so they cannot drift from the published setting.
 """
 
 from pathlib import Path
@@ -128,7 +130,79 @@ TRANSFERS = {
     },
 }
 
+#: Adaptation settings: RoboMME-Plus, developed onward from each method's own
+#: frozen regular-RoboMME program rather than from nothing. The zero-shot
+#: transfer (T2) measures those programs unchanged; these measure what the same
+#: method does when it is allowed to adapt them to the harder benchmark, under
+#: RoboMME-Plus's own published protocol -- three assigned training identities
+#: per task (five for MoveCube), at most ten counted attempts cycling them, and
+#: MoveCube from a blank policy because regular RoboMME has no such task.
+#:
+#: ``initialize_from`` names the setting whose submission seeds the development.
+#: It is each method's own program: RAX adapts RAX's, ASPIRE adapts ASPIRE's.
+#: Nothing crosses between methods, and no program is chosen by held-out score.
+ADAPTATIONS = {
+    "robomme_plus_demo_only": {
+        "id": "A1",
+        "benchmark": "robomme_plus",
+        "experiment": "configs/robomme_plus/experiments/demo_only_fewshot.json",
+        "run_config": "configs/robomme_plus/demos.json",
+        #: Nominal; the plan's own per-task counts override it (MoveCube's five).
+        "demonstrations": 3,
+        "attempts": 0,
+        "test_episodes": 50,
+        "split": "test",
+        "episode_seconds": 1800,
+        "step_limit": 1500,
+        "initialize_from": "robomme_demo_only_25",
+        "development_recording": "full",
+        "recording_sample": 1,
+        "evaluation_recording": "results",
+    },
+    "robomme_plus_interaction_10": {
+        "id": "A2",
+        "benchmark": "robomme_plus",
+        "experiment": "configs/robomme_plus/experiments/interaction_only_10.json",
+        "run_config": "configs/robomme_plus/interaction.json",
+        "demonstrations": 3,
+        #: The learner is assigned the same training identities, so its attempts
+        #: land on the episodes the demonstrations describe, but it receives no
+        #: recording of them: in this setting it may only interact.
+        "demonstration_recordings": False,
+        "attempts": 10,
+        #: Ten attempts over three identities is the published protocol, so the
+        #: ledger cycles the assignment instead of capping attempts at its size.
+        "cycle_identities": True,
+        "test_episodes": 50,
+        "split": "test",
+        "episode_seconds": 1800,
+        "step_limit": 1500,
+        "initialize_from": "robomme_demo_only_25",
+        "development_recording": "full",
+        "recording_sample": 1,
+        "evaluation_recording": "results",
+    },
+    "robomme_plus_demo_interaction_10": {
+        "id": "A3",
+        "benchmark": "robomme_plus",
+        "experiment": "configs/robomme_plus/experiments/demo_interaction_10.json",
+        "run_config": "configs/robomme_plus/both.json",
+        "demonstrations": 3,
+        "attempts": 10,
+        "cycle_identities": True,
+        "test_episodes": 50,
+        "split": "test",
+        "episode_seconds": 1800,
+        "step_limit": 1500,
+        "initialize_from": "robomme_demo_only_25",
+        "development_recording": "full",
+        "recording_sample": 1,
+        "evaluation_recording": "results",
+    },
+}
+
 SETTINGS.update(TRANSFERS)
+SETTINGS.update(ADAPTATIONS)
 
 METHODS = ("rax", "aspire")
 
@@ -161,9 +235,42 @@ def setting(name):
     benchmarks = experiment["benchmarks"]
     if list(benchmarks) != [entry["benchmark"]]:
         raise ValueError(f"{name}: expected a single-benchmark experiment")
-    entry["tasks"] = list(benchmarks[entry["benchmark"]]["tasks"])
+    block = benchmarks[entry["benchmark"]]
+    entry["tasks"] = list(block["tasks"])
+    #: Per-task demonstration counts, where the plan varies them. Read from the
+    #: plan rather than restated here, so the assignment cannot drift from the
+    #: published setting (RoboMME-Plus gives MoveCube five and the rest three).
+    if block.get("demo_counts"):
+        entry["demo_counts"] = dict(block["demo_counts"])
+    #: Tasks the plan starts from nothing, even where the setting adapts an
+    #: existing program: RoboMME has no MoveCube to carry forward.
+    if block.get("blank_policy_tasks"):
+        entry["blank_policy_tasks"] = list(block["blank_policy_tasks"])
+    if block.get("initial_solution"):
+        entry["initial_solution"] = block["initial_solution"]
     entry["name"] = name
     return entry
+
+
+def is_adaptation(name):
+    """True where the setting develops onward from another setting's program."""
+    return name in ADAPTATIONS
+
+
+def initialize_from(name):
+    """The setting whose frozen program seeds this one's development, if any."""
+    return SETTINGS[name].get("initialize_from")
+
+
+def blank_policy_tasks(name):
+    """Tasks that start from nothing even in an adaptation setting."""
+    return set(setting(name).get("blank_policy_tasks") or ())
+
+
+def demonstration_count(name, task):
+    """How many demonstrations this setting assigns for one task."""
+    entry = setting(name)
+    return int((entry.get("demo_counts") or {}).get(task, entry["demonstrations"]))
 
 
 def episode_config(name, task):
@@ -182,6 +289,14 @@ def episode_config(name, task):
         #: receives its observations through the episode packet, not from the
         #: capture directory -- so writing them is retained media, not evidence.
         config["evaluation_recording"] = entry["evaluation_recording"]
+    if entry.get("development_recording"):
+        #: The same, for the training episodes a method runs while developing.
+        config["development_recording"] = entry["development_recording"]
+    if entry.get("recording_sample"):
+        #: Keep whole rollouts for the first few episodes of each task and
+        #: results alone for the rest. One rollout per task is enough to look
+        #: at; the per-observation arrays of all of them are not evidence.
+        config["recording_sample"] = int(entry["recording_sample"])
     #: Carried so an episode opened by a method's own path, which names no
     #: split, still draws its held-out episodes from the setting's split.
     config["held_out_split"] = held_out_split(name)
@@ -202,7 +317,11 @@ def expected_episodes(setting_name):
 
 
 def studies():
-    """The development studies: {RAX, ASPIRE} x the six settings they develop in."""
+    """Every study that develops: {RAX, ASPIRE} x the settings they develop in.
+
+    That is the six that develop from nothing plus the three RoboMME-Plus
+    adaptations, which develop onward from an existing program.
+    """
     return [
         (method, name) for method in METHODS for name in SETTINGS
         if name not in TRANSFERS
@@ -212,3 +331,8 @@ def studies():
 def transfers():
     """The transfer studies, which develop nothing and only re-run frozen bytes."""
     return [(method, name) for method in METHODS for name in TRANSFERS]
+
+
+def adaptations():
+    """The adaptation studies, which develop onward from a frozen program."""
+    return [(method, name) for method in METHODS for name in ADAPTATIONS]

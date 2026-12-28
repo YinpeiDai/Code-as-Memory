@@ -52,14 +52,15 @@ RELAY_TOKEN_FILE = Path(
 #: RAX's registry name per benchmark.
 RAX_BENCHMARKS = {
     "robomme": "cam_robomme",
+    "robomme_plus": "cam_robomme_plus",
     "mikasa_robo": "cam_mikasa",
     "robomemarena": "cam_robomemarena",
     "rmbench": "cam_rmbench",
 }
-#: ASPIRE's own registry name per benchmark. It carries one entry RAX's does
-#: not: RoboMME-Plus, whose zero-shot arm reuses the RoboMME embodiment under
-#: its own interface name. RAX reaches RoboMME-Plus through the frozen RoboMME
-#: trial configuration instead, so its registry has no separate name for it.
+#: ASPIRE's own registry name per benchmark. Both methods now register
+#: RoboMME-Plus under the same name, each in its own catalog: the adaptation
+#: settings develop in it, so it needs a registry entry of its own rather than
+#: the frozen RoboMME trial configuration the zero-shot arm reused.
 ASPIRE_BENCHMARKS = {**RAX_BENCHMARKS, "robomme_plus": "cam_robomme_plus"}
 
 
@@ -102,6 +103,44 @@ def frozen_source(setting_name):
     return setting(setting_name).get("transfer_from") or setting_name
 
 
+def source_study(setting_name, *, method):
+    """The study whose frozen programs this setting's development starts from.
+
+    Always the base preparation of that setting, never a revision of it: a
+    revision re-runs the same frozen programs on repaired infrastructure, and
+    the development -- the workspace, the notes and the trial an adaptation
+    continues -- lives in the preparation that did the developing.
+    """
+    source = setting(setting_name).get("initialize_from")
+    if not source:
+        raise ValueError(f"{setting_name} initializes from nothing")
+    return study_path(method, source, revision="")
+
+
+def adaptation_source(setting_name, task, *, method="rax"):
+    """RAX's source trial for one task of an adaptation setting, or ``None``.
+
+    ``None`` where the setting develops from nothing, and where the plan starts
+    this particular task from a blank policy: RoboMME has no MoveCube program
+    to carry into RoboMME-Plus, so that task develops from nothing even here.
+    """
+    from cam_baselines.settings import blank_policy_tasks
+
+    entry = setting(setting_name)
+    if method != "rax" or not entry.get("initialize_from"):
+        return None
+    if task in blank_policy_tasks(setting_name):
+        return None
+    source = setting(setting_name)["initialize_from"]
+    trials = sorted(
+        (Path(source_study(setting_name, method=method)) / "development" / task
+         / "auto-research").glob("*/")
+    )
+    if not trials:
+        raise FileNotFoundError(f"{task}: {source} has no trial to continue")
+    return trials[-1]
+
+
 # -- preparation ---------------------------------------------------------
 
 
@@ -118,8 +157,51 @@ def prepare(method, setting_name, *, test_episodes=None, clock_seconds=None):
         host = Host.prepare(root, method=method, setting_name=setting_name,
                             demonstrations=demonstrations, test_episodes=test_episodes,
                             clock_seconds=clock_seconds)
+    if entry.get("initialize_from"):
+        record_initialization(method, setting_name)
     preflight.check(root, expected_setting=setting_name, expected_method=method)
     return host
+
+
+def record_initialization(method, setting_name):
+    """Write what each task's development starts from, before any of it runs.
+
+    An adaptation setting starts from the method's own frozen program for the
+    regular benchmark, and from nothing for the tasks the plan says start blank.
+    Recording it here, at preparation, is what makes the starting point a fact
+    of the study rather than a choice made later: a development that began from
+    something else would disagree with this file.
+    """
+    from cam_baselines.settings import blank_policy_tasks
+
+    entry = setting(setting_name)
+    blank = blank_policy_tasks(setting_name)
+    tasks = {}
+    for task in entry["tasks"]:
+        if task in blank:
+            tasks[task] = {"initial": None,
+                           "reason": "the plan starts this task from a blank policy"}
+        elif method == "rax":
+            trial = adaptation_source(setting_name, task, method=method)
+            state = json.loads((Path(trial) / "state.json").read_text())
+            submission = state.get("submission") or {}
+            tasks[task] = {"initial": str(trial), "kind": "trial",
+                           "bundle": submission.get("bundle"),
+                           "sha256": submission.get("sha256")}
+        else:
+            program = initial_program(setting_name, task, method=method)
+            tasks[task] = {"initial": program["program"], "kind": "program",
+                           "sha256": program["sha256"]}
+    write(study_path(method, setting_name) / "initialization.json", {
+        "schema": "cam-baselines-initialization/1",
+        "method": method,
+        "setting": setting_name,
+        "initialize_from": entry["initialize_from"],
+        "source_study": str(source_study(setting_name, method=method)),
+        "blank_policy_tasks": sorted(blank),
+        "prepared": time.time(),
+        "tasks": tasks,
+    })
 
 
 def transfer_prepare(method, setting_name):
@@ -229,7 +311,26 @@ def stage(setting_name, *, tasks=None, images=True, stride=1):
 # -- RAX -----------------------------------------------------------------
 
 
-def rax_environment(setting_name, task, *, method="rax", staged_setting=None):
+def rax_runtime(setting_name, task, *, method="rax", runtime=None):
+    """The assembled RAX tree one task runs against.
+
+    The tree a development already started on, then an explicit choice, then the
+    standing assembly. An overlay change needs a fresh assembly beside the old
+    one, and a run that has begun must not move onto different bytes part way:
+    its trial configuration, its bundles and its results all name this tree.
+    """
+    if runtime:
+        return Path(runtime)
+    record = development_path(method, setting_name, task) / "trial.json"
+    if record.is_file():
+        named = Path(json.loads(record.read_text()).get("runtime", ""))
+        if (named / "runtime_source_manifest.json").is_file():
+            return named
+    named = os.environ.get("CAM_BASELINES_RAX_RUNTIME")
+    return Path(named) if named else METHOD_ROOT / "rax/runtime"
+
+
+def rax_environment(setting_name, task, *, method="rax", staged_setting=None, runtime=None):
     """The host environment one RAX task development runs in.
 
     ``staged_setting`` names where the demonstrations live, which is the setting
@@ -239,7 +340,7 @@ def rax_environment(setting_name, task, *, method="rax", staged_setting=None):
     study = study_path(method, setting_name)
     artifacts = development_path(method, setting_name, task)
     artifacts.mkdir(parents=True, exist_ok=True)
-    runtime = METHOD_ROOT / "rax/runtime"
+    runtime = rax_runtime(setting_name, task, method=method, runtime=runtime)
     environment = dict(os.environ)
     environment.update(
         CAM_BASELINES_STUDY=str(study),
@@ -261,6 +362,13 @@ def rax_environment(setting_name, task, *, method="rax", staged_setting=None):
         PATH=os.pathsep.join([str(Path.home() / ".local/bin"),
                               os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin")]),
     )
+    if setting(setting_name).get("initialize_from"):
+        # An adaptation continues a trial this method finished on the regular
+        # benchmark, which is a separate run beside this one rather than inside
+        # it. The harness reads a source only from a root the operator declares;
+        # this method's own studies directory is the narrowest root holding both,
+        # and it admits nothing outside this method's own work.
+        environment["RAX_ADAPTATION_ROOT"] = str(study_path(method, setting_name).parent)
     for name in ("huggingface-cache", "pip-cache", "xdg-cache", "xdg-runtime"):
         (artifacts / name).mkdir(parents=True, exist_ok=True)
     (artifacts / "xdg-runtime").chmod(0o700)
@@ -271,12 +379,12 @@ def rax_environment(setting_name, task, *, method="rax", staged_setting=None):
     return environment
 
 
-def rax_configure(setting_name, task, *, gpu, method="rax", workspace_gib=256):
+def rax_configure(setting_name, task, *, gpu, method="rax", workspace_gib=256, runtime=None):
     """Write one trial configuration with RAX's own operator script."""
     host = Host(study_path(method, setting_name))
     entry = host.study.task(task)
     benchmark = RAX_BENCHMARKS[host.benchmark]
-    runtime = METHOD_ROOT / "rax/runtime"
+    runtime = rax_runtime(setting_name, task, method=method, runtime=runtime)
     argv = [
         str(METHOD_ROOT / "rax/hostenv/bin/python"), "scripts/configure_auto_research.py",
         "--benchmark", benchmark, "--task", task,
@@ -285,7 +393,7 @@ def rax_configure(setting_name, task, *, gpu, method="rax", workspace_gib=256):
         "--observation-profile", "rgbd",
         "--episodes", str(int(entry["attempts"])),
         "--exploration-collection", "0",
-        "--expert-demonstrations", str(len(entry["demonstrations"])),
+        "--expert-demonstrations", str(granted_demonstrations(host, task)),
         "--expert-content", "full",
         "--demonstration-context", "none",
         "--agent-formal", "off",
@@ -296,7 +404,15 @@ def rax_configure(setting_name, task, *, gpu, method="rax", workspace_gib=256):
         "--workspace-gib", str(workspace_gib),
         "--episode-reviews", "off",
     ]
-    environment = rax_environment(setting_name, task, method=method)
+    source = adaptation_source(setting_name, task, method=method)
+    if source:
+        # RAX's own second stage: the agent continues in a new environment from
+        # the trial it finished on the regular benchmark, carrying its code and
+        # notes and a compacted summary of its earlier conversation. Nothing
+        # from that trial's held-out evaluation is readable here, and the source
+        # is this method's own work on the public regular benchmark.
+        argv += ["--adaptation-source", str(source), "--adaptation-context", "compact"]
+    environment = rax_environment(setting_name, task, method=method, runtime=runtime)
     result = subprocess.run(argv, cwd=runtime, env=environment, text=True, capture_output=True)
     if result.returncode:
         raise RuntimeError(f"configure_auto_research failed:\n{result.stderr[-4000:]}")
@@ -321,7 +437,7 @@ def assert_trial(configuration, host, task):
         "task_rules": "public",
         "agent_formal": False,
         "external_perception": False,
-        "expert_demonstrations": len(entry["demonstrations"]),
+        "expert_demonstrations": granted_demonstrations(host, task),
         "expert_content": "full",
         "demonstration_context": "none",
         "formal_episodes": len(entry["test_episodes"]),
@@ -332,10 +448,36 @@ def assert_trial(configuration, host, task):
         raise ValueError(f"{task}: the trial configuration does not match the setting: {wrong}")
     if len(record["exploration_seeds"]) != int(entry["attempts"]):
         raise ValueError(f"{task}: the trial does not use the whole attempt budget")
-    if list(record["exploration_seeds"]) != [int(v) for v in entry["demonstrations"]][
-            : int(entry["attempts"])]:
+    if list(record["exploration_seeds"]) != scheduled_identities(entry):
         raise ValueError(f"{task}: exploration does not follow the assigned identities")
     return record
+
+
+def scheduled_identities(entry):
+    """The identities this task's attempts play, in the order the ledger hands them out.
+
+    One per assigned identity in assigned order, and where the setting grants
+    more attempts than it assigns identities -- RoboMME-Plus's ten over three --
+    the assignment cycles, which is that benchmark's published protocol.
+    """
+    from cam_baselines.ledger import next_identity
+
+    assigned = [int(v) for v in entry["demonstrations"]]
+    if not assigned:
+        return []
+    return [next_identity(assigned, used) for used in range(int(entry["attempts"]))]
+
+
+def granted_demonstrations(host, task):
+    """How many demonstration recordings this study hands the method for a task.
+
+    The assignment and the grant are the same thing in every setting but one:
+    an interaction-only setting assigns the identities its attempts play and
+    grants no recording of them.
+    """
+    if not host.record.get("demonstration_recordings", True):
+        return 0
+    return len(host.study.task(task)["demonstrations"])
 
 
 def rax_command(configuration, *, model=None):
@@ -351,18 +493,24 @@ def rax_command(configuration, *, model=None):
     ]
 
 
-def rax_development(setting_name, task, *, gpu, method="rax", wait=False):
+def rax_development(setting_name, task, *, gpu, method="rax", wait=False, runtime=None):
     """Configure and start one task development; returns the running process."""
-    configuration = rax_configure(setting_name, task, gpu=gpu, method=method)
-    environment = rax_environment(setting_name, task, method=method)
+    runtime = rax_runtime(setting_name, task, method=method, runtime=runtime)
+    configuration = rax_configure(setting_name, task, gpu=gpu, method=method, runtime=runtime)
+    environment = rax_environment(setting_name, task, method=method, runtime=runtime)
     log = Path(configuration).parent / "agent.log"
     command = rax_command(configuration)
     with log.open("a") as stream:
-        child = subprocess.Popen(command, cwd=METHOD_ROOT / "rax/runtime", env=environment,
+        child = subprocess.Popen(command, cwd=runtime, env=environment,
                                  stdout=stream, stderr=subprocess.STDOUT)
+    source = adaptation_source(setting_name, task, method=method)
     write(development_path(method, setting_name, task) / "trial.json", {
         "method": method, "setting": setting_name, "task": task, "gpu": gpu,
         "configuration": str(configuration), "log": str(log), "pid": child.pid,
+        "runtime": str(runtime),
+        "runtime_revision": json.loads(
+            (runtime / "runtime_source_manifest.json").read_text())["revision"],
+        "adaptation_source": str(source) if source else None,
         "command": command, "started": time.time(),
     })
     if wait:
@@ -387,7 +535,8 @@ def submitted(setting_name, task, *, method="rax"):
     return record
 
 
-def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
+def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None,
+             runtime=None):
     """Run the held-out episodes a task still has no record of, one per process.
 
     Neither of the method's own collection paths can finish an interrupted one.
@@ -421,8 +570,9 @@ def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
     trial = latest_trial(source_setting, task, method=method)
     root = development_path(method, setting_name, task) / "evaluation"
     root.mkdir(parents=True, exist_ok=True)
+    runtime = rax_runtime(source_setting, task, method=method, runtime=runtime)
     environment = rax_environment(setting_name, task, method=method,
-                                  staged_setting=source_setting)
+                                  staged_setting=source_setting, runtime=runtime)
     if source_setting != setting_name:
         # See rax_evaluation: a transfer reads a configuration written in
         # the source study and writes episodes into this one.
@@ -445,7 +595,7 @@ def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
                     "--output", str(output), "--episodes", "1",
                     "--eval-seed", "1", "--first-layout", str(identity),
                 ]
-                child = subprocess.Popen(command, cwd=METHOD_ROOT / "rax/runtime",
+                child = subprocess.Popen(command, cwd=runtime,
                                          env=environment, stdout=stream,
                                          stderr=subprocess.STDOUT)
                 running[child] = identity
@@ -461,7 +611,8 @@ def rax_fill(setting_name, task, *, method="rax", concurrency=8, episodes=None):
             "scored": len(scored & set(wanted)), "expected": len(wanted)}
 
 
-def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None, wait=False):
+def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None,
+                   wait=False, runtime=None):
     """Freeze the task and run its held-out episodes. No model is reachable.
 
     RAX's own post-hoc operator batch does the running: it reuses the session's
@@ -481,8 +632,9 @@ def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None
         raise ValueError(f"{task} is frozen at {frozen['digest'][:12]}, not {digest[:12]}")
     trial = latest_trial(source_setting, task, method=method)
     output = development_path(method, setting_name, task) / "evaluation"
+    runtime = rax_runtime(source_setting, task, method=method, runtime=runtime)
     environment = rax_environment(setting_name, task, method=method,
-                                  staged_setting=source_setting)
+                                  staged_setting=source_setting, runtime=runtime)
     environment.update(CAM_BASELINES_PURPOSE="evaluation", CAM_BASELINES_PROGRAM_DIGEST=digest)
     if source_setting != setting_name:
         # A transfer run reads a trial configuration written in the source
@@ -500,7 +652,7 @@ def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None
     log = output.parent / "evaluation.log"
     output.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a") as stream:
-        child = subprocess.Popen(command, cwd=METHOD_ROOT / "rax/runtime", env=environment,
+        child = subprocess.Popen(command, cwd=runtime, env=environment,
                                  stdout=stream, stderr=subprocess.STDOUT)
     write(development_path(method, setting_name, task) / "evaluation.json", {
         "method": method, "setting": setting_name, "task": task,
@@ -534,12 +686,53 @@ def rax_evaluation(setting_name, task, *, method="rax", workers=5, episodes=None
 #: The description of the robot each benchmark publishes, for the task brief.
 ASPIRE_ROBOTS = {
     "robomme": "a single arm with a parallel-jaw gripper",
+    "robomme_plus": "a single arm with a parallel-jaw gripper",
     "mikasa_robo": "a single arm with a parallel-jaw gripper",
     "robomemarena": "a single arm with a parallel-jaw gripper",
     "rmbench": "two six-joint arms, each with a parallel-jaw gripper",
 }
 #: The provider services a program may reach, by port.
 ASPIRE_PORTS = "8114 8115 8116 8118"
+
+#: The brief's account of the assigned demonstrations, where there are any.
+DEMONSTRATIONS_SECTION = """## The Demonstrations
+
+`experts/` holds this task's {demonstrations} assigned episodes, read-only:
+
+  - `manifest.json` — the episode indices and their lengths.
+  - `frames/episode_<NNNN>/` — PNG frames in order, named
+    `frame_<position>_step<index>_<phase>_<camera>.png`. `phase` is `demo` for a frame of
+    the benchmark's own conditioning video and `exec` for an execution frame. Read them;
+    they are images and you can look at them directly.
+  - `task.h5` — the same episodes as arrays: every step's observation fields and the
+    expert action. One group per episode, named `episode_<NNNN>`.
+
+They are the only record of what a successful episode of this task looks like. Read them
+before writing code, and read them again when a failure mode makes no sense. You may
+analyse them with any tool in your workspace — this restriction is on the *program*, not on
+your analysis. You may not copy a pose, a pixel or a dimension out of them into the
+program; derive those at runtime through perception, as the provenance rule above requires.
+"""
+
+#: And where there are none: an interaction-only setting.
+NO_DEMONSTRATIONS_SECTION = """## No Demonstrations
+
+This setting provides no demonstrations: there is no `experts/` directory and no recording
+of a successful episode. What you learn about the task comes from the episode instruction,
+the observations and the attempts you spend.
+"""
+
+#: What the brief says about a program carried in from the regular benchmark.
+INHERITANCE = """
+## What You Start From
+
+`code/v00_inherited.py` is the program you submitted for the regular {source} version of
+this task (sha256 `{digest}`). This benchmark is the same task family with the benchmark's
+own perceptual and mechanism variations, so parts of it will still hold and parts will not.
+Start from it: read it first, decide what the variations break, and keep every version you
+write as a new numbered file beside it. Submit whichever version you expect to generalize,
+including `code/v00_inherited.py` unchanged if that is your judgement.
+"""
 
 
 def aspire_runtime():
@@ -632,6 +825,39 @@ def aspire_environment(setting_name, task, *, gpu, method="aspire", runtime=None
     return environment
 
 
+def initial_program(setting_name, task, *, method="aspire"):
+    """The frozen program this task's development starts from, or ``None``.
+
+    ASPIRE's unit is one program file, so an adaptation starts from the file
+    the method submitted for the regular benchmark. ``None`` where the setting
+    develops from nothing, and where the plan starts this task from a blank
+    policy: RoboMME has no MoveCube program to carry into RoboMME-Plus.
+    """
+    from cam_baselines.settings import blank_policy_tasks
+
+    entry = setting(setting_name)
+    if not entry.get("initialize_from") or task in blank_policy_tasks(setting_name):
+        return None
+    record = (Path(source_study(setting_name, method=method))
+              / "development" / task / "submission.json")
+    if not record.is_file():
+        raise FileNotFoundError(
+            f"{task}: {entry['initialize_from']} has no submitted program to start from"
+        )
+    return json.loads(record.read_text())
+
+
+def aspire_inheritance(setting_name, task, *, method="aspire"):
+    """The brief's paragraph about the program this development starts from."""
+    record = initial_program(setting_name, task, method=method)
+    if not record:
+        return ""
+    return INHERITANCE.format(
+        source=aspire_spec(setting(record["setting"])["benchmark"]).label,
+        digest=record["sha256"][:12],
+    )
+
+
 def aspire_brief(setting_name, task, *, gpu, method="aspire"):
     """Fill the shared task brief for one task.
 
@@ -643,7 +869,7 @@ def aspire_brief(setting_name, task, *, gpu, method="aspire"):
     entry = host.study.task(task)
     specification = aspire_spec(host.benchmark)
     attempts = int(entry["attempts"])
-    demonstrations = len(entry["demonstrations"])
+    demonstrations = granted_demonstrations(host, task)
     profile = [
         f"- Arms: {', '.join(specification.arms)}; "
         f"{specification.joint_dimension} joints each, commanded as an absolute "
@@ -700,6 +926,16 @@ def aspire_brief(setting_name, task, *, gpu, method="aspire"):
             "sweep and a rehearsal all count the same -- and the attempts use the "
             "assigned episode identities in order."
         )
+    if demonstrations:
+        experts_line = (
+            f"  experts/           the {demonstrations} assigned demonstrations, read-only")
+        demonstrations_section = DEMONSTRATIONS_SECTION.format(
+            demonstrations=demonstrations)
+    else:
+        #: An interaction-only setting hands over no recording, so the brief
+        #: neither promises one nor describes a directory that is not there.
+        experts_line = ""
+        demonstrations_section = NO_DEMONSTRATIONS_SECTION
     template = (Path(__file__).parent / "prompts/aspire_task.md").read_text()
     return template.format(
         task=task,
@@ -718,6 +954,9 @@ def aspire_brief(setting_name, task, *, gpu, method="aspire"):
         service_ports=ASPIRE_PORTS,
         control_profile="\n".join(profile),
         embodiment=specification.name,
+        workspace_experts=experts_line,
+        demonstrations_section=demonstrations_section,
+        inheritance=aspire_inheritance(setting_name, task, method=method),
     )
 
 
@@ -739,10 +978,19 @@ def aspire_workspace(setting_name, task, *, gpu, method="aspire"):
         shutil.rmtree(workspace / "skills")
     shutil.copytree(skills, workspace / "skills")
     experts = workspace / "experts"
-    if not experts.exists():
+    if granted_demonstrations(host, task) and not experts.exists():
         # The same read-only export the other method mounts, and the only
         # episode data in the workspace: exactly the assigned demonstrations.
+        # An interaction-only setting grants none, and gets no directory.
         experts.symlink_to(staged_path(setting_name) / task)
+    inherited = initial_program(setting_name, task, method=method)
+    if inherited:
+        # The program this method submitted for the regular benchmark, as
+        # version zero of this development. Its own bytes, unchanged, under a
+        # name that says where it came from; the brief explains the rest.
+        start = workspace / "code/v00_inherited.py"
+        if not start.exists():
+            shutil.copyfile(inherited["program"], start)
     interpreter = CHECKOUT / "envs" / host.benchmark / ".venv/bin/python"
     pools = os.environ.get(
         "CAM_BASELINES_POOLS", "/scratch/hongzefu/cam_baselines/data/demos")
@@ -782,8 +1030,10 @@ exec {CHECKOUT}/.venv/bin/python -m cam_baselines.launch aspire-submit \\
         "runtime_revision": json.loads(
             (runtime / "runtime_source_manifest.json").read_text())["revision"],
         "workspace": str(workspace),
-        "demonstrations": str(staged_path(setting_name) / task),
+        "demonstrations": (str(staged_path(setting_name) / task)
+                           if granted_demonstrations(host, task) else None),
         "attempts": int(host.study.task(task)["attempts"]),
+        "initial_program": inherited,
         "built": time.time(),
     })
     return workspace
@@ -803,7 +1053,8 @@ def aspire_command(workspace, *, model=None):
         "--model", model or f"us.anthropic.{_CODING['model']}",
         "--effort", _CODING["reasoning_effort"],
         "--permission-mode", "bypassPermissions",
-        "--add-dir", str(Path(workspace, "experts").resolve()),
+        *(["--add-dir", str(Path(workspace, "experts").resolve())]
+          if Path(workspace, "experts").exists() else []),
         "--",
         "Read PROMPT.md and follow it. Work until you have submitted a program.",
     ]
@@ -962,24 +1213,29 @@ def main(argv=None):
     configure.add_argument("--setting", required=True, choices=sorted(SETTINGS))
     configure.add_argument("--task", required=True)
     configure.add_argument("--gpu", required=True)
+    configure.add_argument("--runtime", help="Assembled RAX tree to configure against.")
 
     develop = sub.add_parser("rax-develop", help="Configure and run one RAX task development")
     develop.add_argument("--setting", required=True, choices=sorted(SETTINGS))
     develop.add_argument("--task", required=True)
     develop.add_argument("--gpu", required=True)
     develop.add_argument("--wait", action="store_true")
+    develop.add_argument("--runtime",
+                         help="Assembled RAX tree to develop against; the standing one by default.")
 
     evaluate = sub.add_parser("rax-evaluate", help="Freeze a task and run its held-out episodes")
     evaluate.add_argument("--setting", required=True, choices=sorted(SETTINGS))
     evaluate.add_argument("--task", required=True)
     evaluate.add_argument("--workers", type=int, default=5)
     evaluate.add_argument("--wait", action="store_true")
+    evaluate.add_argument("--runtime", help="Override the tree the bundle was frozen against.")
 
     fill = sub.add_parser("rax-fill", help="Run the held-out episodes a task is missing")
     fill.add_argument("--setting", required=True, choices=sorted(SETTINGS))
     fill.add_argument("--task", required=True)
     fill.add_argument("--concurrency", type=int, default=8)
     fill.add_argument("--episodes", type=int)
+    fill.add_argument("--runtime", help="Override the tree the bundle was frozen against.")
 
     workspace = sub.add_parser("aspire-workspace", help="Build one ASPIRE task directory")
     workspace.add_argument("--setting", required=True, choices=sorted(SETTINGS))
@@ -1024,16 +1280,18 @@ def main(argv=None):
         staged = stage(args.setting, tasks=args.task, stride=args.stride)
         print(json.dumps({task: m["demonstration_count"] for task, m in staged.items()}))
     elif args.command == "rax-configure":
-        print(rax_configure(args.setting, args.task, gpu=args.gpu))
+        print(rax_configure(args.setting, args.task, gpu=args.gpu, runtime=args.runtime))
     elif args.command == "rax-develop":
-        result = rax_development(args.setting, args.task, gpu=args.gpu, wait=args.wait)
+        result = rax_development(args.setting, args.task, gpu=args.gpu, wait=args.wait,
+                                 runtime=args.runtime)
         print(json.dumps({"result": result if args.wait else result.pid}))
     elif args.command == "rax-evaluate":
-        result = rax_evaluation(args.setting, args.task, workers=args.workers, wait=args.wait)
+        result = rax_evaluation(args.setting, args.task, workers=args.workers, wait=args.wait,
+                                runtime=args.runtime)
         print(json.dumps({"result": result if args.wait else result.pid}))
     elif args.command == "rax-fill":
-        print(json.dumps(rax_fill(args.setting, args.task,
-                                  concurrency=args.concurrency, episodes=args.episodes)))
+        print(json.dumps(rax_fill(args.setting, args.task, concurrency=args.concurrency,
+                                  episodes=args.episodes, runtime=args.runtime)))
     elif args.command == "aspire-workspace":
         print(str(aspire_workspace(args.setting, args.task, gpu=args.gpu)))
     elif args.command == "aspire-develop":

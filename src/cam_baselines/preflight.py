@@ -14,7 +14,7 @@ from pathlib import Path
 from cam.io import read, write
 
 from cam_baselines.ledger import Study
-from cam_baselines.settings import CLOCK_SECONDS, setting
+from cam_baselines.settings import CLOCK_SECONDS, demonstration_count, setting
 
 #: The coding agent both methods use, so the comparison is of methods, not models.
 CODING = {
@@ -55,12 +55,20 @@ def check(root, *, expected_setting=None, expected_method=None):
         demos = [int(v) for v in item["demonstrations"]]
         held = [int(v) for v in item["test_episodes"]]
         assert_(f"{task}:demonstrations_unique", len(set(demos)) == len(demos))
+        #: The nominal count, or this task's own where the plan varies it:
+        #: RoboMME-Plus assigns MoveCube five demonstrations and the rest three.
+        nominal = demonstration_count(record["setting"], task)
         assert_(f"{task}:demonstrations_within_setting",
-                len(demos) <= entry["demonstrations"],
-                f"{len(demos)} of at most {entry['demonstrations']}")
+                len(demos) <= nominal,
+                f"{len(demos)} of at most {nominal}")
+        #: One attempt per assigned identity, except where the published
+        #: protocol cycles the assignment -- RoboMME-Plus's ten over three.
+        expected_attempts = (
+            entry["attempts"] if entry.get("cycle_identities")
+            else min(entry["attempts"], len(demos)) if entry["attempts"] else 0
+        )
         assert_(f"{task}:attempts_match_setting",
-                int(item["attempts"]) == (min(entry["attempts"], len(demos))
-                                          if entry["attempts"] else 0),
+                int(item["attempts"]) == expected_attempts,
                 str(item["attempts"]))
         assert_(f"{task}:held_out_count", len(held) == entry["test_episodes"],
                 f"{len(held)} of {entry['test_episodes']}")

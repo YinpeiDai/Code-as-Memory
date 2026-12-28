@@ -1,0 +1,10 @@
+{
+  "schema": "cam-demo-release/1",
+  "repo_id": "Yinpei/robomme_plus_data_h5",
+  "revision": null,
+  "manifest_sha256": "ac585bc6fa35f524d74de94b896d11881419eac23c739d7bac944920649b0894",
+  "released_version": "v2",
+  "tasks": 16,
+  "episodes": 50,
+  "note": "The RoboMME-Plus v2 training release: the three training episodes of each task, five for MoveCube. The package publishes no revision of its own, so it is pinned by the sha256 of its manifest, which carries the hash of every file in it."
+}

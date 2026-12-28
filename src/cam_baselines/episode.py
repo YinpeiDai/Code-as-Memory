@@ -116,10 +116,15 @@ class Episode:
             )
             self.frequency = self.action_spec.get("control_frequency")
             self.recording = self.config.get("recording", "results")
-            if split != "train":
+            if split == "train":
+                self.recording = (
+                    self.config.get("development_recording") or self.recording
+                )
+            else:
                 self.recording = (
                     self.config.get("evaluation_recording") or self.recording
                 )
+            self.recording = self._sampled(self.recording)
             self.stage = "environment_creation"
             # A method names the card it leased however it likes, and one
             # benchmark renders through EGL, which cannot read a UUID. Settle
@@ -169,6 +174,28 @@ class Episode:
             (self.output / "private_episode_error.txt").write_text(self.error)
             self.close()
             raise
+
+    def _sampled(self, recording):
+        """Demote a full capture outside this setting's recorded sample.
+
+        A full capture writes every observation of the episode -- the depth and
+        RGB arrays, not just the result -- which over hundreds of episodes is
+        far more storage than anyone reads. ``recording_sample`` keeps whole
+        rollouts for the first few episodes of each task, enough to look at one,
+        and records results alone for the rest. Nothing in the measurement
+        depends on it: a method receives its observations through the episode
+        packet, never from the capture directory.
+        """
+        sample = self.config.get("recording_sample")
+        if recording != "full" or not sample:
+            return recording
+        if self.split == "train":
+            #: The ledger numbers counted attempts from one as it reserves them.
+            index = self.attempt.get("index") if isinstance(self.attempt, dict) else None
+            return "full" if index is not None and int(index) <= int(sample) else "results"
+        #: Held-out identities are the split's own numbering, so the first few
+        #: of them are a fixed subset rather than whichever ran first.
+        return "full" if self.identity < int(sample) else "results"
 
     # -- public contract -------------------------------------------------
 

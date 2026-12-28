@@ -10,6 +10,7 @@ Setting: {demonstrations} assigned demonstrations, {attempts} simulator attempts
 {budget_note}
 Use only the provided episode indices; no task source and no hidden object state are
 available. Freeze the program before held-out evaluation; test results never return.
+{inheritance}
 
 ---
 
@@ -136,7 +137,7 @@ measured calibration numbers; read it from a program before trusting anything yo
   PROMPT.md          this brief
   docs/              the CaP API reference and the run-artifact contract
   skills/            the method's shared skill library — read before writing code
-  experts/           the {demonstrations} assigned demonstrations, read-only
+{workspace_experts}
   bin/episode        run one episode of this task  (see below)
   bin/submit         freeze and submit one program (see below)
   code/              every program version you write: v00_initial.py, v01_<slug>.py, …
@@ -188,24 +189,7 @@ Debug by **failure mode, not by episode**: a fix aimed at one layout is exactly 
 would have to undo before submitting, and a program tuned to one scene is what held-out
 evaluation exists to catch.
 
-## The Demonstrations
-
-`experts/` holds this task's {demonstrations} assigned episodes, read-only:
-
-  - `manifest.json` — the episode indices and their lengths.
-  - `frames/episode_<NNNN>/` — PNG frames in order, named
-    `frame_<position>_step<index>_<phase>_<camera>.png`. `phase` is `demo` for a frame of
-    the benchmark's own conditioning video and `exec` for an execution frame. Read them;
-    they are images and you can look at them directly.
-  - `task.h5` — the same episodes as arrays: every step's observation fields and the
-    expert action. One group per episode, named `episode_<NNNN>`.
-
-They are the only record of what a successful episode of this task looks like. Read them
-before writing code, and read them again when a failure mode makes no sense. You may
-analyse them with any tool in your workspace — this restriction is on the *program*, not on
-your analysis. You may not copy a pose, a pixel or a dimension out of them into the
-program; derive those at runtime through perception, as the provenance rule above requires.
-
+{demonstrations_section}
 ## Submitting
 
     bin/submit code/v03_grasp_staging.py

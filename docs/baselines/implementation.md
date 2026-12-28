@@ -1,6 +1,7 @@
 # Baseline implementation
 
-How RAX and ASPIRE are wired to the four Robot Memory benchmarks. Status and
+How RAX and ASPIRE are wired to the four Robot Memory benchmarks, and to
+RoboMME-Plus, which the transfer and adaptation settings use. Status and
 host provisioning are in [setup.md](setup.md); the study design is in
 [plan.md](plan.md).
 
@@ -24,13 +25,13 @@ part of CaM's design is carried into either method.
 
 | Module | Role |
 |---|---|
-| `settings.py` | The six settings (S1-S6), read from the benchmarks' own released configurations so they cannot drift |
+| `settings.py` | The settings -- six that develop from nothing (S1-S6), two zero-shot transfers (T1-T2) and three RoboMME-Plus adaptations (A1-A3) -- read from the benchmarks' own released configurations so they cannot drift |
 | `pools.py` | Which demonstrations a setting assigns, from the published pool at its pinned revision |
 | `ledger.py` | `Study`: attempt ledger, identity schedule, per-task clock, freeze |
 | `episode.py` | One episode over a CaM benchmark adapter, driven step by step by the method |
 | `packet.py` | The public-field whitelist, and array transport between host processes |
 | `calibration.py` | Public robot mounting and tool reference, for a method that solves its own kinematics |
-| `demonstrations.py` | Export of a task's assigned episodes, with the count asserted |
+| `demonstrations.py` | Export of a task's assigned episodes, with the count asserted; a second exporter for the RoboMME-Plus training package, whose episodes are `timestep_<i>` records and which carries seeds the export withholds |
 | `gpu.py` | GPU admission: one simulator per GPU in development, more in evaluation |
 | `service.py` | `Host`: reserves, starts, relays, scores and records; also the generic driver used by tests |
 | `worker.py` | An episode process inside the benchmark's own environment |
@@ -63,7 +64,7 @@ Taken from each benchmark's own adapter and released run configuration.
 Tree: `/scratch/CaM_baselines/methods/rax/` -- `core/` at `d49c8ad6`,
 `patches/`, `adapter/`, assembled into `runtime/` with a hash manifest.
 
-Three patches, each one concern, applied in this order:
+Five patches, each one concern, applied in this order:
 
 | Patch | What it changes | Why |
 |---|---|---|
@@ -71,13 +72,14 @@ Three patches, each one concern, applied in this order:
 | `session-directory.patch` (365 lines) | A private directory per task development under `RAX_ARTIFACT_ROOT`, in place of a per-trial loop-mounted ext4 image, for both the agent workspace and the controller sandbox's output; lets that selection reach the host MCP frontend | A loop-mounted image per concurrent trial publishes an extra filesystem per trial into the host mount table, needs privileged Docker, and is the wrong thing to put on network storage |
 | `setting-expressiveness.patch` (63 lines) | Accepts `high` reasoning effort; accepts a setting that grants no interaction, where a rehearsal is impossible by the setting rather than by the agent; accepts the hyphens a published benchmark's task names carry | Three things the published settings and task names require and the harness could not express |
 | `boundary-observation.patch` (27 lines) | The supervisor's own read-only boundary observation may take 300 s rather than 30 | A benchmark whose first observation after reset is large -- a conditioning video, a two-camera RGB-D scene -- costs tens of seconds to publish, and the fixed limit aborted the episode before the controller started. See the defect table |
+| `adaptation-source-root.patch` (69 lines) | A trial's `adaptation_source` may also name a finished trial under a separately declared `RAX_ADAPTATION_ROOT`, and that root reaches the host MCP frontend, which re-reads the configuration | RAX's own second stage continues a finished trial, and required it under *this* trial's artifact root. Here that root is one directory per task development, and the trial an adaptation continues is a separate run beside it. The path is still absolute and still under a root the operator declared |
 
 Everything else is an overlay under `services/cam_bench/`:
 
 | Module | Role |
 |---|---|
 | `catalog.py` | Per-benchmark facts: tool names, cameras, arms, native scales, gripper sign |
-| `registry.py` | The four `Benchmark` registry entries, built from the catalog |
+| `registry.py` | The `Benchmark` registry entries, built from the catalog |
 | `tasks.py` | Task catalog, timeouts, and resolution of an identity the agent may name |
 | `tools.py` | MCP schemas, request validation and depth-pixel geometry |
 | `session.py` | RAX's simulator RPC session over one episode |
@@ -261,6 +263,84 @@ curriculum, its cross-task skill promotion and its verifier stage are not run:
 each task develops alone, as each task did for RAX, so no task's result carries
 another task's work.
 
+## RoboMME-Plus: zero-shot transfer and adaptation
+
+RoboMME-Plus is the same tasks, embodiment and action family as regular RoboMME
+-- its CaM interface subclasses RoboMME's -- with the benchmark's own perceptual
+and mechanism variations and an execution budget it resolves privately per
+episode. Two different questions are asked of it, and they are separate studies.
+
+**Zero-shot (T2).** The RoboMME programs, unchanged, on RoboMME-Plus's held-out
+split. No development, no model call, no demonstration: the bytes, the digest
+and the runtime all come from the RoboMME study, while the ledger, the split and
+the artifacts are the transfer study's own. `transfer_prepare` seals every task
+at the source's digest before an episode runs, so a transfer whose source never
+froze fails at preparation rather than sealing itself at whatever arrives first.
+
+**Adaptation (A1-A3).** The same programs, developed onward under RoboMME-Plus's
+own published protocol: three assigned training identities per task and five for
+MoveCube, at most ten counted attempts cycling them, held-out seeds excluded,
+and MoveCube from a blank policy because regular RoboMME has no program for it.
+Three settings, following the benchmark's three published plans:
+
+| Setting | Demonstrations | Attempts | Starts from |
+|---|---|---|---|
+| A1 `robomme_plus_demo_only` | 3 (5 for MoveCube) | 0 | its own frozen RoboMME program |
+| A2 `robomme_plus_interaction_10` | none; the same identities are assigned, with no recording | 10 | its own frozen RoboMME program |
+| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | its own frozen RoboMME program |
+
+Each method adapts its *own* program: RAX adapts RAX's, ASPIRE adapts ASPIRE's,
+and nothing crosses between them. The starting point is written into the study
+at preparation (`initialization.json`, with the source trial or program and its
+digest), so a development that began from something else would disagree with the
+study's own record.
+
+Two facts about the protocol needed host changes, both of them the published
+setting's rather than a method's. The attempt budget exceeds the assignment here
+-- ten attempts over three identities -- where every other setting grants one
+attempt per identity, so a setting may declare `cycle_identities` and the ledger
+hands the assignment out in order, repeating it; `next_identity` already did
+this. And the demonstrations come from the benchmark's own v2 training release
+rather than a CaM pool, so `pools.py` carries that release as a pool pinned by
+the sha256 of its released manifest, which holds the hash of every file in it.
+The release stores an episode as a group of `timestep_<i>` records rather than
+as per-field arrays, so `demonstrations.export_plus_task` copies it record by
+record; the whole released file for a task *is* its assigned episodes, so that
+export filters nothing by episode, and what it does withhold is the per-episode
+seed the package carries beside them.
+
+How each method starts from its program is each method's own mechanism:
+
+- **RAX** has a second stage of its own. `adaptation_source` names the finished
+  trial, and the harness carries that trial's registered code and memory, plus a
+  compacted summary of its conversation, into the new environment and writes an
+  `ADAPTATION.md` saying what changed. Nothing from the source's held-out
+  evaluation is readable: the import reads the *exploration checkpoint*, the
+  source as it stood when its exploration ended, and verifies it against the
+  hash the source recorded.
+- **ASPIRE**'s unit is one program file, so the submitted program is placed in
+  the workspace as `code/v00_inherited.py` and the brief says where it came
+  from, that the variations may break parts of it, and that submitting it
+  unchanged is a legitimate answer.
+
+The k-shot reading the settings are built for is **attempts, not
+demonstrations**: all demonstrations are staged before the first edit, so the
+only axis that grows during a development is how many counted attempts have been
+spent. Each method records its candidates against that axis -- RAX's `state.json`
+already registers every bundle with its hash, and `aspire_episode` snapshots the
+program each counted attempt runs under `candidates/attempt-NN/` -- so a 1-, 3-,
+5- or 10-attempt policy is read off by **position**, the candidate that stood
+before attempt k+1, and never by which candidate scores best on held-out
+episodes. Only the endpoints are scored for now.
+
+Development recordings are sampled rather than complete. RoboMME-Plus's run
+configuration captures every frame of every episode, which over hundreds of
+episodes is tens of gigabytes of per-observation arrays nobody reads; a setting
+may declare `development_recording` and `recording_sample`, and the host then
+keeps a whole rollout for the first counted attempt of each task and results
+alone for the rest. Nothing in the measurement depends on it -- a method receives
+its observations through the episode packet, never from the capture directory.
+
 ### Host defects found while scoring, and their repairs
 
 Six faults in the host's own code voided whole tasks or arms. Each was found
@@ -317,7 +397,8 @@ simulator during development and the fault could not touch it.
   asserts the old "1..1000" message for a setting that may now grant zero
   attempts; `test_claude_relay.py::test_the_frontend_runs_in_its_own_session_without_operator_variables`
   asserts that no `RAX_` variable reaches the host MCP frontend, which is exactly
-  the selection a per-task artifact root has to pass through; and
+  the selection a per-task artifact root, and the root an adaptation source is
+  read from, have to pass through; and
   `test_controller_docker.py::test_evaluation_output_filesystem_enforces_byte_cap`
   asserts a kernel quota on the bundle's output filesystem, which is now an
   operator budget. Of the other container tests in that file, 10 of 11 pass

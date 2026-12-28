@@ -15,7 +15,7 @@ from pathlib import Path
 
 from cam.io import read
 
-from cam_baselines.settings import setting
+from cam_baselines.settings import demonstration_count, setting
 
 #: Published pool per setting: the directory name under the pool root, and the
 #: CaM release configuration that pins its revision.
@@ -34,6 +34,22 @@ POOLS = {
     "robomemarena_demo_interaction_50": (
         "robomemarena-50",
         "configs/robomemarena/datasets/release.json",
+    ),
+    #: RoboMME-Plus's whole v2 training release is the assignment: it publishes
+    #: three episodes per task and five for MoveCube, which is exactly what the
+    #: setting assigns, so there is no subset to select. The interaction-only
+    #: setting draws the same identities from it and receives no recording.
+    "robomme_plus_demo_only": (
+        "robomme-plus-50",
+        "configs/robomme_plus/datasets/release.json",
+    ),
+    "robomme_plus_interaction_10": (
+        "robomme-plus-50",
+        "configs/robomme_plus/datasets/release.json",
+    ),
+    "robomme_plus_demo_interaction_10": (
+        "robomme-plus-50",
+        "configs/robomme_plus/datasets/release.json",
     ),
 }
 
@@ -61,10 +77,20 @@ def pool(setting_name):
     manifest = read(directory / "manifest.json")
     pinned = read(Path(checkout()) / release)
     download = manifest.get("download") or {}
-    if download.get("revision") and download["revision"] != pinned["revision"]:
+    if pinned.get("revision") and download.get("revision") \
+            and download["revision"] != pinned["revision"]:
         raise ValueError(
             f"{name} is at revision {download['revision'][:12]}, "
             f"not the pinned {pinned['revision'][:12]}"
+        )
+    #: A package that publishes no revision of its own is pinned by the hash of
+    #: its released manifest, which carries the hash of every file in it.
+    if pinned.get("manifest_sha256") and download.get("manifest_sha256") \
+            and download["manifest_sha256"] != pinned["manifest_sha256"]:
+        raise ValueError(
+            f"{name} was built from release manifest "
+            f"{download['manifest_sha256'][:12]}, "
+            f"not the pinned {pinned['manifest_sha256'][:12]}"
         )
     return directory, manifest
 
@@ -93,7 +119,7 @@ def assigned(setting_name, task):
                 f"{task}: the selection has {len(episodes)}, not {entry['demonstrations']}"
             )
         return episodes
-    count = entry["demonstrations"]
+    count = demonstration_count(setting_name, task)
     # Published shortfalls are real: a task with fewer demonstrations than the
     # nominal count keeps the ones it has, and the count is never padded.
     return available[:count]
@@ -132,7 +158,7 @@ def summary(setting_name):
         "benchmark": entry["benchmark"],
         "pool": POOLS[setting_name][0],
         "tasks": len(counts),
-        "nominal_per_task": entry["demonstrations"],
+        "nominal_per_task": entry.get("demo_counts") or entry["demonstrations"],
         "assigned": counts,
         "total": sum(counts.values()),
     }

@@ -216,7 +216,16 @@ class Host:
             spec = pinned.action_spec(task)
             tasks[task] = {
                 "demonstrations": assigned,
-                "attempts": min(entry["attempts"], len(assigned)) if entry["attempts"] else 0,
+                # Most settings give one attempt per assigned identity, so the
+                # budget cannot exceed the assignment. RoboMME-Plus publishes
+                # the opposite protocol -- ten counted attempts cycling three
+                # assigned identities -- and says so in its plan, so a setting
+                # that declares the cycle keeps its whole budget and the ledger
+                # hands out the identities in assigned order, repeating them.
+                "attempts": (
+                    entry["attempts"] if entry.get("cycle_identities")
+                    else min(entry["attempts"], len(assigned)) if entry["attempts"] else 0
+                ),
                 "test_episodes": held_out,
                 "clock_seconds": clock_seconds or CLOCK_SECONDS,
                 # The benchmark's own native step limit, so a method can size a
@@ -245,6 +254,13 @@ class Host:
             "setting": setting_name,
             "setting_id": entry["id"],
             "suite": entry.get("suite"),
+            # The setting whose frozen program this development starts from, if
+            # any, and whether the assigned identities come with a recording.
+            # Both are facts a method's own adapter has to honour, so they sit
+            # in the record the adapter reads rather than only in the launcher.
+            "initialize_from": entry.get("initialize_from"),
+            "demonstration_recordings": bool(entry.get("demonstration_recordings", True)),
+            "blank_policy_tasks": sorted(entry.get("blank_policy_tasks") or ()),
             "created": time.time(),
             "benchmark_package": adapter.package,
             # Both methods use the same coding agent, so the comparison is of

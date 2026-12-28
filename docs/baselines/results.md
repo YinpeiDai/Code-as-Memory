@@ -16,18 +16,25 @@ at `d49c8ad`, developed through its own offline container harness.
 
 | Setting | Benchmark | Training budget | RAX | CaM |
 |---|---|---|---:|---:|
-| S1 | RMBench | 50 demos | 720/996 (72.3%) | 998/1,000 (99.8%) |
-| S2 | RoboMME | 25 demos | 704/800 (88.0%) | 795/800 (99.4%) |
-| S3 | MIKASA-Robo | 250 demos | 145/250 (58.0%) | 197/250 (78.8%) |
+| S1 | RMBench | 50 demos | 723/996 (72.6%) | 998/1,000 (99.8%) |
+| S2 | RoboMME | 25 demos | 782/800 (97.8%) | 795/800 (99.4%) |
+| S3 | MIKASA-Robo | 250 demos | 146/250 (58.4%) | 197/250 (78.8%) |
 | S4 | MIKASA-Robo | 50 demos + 50 rollouts | 248/250 (99.2%) | 250/250 (100%) |
-| S5 | RoboMemArena | 50 demos | 1,067/1,300 (82.1%) | 1,179/1,300 (90.7%) |
-| S6 | RoboMemArena | 50 demos + 50 rollouts | 1,235/1,300 (95.0%) | 1,271/1,300 (97.8%) |
-| | **All six** | | **4,119/4,896 (84.1%)** | **4,690/4,900 (95.7%)** |
+| S5 | RoboMemArena | 50 demos | 1,135/1,300 (87.3%) | 1,179/1,300 (90.7%) |
+| S6 | RoboMemArena | 50 demos + 50 rollouts | 1,244/1,300 (95.7%) | 1,271/1,300 (97.8%) |
+| | **All six** | | **4,278/4,896 (87.4%)** | **4,690/4,900 (95.7%)** |
 
 The gap is widest where a method must work from demonstrations alone
-(S1 −27.5, S3 −20.8 points) and nearly closes where it may act in the simulator
-(S4 −0.8, S6 −2.8). Interaction raises RAX by 41.2 points on MIKASA-Robo and
-12.9 on RoboMemArena, against CaM's 21.2 and 7.1 from the same budgets.
+(S1 −27.2, S3 −20.4 points) and nearly closes where it may act in the simulator
+(S4 −0.8, S6 −2.1). Interaction raises RAX by 40.8 points on MIKASA-Robo and
+8.4 on RoboMemArena, against CaM's 21.2 and 7.1 from the same budgets.
+
+These are the scores after the boundary-observation repair described in
+[implementation.md](implementation.md). Before it, RAX's RoboMME arm read
+704/800 (88.0%) and its RoboMemArena demo-only arm 1,067/1,300 (82.1%), with 90
+and 106 episodes in which the supervisor's own first read aborted the episode
+before the controller loaded. Those episodes are archived unscored and their
+identities re-run.
 
 ### Where the difference sits
 
@@ -40,13 +47,13 @@ RMBench, per task, 50 demonstrations:
 | `swap_T` | 93/100 | 100/100 |
 | `rearrange_blocks` | 92/100 | 100/100 |
 | `swap_blocks` | 90/100 | 100/100 |
-| `observe_and_pickup` | 85/96 | 98/100 |
-| `battery_try` | 74/100 | 100/100 |
+| `observe_and_pickup` | 86/96 | 98/100 |
+| `battery_try` | 75/100 | 100/100 |
 | `blocks_ranking_try` | 62/100 | 100/100 |
-| `place_block_mat` | 17/100 | 100/100 |
+| `place_block_mat` | 18/100 | 100/100 |
 | `cover_blocks` | 7/100 | 100/100 |
 
-`place_block_mat` and `cover_blocks` account for 176 of RAX's 276 RMBench
+`place_block_mat` and `cover_blocks` account for 175 of RAX's 273 RMBench
 failures, and almost all of them are timeouts rather than wrong behaviour.
 Eight episodes across three tasks ended in a benchmark error rather than a
 timeout; those are scored as failures, not excluded.
@@ -56,7 +63,7 @@ MIKASA-Robo, per task, 250 demonstrations:
 | Task | RAX | CaM |
 |---|---:|---:|
 | `InterceptMedium-VLA-v0` | 50/50 | 30/50 |
-| `RememberColor3-VLA-v0` | 46/50 | 50/50 |
+| `RememberColor3-VLA-v0` | 47/50 | 50/50 |
 | `RememberColor9-VLA-v0` | 43/50 | 18/50 |
 | `ShellGameTouch-VLA-v0` | 6/50 | 50/50 |
 | `RememberColor5-VLA-v0` | 0/50 | 49/50 |
@@ -64,6 +71,52 @@ MIKASA-Robo, per task, 250 demonstrations:
 The per-task picture is not a uniform ordering: RAX is ahead on
 `InterceptMedium` and `RememberColor9` and loses the setting on
 `RememberColor5` and `ShellGameTouch`.
+
+## Transfer: the RoboMME programs on harder splits
+
+The RoboMME programs each method froze for S2, re-run unchanged on splits they
+never developed against. No model call, no demonstration, no attempt: the same
+bytes at the same digest, on another split.
+
+| Setting | Split | Episodes | ASPIRE | RAX |
+|---|---|---|---:|---:|
+| T1 | RoboMME `ood_test` | 20/task | 224/318 (70.4%) | 125/318 (39.3%) |
+| T2 | RoboMME-Plus `test` | 50/task | *scoring* | *scoring* |
+
+T1 is scored over 318 rather than 320 because both methods independently failed
+to *build* identities 2 and 18 of `VideoPlaceOrder`: RoboMME's own creator
+raises on those two seeds, the same pattern as RMBench's four `UnStableError`
+seeds, so they are excluded rather than counted.
+
+The two methods degrade differently. RAX goes 0/20 on seven of the sixteen tasks
+(`ButtonUnmask`, `ButtonUnmaskSwap`, `PatternLock`, `PickHighlight`,
+`RouteStick`, `VideoUnmask`, `VideoPlaceOrder`) while holding 20/20 on `BinFill`
+and `SwingXtimes`; ASPIRE's losses are spread across tasks rather than
+concentrated. A program that scores 97.8% in distribution losing three fifths of
+its episodes out of it is the finding, not the ranking between the two.
+
+## Adaptation: developing onward on RoboMME-Plus
+
+Zero-shot transfer asks what a frozen program does on a harder benchmark.
+Adaptation asks what the same method does when it may work on it, starting from
+that program rather than from nothing -- which is the comparison CaM's own
+RoboMME-Plus arms make. Three settings under the benchmark's published
+protocol: three assigned training identities per task (five for MoveCube), at
+most ten counted attempts cycling them, MoveCube from a blank policy.
+
+| Setting | Demonstrations | Attempts | ASPIRE | RAX |
+|---|---|---|---:|---:|
+| A1 `robomme_plus_demo_only` | 3 (5 for MoveCube) | 0 | *developing* | *developing* |
+| A2 `robomme_plus_interaction_10` | none | 10 | *queued* | *queued* |
+| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | *queued* | *queued* |
+
+Each method adapts its own frozen RoboMME program and nothing crosses between
+them; the starting point is recorded per task in the study's own
+`initialization.json` before any development runs. Every candidate is kept with
+the attempt count it stood at, so a 1-, 3-, 5- or 10-attempt policy can be read
+off later **by position** -- the candidate that stood before attempt k+1 -- and
+never by which candidate scores best on held-out episodes. Only the endpoints
+are scored here.
 
 ## Reading these together
 
@@ -124,14 +177,14 @@ that scored badly would be selection by cherry-pick.
 
 | Task | RAX A | RAX B | RAX C | ASPIRE A | ASPIRE B | ASPIRE C |
 |---|---:|---:|---:|---:|---:|---:|
-| RememberColor3 | 46/50 | 49/50 | 50/50 | 50/50 | 50/50 | 49/50 |
+| RememberColor3 | 47/50 | 49/50 | 50/50 | 50/50 | 50/50 | 49/50 |
 | RememberColor5 | 0/50 | 50/50 | 50/50 | 50/50 | 50/50 | 5/50 |
 | RememberColor9 | 43/50 | 3/50 | 1/50 | 50/50 | 49/50 | 49/50 |
 | InterceptMedium | 50/50 | 11/50 | 8/50 | 31/50 | 19/50 | 38/50 |
 | ShellGameTouch | 6/50 | 4/50 | 0/50 | 0/50 | 39/50 | 47/50 |
-| **Total** | **145** | **117** | **109** | **181** | **207** | **188** |
+| **Total** | **146** | **117** | **109** | **181** | **207** | **188** |
 
-RAX averages 123.7/250 (49.5%) over the three, range 109-145; ASPIRE averages
+RAX averages 124.0/250 (49.6%) over the three, range 109-146; ASPIRE averages
 192.0/250 (76.8%), range 181-207. Draw A -- the one the table above reports --
 is RAX's best of three and ASPIRE's worst, so the published S3 gap understates
 the difference rather than inventing it.
@@ -188,21 +241,22 @@ Developed 2026-12-23, scored 2026-12-23 to 2026-12-27.
 
 | Setting | Benchmark | Training budget | ASPIRE | RAX | CaM |
 |---|---|---|---:|---:|---:|
-| S1 | RMBench | 50 demos | 771/996 (77.4%) | 720/996 (72.3%) | 998/1,000 (99.8%) |
-| S2 | RoboMME | 25 demos | 733/800 (91.6%) | 704/800 (88.0%) | 795/800 (99.4%) |
-| S3 | MIKASA-Robo | 250 demos | 181/250 (72.4%) | 145/250 (58.0%) | 197/250 (78.8%) |
+| S1 | RMBench | 50 demos | 771/996 (77.4%) | 723/996 (72.6%) | 998/1,000 (99.8%) |
+| S2 | RoboMME | 25 demos | 733/800 (91.6%) | 782/800 (97.8%) | 795/800 (99.4%) |
+| S3 | MIKASA-Robo | 250 demos | 181/250 (72.4%) | 146/250 (58.4%) | 197/250 (78.8%) |
 | S4 | MIKASA-Robo | 50 demos + 50 rollouts | 249/250 (99.6%) | 248/250 (99.2%) | 250/250 (100%) |
-| S5 | RoboMemArena | 50 demos | 537/1,300 (41.3%) | 1,067/1,300 (82.1%) | 1,179/1,300 (90.7%) |
-| S6 | RoboMemArena | 50 demos + 50 rollouts | 1,237/1,300 (95.2%) | 1,235/1,300 (95.0%) | 1,271/1,300 (97.8%) |
-| | **All six** | | **3,708/4,896 (75.7%)** | **4,119/4,896 (84.1%)** | **4,690/4,900 (95.7%)** |
+| S5 | RoboMemArena | 50 demos | 537/1,300 (41.3%) | 1,135/1,300 (87.3%) | 1,179/1,300 (90.7%) |
+| S6 | RoboMemArena | 50 demos + 50 rollouts | 1,237/1,300 (95.2%) | 1,244/1,300 (95.7%) | 1,271/1,300 (97.8%) |
+| | **All six** | | **3,708/4,896 (75.7%)** | **4,278/4,896 (87.4%)** | **4,690/4,900 (95.7%)** |
 
-ASPIRE leads RAX on the three demonstration-only settings where a program can
-be written analytically from what the demonstrations show (S1 +5.1, S2 +3.6,
-S3 +14.4 points) and loses badly where the benchmark rewards driving a policy
-it never got to test: S5, 11 of 26 tasks at 0/50.
+ASPIRE leads RAX on two of the four demonstration-only settings, both of them
+ones where a program can be written analytically from what the demonstrations
+show (S1 +4.8, S3 +14.0 points), and loses the other two: RoboMME by 6.2 points
+and RoboMemArena by 46.0, the latter because 11 of its 26 tasks score 0/50 with
+a policy it never got to test.
 
 Interaction is worth far more to ASPIRE than to either comparison: +53.9 points
-on RoboMemArena and +27.2 on MIKASA-Robo, against RAX's +12.9 and +41.2 and
+on RoboMemArena and +27.2 on MIKASA-Robo, against RAX's +8.4 and +40.8 and
 CaM's +7.1 and +21.2 from the same budgets. A Code-as-Policy program is a
 perception-and-geometry pipeline whose thresholds are guesses until something
 runs it, and both interaction arms land within 3 points of CaM (95.2% and
@@ -217,19 +271,19 @@ RMBench, per task, 50 demonstrations:
 
 | Task | ASPIRE | RAX | CaM |
 |---|---:|---:|---:|
-| `battery_try` | 100/100 | 74/96 | 100/100 |
+| `battery_try` | 100/100 | 75/100 | 100/100 |
 | `cover_blocks` | 100/100 | 7/100 | 100/100 |
-| `place_block_mat` | 100/100 | 17/100 | 100/100 |
+| `place_block_mat` | 100/100 | 18/100 | 100/100 |
 | `put_back_block` | 100/100 | 100/100 | 100/100 |
 | `rearrange_blocks` | 100/100 | 92/100 | 100/100 |
-| `observe_and_pickup` | 92/96 | 85/96 | 98/100 |
-| `blocks_ranking_try` | 85/100 | 60/100 | 100/100 |
-| `swap_T` | 53/100 | 93/99 | 100/100 |
+| `observe_and_pickup` | 92/96 | 86/96 | 98/100 |
+| `blocks_ranking_try` | 85/100 | 62/100 | 100/100 |
+| `swap_T` | 53/100 | 93/100 | 100/100 |
 | `swap_blocks` | 41/100 | 90/100 | 100/100 |
 | `press_button` | 0/100 | 100/100 | 100/100 |
 
 The two methods fail on disjoint tasks. ASPIRE solves outright the two that
-cost RAX 176 of its 276 failures, and gives away `press_button` entirely — but
+cost RAX 175 of its 273 failures, and gives away `press_button` entirely — but
 not by driving badly. That program localizes all three buttons and does press
 them; it is simply profligate, issuing a median 1,022 planned steps where its
 siblings need 21 to 705. At the 5 to 7 seconds a planned step costs on this
@@ -243,7 +297,7 @@ MIKASA-Robo, per task:
 
 | Task | ASPIRE, 250 demos | ASPIRE, 50 + 50 | RAX, 250 demos | CaM, 250 demos |
 |---|---:|---:|---:|---:|
-| `RememberColor3-VLA-v0` | 50/50 | 49/50 | 46/50 | 50/50 |
+| `RememberColor3-VLA-v0` | 50/50 | 49/50 | 47/50 | 50/50 |
 | `RememberColor5-VLA-v0` | 50/50 | 50/50 | 0/50 | 49/50 |
 | `RememberColor9-VLA-v0` | 50/50 | 50/50 | 43/50 | 18/50 |
 | `InterceptMedium-VLA-v0` | 31/50 | 50/50 | 50/50 | 30/50 |

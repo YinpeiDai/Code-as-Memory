@@ -69,6 +69,13 @@ def export_task(study, task, pool, target, *, images=True, stride=1,
     if not source.is_file():
         raise FileNotFoundError(f"No demonstration file for {task} under {pool}")
 
+    with h5py.File(source, "r") as probe:
+        schema = str(probe.attrs.get("schema", ""))
+    if schema.startswith("robomme-plus-training/"):
+        return export_plus_task(study, task, source, target, expected,
+                                images=images, stride=stride,
+                                frames_per_episode=frames_per_episode)
+
     out_path = target / "task.h5"
     frame_root = target / "frames"
     exported, image_count = [], 0
@@ -124,6 +131,106 @@ def export_task(study, task, pool, target, *, images=True, stride=1,
     write(target / "manifest.json", manifest)
     out_path.chmod(0o444)
     return manifest
+
+
+#: Per-episode values the published RoboMME-Plus training package carries that
+#: this export does not pass on. The seed is the host's: a method names assigned
+#: episode indices, and nothing it receives should let it reconstruct an
+#: identity or search the benchmark's own generator for one.
+PLUS_WITHHELD = ("seed",)
+
+
+def export_plus_task(study, task, source, target, expected, *, images=True, stride=1,
+                     frames_per_episode=FRAMES_PER_EPISODE):
+    """Export one task of the published RoboMME-Plus v2 training package.
+
+    That package stores an episode as a group of ``timestep_<i>`` records rather
+    than as per-field arrays, so it is copied record by record here instead of
+    through the regular path. The whole released file for a task is its assigned
+    episodes -- the release publishes three per task, five for MoveCube, which
+    is exactly what the setting assigns -- so this filters nothing by episode;
+    what it does filter is the per-episode seed the package carries beside them.
+    """
+    target = Path(target)
+    out_path = target / "task.h5"
+    frame_root = target / "frames"
+    exported, image_count = [], 0
+    with h5py.File(source, "r") as src, h5py.File(out_path, "x") as dst:
+        for key, value in src.attrs.items():
+            dst.attrs[key] = value
+        if str(src.attrs.get("split")) != "train":
+            raise ValueError(f"{task}: the demonstration pool is not the training split")
+        source_schema = str(src.attrs.get("schema"))
+        available = {
+            int(name.split("_")[1]): name for name in src if name.startswith("episode_")
+        }
+        missing = [e for e in expected if e not in available]
+        if missing:
+            raise ValueError(f"{task}: assigned demonstrations missing from the pool: {missing}")
+        for episode in expected:
+            group = src[available[episode]]
+            src.copy(group, dst, name=available[episode])
+            setup = dst[available[episode]]["setup"]
+            for name in PLUS_WITHHELD:
+                if name in setup:
+                    del setup[name]
+            if "episode_metadata" in setup:
+                #: The same JSON, minus the seed it repeats.
+                record = json.loads(bytes(setup["episode_metadata"][()]).decode())
+                for name in PLUS_WITHHELD:
+                    record.pop(name, None)
+                del setup["episode_metadata"]
+                setup.create_dataset("episode_metadata",
+                                     data=json.dumps(record).encode())
+            steps = sorted(
+                (int(name.split("_")[1]) for name in group if name.startswith("timestep_")),
+            )
+            exported.append({"episode": episode, "frames": len(steps)})
+            if not images:
+                continue
+            folder = frame_root / f"episode_{episode:04d}"
+            folder.mkdir(parents=True, exist_ok=True)
+            image_count += _write_plus_pngs(group, steps, folder, stride, frames_per_episode)
+    manifest = {
+        "schema": "cam-baselines-demonstrations/1",
+        "task": task,
+        "benchmark": study.record()["benchmark"],
+        "setting": study.record()["setting"],
+        "demonstration_count": len(exported),
+        "demonstrations": exported,
+        "image_count": image_count,
+        "frames_per_episode": frames_per_episode,
+        "cameras": ["front_rgb", "wrist_rgb"],
+        "h5": "task.h5",
+        "h5_sha256": sha256(out_path),
+        "frames": "frames" if images else None,
+        "source_schema": source_schema,
+        "withheld": list(PLUS_WITHHELD),
+        "note": "The released training episodes of this task, without their seeds.",
+    }
+    write(target / "manifest.json", manifest)
+    out_path.chmod(0o444)
+    return manifest
+
+
+def _write_plus_pngs(group, steps, folder, stride, frames_per_episode):
+    """Preview frames for one episode of the RoboMME-Plus training package."""
+    from PIL import Image
+
+    if frames_per_episode:
+        stride = max(int(stride), -(-len(steps) // int(frames_per_episode)))
+    chosen = steps[:: max(1, int(stride))]
+    written = 0
+    for position, index in enumerate(chosen):
+        record = group[f"timestep_{index}"]
+        demo = bool(np.asarray(record["info"]["is_video_demo"]))
+        for camera in ("front_rgb", "wrist_rgb"):
+            image = np.asarray(record["obs"][camera], dtype=np.uint8)
+            phase = "demo" if demo else "exec"
+            name = f"frame_{position:05d}_step{index:05d}_{phase}_{camera}.png"
+            Image.fromarray(image).save(folder / name)
+            written += 1
+    return written
 
 
 def _write_pngs(group, folder, rgb, stride, frames_per_episode=FRAMES_PER_EPISODE):
