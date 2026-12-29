@@ -98,6 +98,7 @@ class Episode:
         self._env = self._capture = None
         self._context = {}
         self._closed = False
+        self._clock = None
 
         try:
             self.adapter = get_adapter(benchmark, benchmark_source)
@@ -168,12 +169,51 @@ class Episode:
             self.calibration = read_calibration(benchmark, self._env, self.current)
             write(self.output / "calibration.json", self.calibration)
             self.status, self.stage = "running", "ready"
+            self._watch()
         except BaseException as exc:
             self.status = "error" if isinstance(exc, EpisodeError) else "harness_error"
             self.error = traceback.format_exc()
             (self.output / "private_episode_error.txt").write_text(self.error)
             self.close()
             raise
+
+    def _watch(self):
+        """End the episode at its wall-clock limit even if nothing steps.
+
+        The limit was only read inside :meth:`step`, which bounds a method that
+        drives slowly but not one that never drives at all: a program that spins
+        in its own perception, or waits on a provider that never answers, holds
+        the episode open for as long as its process lives. One ASPIRE episode ran
+        10.2 hours at full CPU without a single step, which blocked its identity
+        and stalled the arm behind it.
+
+        Marking the episode here rather than raising keeps the outcome the one
+        the limit has always meant. A ``timeout`` is what :meth:`close` already
+        records for a method that stopped driving, and the status it sets makes
+        :meth:`host_fault` a no-op, so an interrupt that reaches the runner
+        afterwards cannot turn the method's overrun into an unscored host fault.
+        Nothing scored changes: a step taken after the deadline was already
+        answered with ``timeout``, so only an episode that would otherwise never
+        end is affected.
+        """
+        import threading
+
+        def expire():
+            if self._closed or self.status not in ("created", "running"):
+                return
+            self.status = "timeout"
+            self.error = "Episode wall-clock limit exceeded"
+            write(self.output / "private_wall_clock.json", {
+                "seconds": round(time.time() - self.started, 3),
+                "limit": self.seconds,
+                "steps": self.steps,
+                "step_calls": self.calls,
+            })
+
+        remaining = self.seconds - (time.time() - self.started)
+        self._clock = threading.Timer(max(remaining, 0.0), expire)
+        self._clock.daemon = True
+        self._clock.start()
 
     def _sampled(self, recording):
         """Demote a full capture outside this setting's recorded sample.
@@ -320,6 +360,8 @@ class Episode:
         if self._closed:
             return self.result
         self._closed = True
+        if self._clock is not None:
+            self._clock.cancel()
         for resource in (self._env, self._capture):
             if resource is not None:
                 try:

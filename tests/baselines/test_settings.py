@@ -1,5 +1,7 @@
 """The settings' own shape: what each one assigns, grants and records."""
 
+import json
+import time
 import types
 
 import pytest
@@ -92,3 +94,29 @@ def test_without_a_sample_a_full_recording_stays_full():
 
 def test_a_results_recording_is_never_promoted():
     assert sampler("train", 0, {"index": 1}, recording="results", recording_sample=5) == "results"
+
+
+def watched(status, *, seconds=0.0, steps=0, path=None):
+    """``Episode._watch`` over the few attributes it reads, run to expiry."""
+    stub = types.SimpleNamespace(
+        _closed=False, status=status, error=None, seconds=seconds,
+        started=time.time(), steps=steps, calls=steps, output=path,
+    )
+    Episode._watch(stub)
+    stub._clock.join(5)
+    return stub
+
+
+def test_the_wall_clock_ends_an_episode_that_never_steps(tmp_path):
+    stub = watched("running", path=tmp_path)
+    assert stub.status == "timeout"
+    assert stub.error == "Episode wall-clock limit exceeded"
+    record = json.loads((tmp_path / "private_wall_clock.json").read_text())
+    assert record["step_calls"] == 0
+
+
+def test_the_wall_clock_leaves_a_decided_episode_alone(tmp_path):
+    for status in ("success", "fail", "harness_error"):
+        stub = watched(status, path=tmp_path)
+        assert stub.status == status
+    assert not (tmp_path / "private_wall_clock.json").exists()

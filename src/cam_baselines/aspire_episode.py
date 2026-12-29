@@ -47,6 +47,39 @@ def resolve(study_root, task, purpose):
     return next_identity(assigned, used)
 
 
+class Overran(BaseException):
+    """The episode outlived its wall clock, so this process must stop."""
+
+
+def bound(study_root, task, *, margin=300.0):
+    """Stop this process once the episode's own limit is well past.
+
+    ``Episode`` marks an expired episode ``timeout`` from its own timer, which
+    is what the ledger records, but marking it cannot make a spinning program
+    return: the episode is scored and the process keeps burning a card. So the
+    limit is enforced here too, late enough that the episode has already
+    recorded its own outcome, and repeating so that a program catching broad
+    exceptions only delays it. ``BaseException`` is deliberate -- ``except
+    Exception`` in program code must not swallow the stop.
+    """
+    import signal
+
+    from cam_baselines.ledger import Study
+    from cam_baselines.settings import episode_config
+
+    setting = Study(Path(study_root)).record()["setting"]
+    limit = float(episode_config(setting, task).get("episode_seconds", 1800))
+
+    def stop(signum, frame):
+        raise Overran(
+            f"the episode passed its {limit:.0f}s wall clock and did not return"
+        )
+
+    signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, limit + margin, 60.0)
+    return limit + margin
+
+
 def snapshot(study_root, task, program, *, attempt):
     """Keep the program this counted attempt ran, by the attempt it stood at.
 
@@ -101,6 +134,7 @@ def main(argv=None):
         raise SystemExit(f"No program at {program}")
     if attempt is not None:
         snapshot(args.study, args.task, program, attempt=attempt)
+    bound(args.study, args.task)
     try:
         outcome = run(
             benchmark=args.benchmark,

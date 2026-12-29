@@ -106,9 +106,42 @@ most ten counted attempts cycling them, MoveCube from a blank policy.
 
 | Setting | Demonstrations | Attempts | ASPIRE | RAX |
 |---|---|---|---:|---:|
-| A1 `robomme_plus_demo_only` | 3 (5 for MoveCube) | 0 | *developing* | *developing* |
-| A2 `robomme_plus_interaction_10` | none | 10 | *queued* | *queued* |
-| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | *queued* | *queued* |
+| A1 `robomme_plus_demo_only` | 3 (5 for MoveCube) | 0 | 149/795 (18.7%) | 215/795 (27.0%) |
+| A2 `robomme_plus_interaction_10` | none | 10 | *developing* | *developing* |
+| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | *developing* | *developing* |
+
+A1 is the same programs as T2, three demonstrations and a development loop
+later, and it is worth reading against that row rather than against each other:
+RAX goes 36/795 to 215/795 and ASPIRE 46/794 to 149/795. Both still lose most
+episodes, so adaptation does not make either method competent on this benchmark;
+it does mean the T2 rows measure the transfer, not a ceiling.
+
+| Task | ASPIRE T2 | ASPIRE A1 | RAX T2 | RAX A1 |
+|---|---:|---:|---:|---:|
+| BinFill | 10 | 28 | 10 | 17 |
+| ButtonUnmask | 0 | 0 | 0 | 0 |
+| ButtonUnmaskSwap | 0 | 0 | 0 | 0 |
+| InsertPeg | 0 | 0 | 0 | 14 |
+| MoveCube | 0/45 | 4/45 | 0/45 | 3/45 |
+| PatternLock | 10 | 11 | 0 | 10 |
+| PickHighlight | 0 | 10 | 0 | 23 |
+| PickXtimes | 7 | 0 | 7 | 28 |
+| RouteStick | 10 | 10 | 0 | 0 |
+| StopCube | 1 | 43 | 4 | 25 |
+| SwingXtimes | 1 | 1 | 10 | 26 |
+| VideoPlaceButton | 5 | 15 | 4 | 7 |
+| VideoPlaceOrder | 0 | 0 | 0 | 23 |
+| VideoRepick | 2 | 6 | 1 | 9 |
+| VideoUnmask | 0 | 21 | 0 | 30 |
+| VideoUnmaskSwap | 0 | 0 | 0 | 0 |
+
+Out of 50 per task except MoveCube, whose five refused identities are excluded
+in every RoboMME-Plus arm. Adaptation is not uniformly an improvement:
+ASPIRE's `PickXtimes` falls 7 to 0, and its `RouteStick` and `SwingXtimes` do
+not move at all, which is what three demonstrations and no simulator attempt
+buys on a task whose failure is not a missing demonstration. `ButtonUnmask`,
+`ButtonUnmaskSwap` and `VideoUnmaskSwap` are 0 for both methods in both
+settings, and RAX's `RouteStick` 0 is 50 timeouts rather than 50 failures.
 
 Each method adapts its own frozen RoboMME program and nothing crosses between
 them; the starting point is recorded per task in the study's own
