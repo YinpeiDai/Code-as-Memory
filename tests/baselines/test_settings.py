@@ -23,7 +23,13 @@ def test_the_adaptation_settings_follow_the_published_plan():
         entry = setting(name)
         assert is_adaptation(name)
         assert entry["benchmark"] == "robomme_plus"
-        assert entry["initialize_from"] == "robomme_demo_only_25"
+        #: CaM's own plan continues the method's RoboMME program at R0 and R10.
+        #: The lower budgets replicate the benchmark's published baselines
+        #: instead, which develop each budget on RoboMME-Plus from nothing.
+        budget = entry["attempts"]
+        assert entry.get("initialize_from") == (
+            "robomme_demo_only_25" if budget in (0, 10) else None
+        )
         #: RoboMME has no MoveCube program to carry forward.
         assert entry["blank_policy_tasks"] == ["MoveCube"]
         assert len(entry["tasks"]) == 16
@@ -46,12 +52,15 @@ def test_ten_attempts_cycle_three_assigned_identities():
     assert scheduled_identities({"demonstrations": [], "attempts": 0}) == []
 
 
-def test_the_adaptation_episode_configuration_records_a_sample():
+def test_the_adaptation_episode_configuration_records_results_only():
     config = episode_config("robomme_plus_demo_interaction_10", "StopCube")
     assert config["step_limit"] == 1500
-    assert config["development_recording"] == "full"
+    #: Neither side keeps a rollout. The experiment needs the frozen policy,
+    #: the ledger and the development logs; the frames and per-observation
+    #: arrays are read by nothing once the episode is scored.
+    assert config["development_recording"] == "results"
     assert config["evaluation_recording"] == "results"
-    assert config["recording_sample"] == 1
+    assert "recording_sample" not in config
     assert config["held_out_split"] == "test"
 
 

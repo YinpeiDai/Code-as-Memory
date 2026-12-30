@@ -155,8 +155,12 @@ ADAPTATIONS = {
         "episode_seconds": 1800,
         "step_limit": 1500,
         "initialize_from": "robomme_demo_only_25",
-        "development_recording": "full",
-        "recording_sample": 1,
+        #: Results only, on both sides. What an experiment needs from a
+        #: development is the frozen policy, the attempt ledger and the logs
+        #: that show how the policy was reached; the per-observation arrays and
+        #: frames of a rollout are read by nothing afterwards and cost more than
+        #: everything else in a study put together.
+        "development_recording": "results",
         "evaluation_recording": "results",
     },
     "robomme_plus_interaction_10": {
@@ -178,8 +182,12 @@ ADAPTATIONS = {
         "episode_seconds": 1800,
         "step_limit": 1500,
         "initialize_from": "robomme_demo_only_25",
-        "development_recording": "full",
-        "recording_sample": 1,
+        #: Results only, on both sides. What an experiment needs from a
+        #: development is the frozen policy, the attempt ledger and the logs
+        #: that show how the policy was reached; the per-observation arrays and
+        #: frames of a rollout are read by nothing afterwards and cost more than
+        #: everything else in a study put together.
+        "development_recording": "results",
         "evaluation_recording": "results",
     },
     "robomme_plus_demo_interaction_10": {
@@ -195,8 +203,12 @@ ADAPTATIONS = {
         "episode_seconds": 1800,
         "step_limit": 1500,
         "initialize_from": "robomme_demo_only_25",
-        "development_recording": "full",
-        "recording_sample": 1,
+        #: Results only, on both sides. What an experiment needs from a
+        #: development is the frozen policy, the attempt ledger and the logs
+        #: that show how the policy was reached; the per-observation arrays and
+        #: frames of a rollout are read by nothing afterwards and cost more than
+        #: everything else in a study put together.
+        "development_recording": "results",
         "evaluation_recording": "results",
     },
 }
@@ -214,6 +226,13 @@ def _budgeted(name, budget):
     entry = dict(ADAPTATIONS[name])
     entry["id"] = f"{entry['id']}-R{budget}"
     entry["attempts"] = int(budget)
+    #: And from nothing, as the published runs did: the benchmark's own
+    #: baselines develop each budget on RoboMME-Plus rather than continuing a
+    #: RoboMME program, so a budget arm that starts blank is the cell that can
+    #: be read against the published row. The R0 and R10 arms keep CaM's plan,
+    #: which initializes from the method's own RoboMME solution, and the two
+    #: are reported as what they are rather than as one series.
+    entry.pop("initialize_from", None)
     return entry
 
 
