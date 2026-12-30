@@ -201,6 +201,28 @@ ADAPTATIONS = {
     },
 }
 
+
+def _budgeted(name, budget):
+    """The same adaptation setting under a smaller attempt budget.
+
+    The benchmark's protocol caps simulator attempts per task at R1, R3, R5 or
+    R10 and asks for each budget to be developed independently -- a lower budget
+    is not a checkpoint of R10, because an agent that knows it has one attempt
+    spends it differently. The published plan is the same plan: it declares the
+    assignment and a maximum of ten, and a study of this setting takes fewer.
+    """
+    entry = dict(ADAPTATIONS[name])
+    entry["id"] = f"{entry['id']}-R{budget}"
+    entry["attempts"] = int(budget)
+    return entry
+
+
+ADAPTATIONS.update({
+    f"{name.rsplit('_', 1)[0]}_{budget}": _budgeted(name, budget)
+    for name in ("robomme_plus_interaction_10", "robomme_plus_demo_interaction_10")
+    for budget in (1, 3, 5)
+})
+
 SETTINGS.update(TRANSFERS)
 SETTINGS.update(ADAPTATIONS)
 

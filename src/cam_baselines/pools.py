@@ -53,6 +53,17 @@ POOLS = {
     ),
 }
 
+#: The lower attempt budgets draw the same release as their R10 setting: R caps
+#: simulator attempts, never the demonstrations a setting grants.
+POOLS.update({
+    f"robomme_plus_{kind}_{budget}": (
+        "robomme-plus-50",
+        "configs/robomme_plus/datasets/release.json",
+    )
+    for kind in ("interaction", "demo_interaction")
+    for budget in (1, 3, 5)
+})
+
 #: Settings whose assignment is the released 25-demo selection file.
 SELECTION_FILE = {"robomme_demo_only_25": "selected_25.json"}
 
