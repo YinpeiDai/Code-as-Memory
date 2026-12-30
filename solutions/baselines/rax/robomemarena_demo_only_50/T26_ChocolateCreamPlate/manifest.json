@@ -1,0 +1,28 @@
+{
+  "bundle": "651a1cb366144095b305e150e3368937",
+  "complete": false,
+  "files": {
+    "calib.json": "3fe04f59ed5d1d7464e8a0d6cc85f7ac69c8f8720ba204727be739975ed97c84",
+    "controller.py": "f66a4ad8223815f38b819f9d85a16c343e6e065cb29cf7f8e7ec7b60830159d2",
+    "motion.py": "7413cf769909a6e090e7dbed520ce36f9b46054e7588ea20194952df401ce2c2",
+    "obsparse.py": "63feaf9510e3fd0780e4519f43e8fd01a6bca474e90d2cbb1ef6988ae4021784",
+    "perception.py": "8b284258493d33276385ec9a053a38ce9b0e44b14f7d6823d3aa47eab9682880"
+  },
+  "frozen_at": 1797660419.6569881,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 32
+  },
+  "method": "rax",
+  "missing": [
+    "refs.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "7744f7fed6331b563a03441e046b9e020908fd8391cc276c0b28e125e57b1668",
+  "task": "T26_ChocolateCreamPlate",
+  "trial": "20261219T054735Z_385270df40"
+}

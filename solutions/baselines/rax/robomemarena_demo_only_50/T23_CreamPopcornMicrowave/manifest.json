@@ -1,0 +1,30 @@
+{
+  "bundle": "8be6b71a74a24f989052db48f9773ff2",
+  "complete": false,
+  "files": {
+    "calib.json": "33ed2152b21fa7a993477b1a7a9b8c42fa0877aee7c00872f123ee591fd23ac9",
+    "controller.py": "a2ec198695bac9d10ad11e2e506c446ccc08eb7450033c932246dea92e459728",
+    "obsparse.py": "bdc48d79c4d351e83d51db4347a4fdd0ae4995607c56a59dc8138fcf462e9598",
+    "perception.py": "88f06a67b0995979fd8186971f6c270e560e77e34bdb881b154e6a78f39c8a6e",
+    "rot.py": "a4ea344a488d6d4861b63e167f648c58ab47e2a311ff14caea94666efa0eb7c3",
+    "traj_model.json": "db831d83989f977e147a49bc145e8bd8becf8c620cad60c13a4012fe0512e2cb"
+  },
+  "frozen_at": 1797660307.8577826,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "agentview_template.npy",
+    "wrist_template.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "d3c79551c3dc74ea160be2e77089bd92a4f80e3f661618bef636c9a433c25e96",
+  "task": "T23_CreamPopcornMicrowave",
+  "trial": "20261219T054240Z_1c95cb01e0"
+}

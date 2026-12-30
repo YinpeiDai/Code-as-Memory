@@ -1,0 +1,26 @@
+{
+  "bundle": "bdb759bc9bef41d994aa2d5caf126e6f",
+  "complete": false,
+  "files": {
+    "controller.py": "aee47bb1d61c446f8e13ef133148e124d9304bd2b6c8465813e707b201172d4d",
+    "obsparse.py": "e0932aa13f33a9f2f689ff929ef9a59c9112ec33cb2af60d4257d541c3976b92",
+    "perception.py": "e6e0067043b912b1d9d14501b8b2bb868493434a78ca68167d0db40d65526098"
+  },
+  "frozen_at": 1797632696.5336845,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "rax",
+  "missing": [
+    "front_bg.png"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "bc7c48cc52b5cfa5b529d0d6078c767fbdf5d3ffb2f92f5092909bae99fd62f9",
+  "task": "InsertPeg",
+  "trial": "20261218T212152Z_be3090db0c"
+}

@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "6dcc6d55a805650c80f196916950944b3fd287fb3de895584c020165b48310f8"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "6dcc6d55a805650c80f196916950944b3fd287fb3de895584c020165b48310f8",
+  "task": "T23_CreamPopcornMicrowave"
+}

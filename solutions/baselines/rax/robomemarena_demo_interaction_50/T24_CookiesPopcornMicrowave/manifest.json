@@ -1,0 +1,25 @@
+{
+  "bundle": "ab15b91e53114aaeab21e302a255704e",
+  "complete": false,
+  "files": {
+    "controller.py": "4be57c8a0164966ec85ea1e08413dc90a2cd83bf1446fbab2057c505e579dc16",
+    "perception.py": "cc1f8d2a22408f88a0f4d28a2632f9815b7ec621b9e61c50f23bc7a143699b3c"
+  },
+  "frozen_at": 1797663941.4684024,
+  "held_out": {
+    "counted_attempts": 5,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "demos.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "f7e1565c7e1af163968cd06551c1cd7ac1a49eec01cd0b9d5bda34ba9fb4b3f4",
+  "task": "T24_CookiesPopcornMicrowave",
+  "trial": "20261219T054658Z_36338cc5ad"
+}

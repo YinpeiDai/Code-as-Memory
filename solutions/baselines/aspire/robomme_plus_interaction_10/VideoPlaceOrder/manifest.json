@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "4a788d11624f015f0e6d9fad079eb12a2d97289262883951fb8e58ddd5744b6a"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 50,
+    "successes": 5
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_10",
+  "submission_digest": "4a788d11624f015f0e6d9fad079eb12a2d97289262883951fb8e58ddd5744b6a",
+  "task": "VideoPlaceOrder"
+}

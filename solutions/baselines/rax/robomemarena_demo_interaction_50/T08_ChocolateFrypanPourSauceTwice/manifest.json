@@ -1,0 +1,24 @@
+{
+  "bundle": "dd961475a6094cbabaa3b776c94105b0",
+  "complete": true,
+  "files": {
+    "controller.py": "c1fd1a1815193bcb569c6cba012aee174886043014050257fbd63f16086f3a8d",
+    "perception.py": "15229cc80d54f0b25a308dfefba351783cfdb6c36b974c078100cd3c906be125",
+    "robot.py": "9d78efae15b21407a80b712a6a1ad60e5e2568df57675a2992e29548cc1ff066"
+  },
+  "frozen_at": 1797651700.7173555,
+  "held_out": {
+    "counted_attempts": 7,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "5fb574f882d9be0b111123f6ed27e54f72250389f7179899a75c35a5e117f426",
+  "task": "T08_ChocolateFrypanPourSauceTwice",
+  "trial": "20261219T022430Z_7eee815f9b"
+}

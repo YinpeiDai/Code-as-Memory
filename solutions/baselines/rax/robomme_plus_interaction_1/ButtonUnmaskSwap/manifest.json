@@ -1,0 +1,28 @@
+{
+  "bundle": "ae1685ebe59546b6bf80641afe7dfb3e",
+  "complete": true,
+  "files": {
+    "controller.py": "e101247e2aea085ef9567e1139677066041be623a3485e31ae01a10c8ccd25bb",
+    "geom.py": "c9e98a40f0d54aadfe5d9b4ffd6e3cf3f110a8de66284b678884b420c0faead5",
+    "obsparse.py": "78caa3fa04f8065d360133578fd9637ca862773be11438d6df7c3f59e84f35bc",
+    "percept.py": "3f4b664a451b0171425466a7cd13cf04eb2e09be0d7e5eaeba2905d86d8e9c16",
+    "plan.py": "55db311783afb3a1bc294b8b5fde8e16acf693b18c3146684c25ce89be2f5567",
+    "track.py": "8e855dacf633c025757555507b5561071f09aa0cf0698022b5b8479c1a770861",
+    "video.py": "9d274c4578aa0b13113aa21692addf82df5fdee693fb14ac1b6e0a3177ee2d39"
+  },
+  "frozen_at": 1798652935.8843658,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "submission_digest": "07f6e2622e021e0c6973eee1254ac7e852100a2fea8bc18e9705cdaa3761bdda",
+  "task": "ButtonUnmaskSwap",
+  "trial": "20261230T163820Z_1f1767226a"
+}

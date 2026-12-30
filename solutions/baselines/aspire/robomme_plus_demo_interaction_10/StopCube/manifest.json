@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "db746decde9724bab9337125acb7d1dbc0c7b8896c1a30d2604f18898f961b46"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 48,
+    "successes": 34
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "submission_digest": "db746decde9724bab9337125acb7d1dbc0c7b8896c1a30d2604f18898f961b46",
+  "task": "StopCube"
+}

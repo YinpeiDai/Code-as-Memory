@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "b1b95cc020edc36222439ceef779cc7b77795d4a8beea612fbec38665328bdaa"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 36
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "submission_digest": "b1b95cc020edc36222439ceef779cc7b77795d4a8beea612fbec38665328bdaa",
+  "task": "VideoRepick"
+}

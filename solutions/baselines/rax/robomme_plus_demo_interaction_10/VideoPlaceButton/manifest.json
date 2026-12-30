@@ -1,0 +1,24 @@
+{
+  "bundle": "408dd8e18f9e42cebf666be21293778c",
+  "complete": true,
+  "files": {
+    "controller.py": "89984e2af44290501db570694fb8903038092d5639ce23e75f036d791c4f7417",
+    "perception.py": "b61b1f7336fda7d92cf8b66b86fe71deeb59eeb9670a140bf404db1989098793",
+    "vidan.py": "e82345c0005118e11271472efc54d1c924ae1f2a29f9a899d49944e5807bda00"
+  },
+  "frozen_at": 1798552422.1266303,
+  "held_out": {
+    "counted_attempts": 6,
+    "episodes": 50,
+    "successes": 27
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "submission_digest": "10e8b970d18ae3bf394266712bdb1124f6a96d72ce74c00f994a727c640edcbd",
+  "task": "VideoPlaceButton",
+  "trial": "20261229T125030Z_713108fa0d"
+}

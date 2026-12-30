@@ -1,0 +1,24 @@
+{
+  "bundle": "85cf3ae6cc2c4112a447eefa0019bc85",
+  "complete": true,
+  "files": {
+    "controller.py": "54d964d69d9117914db629d7cf62e9e13f03357cd2d7a9478beea8c83fdc0630",
+    "motion.py": "d14e020aa408cdf05d20fd403f5acbca2483e350e81bbcbf0405eda98da447da",
+    "perception.py": "eebeac580e85353ebd722d839a9582fca7529f97ba471ceed79af0c4a485c103"
+  },
+  "frozen_at": 1797676653.3657627,
+  "held_out": {
+    "counted_attempts": 19,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "042527d3ba5b3f6cc4cfc239f479b058012eb40549f7e6afe0c00c3742dc422b",
+  "task": "T18_ChocolateButterCabinet",
+  "trial": "20261219T043341Z_7f10e06129"
+}

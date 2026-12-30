@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "bb4f8fa9a4b3ead9ea9d6d063eb5d416255ade95dfeb87fdca072ee3b3727bcd"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 18,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "bb4f8fa9a4b3ead9ea9d6d063eb5d416255ade95dfeb87fdca072ee3b3727bcd",
+  "task": "T07_PourSauceFrypanTwice"
+}

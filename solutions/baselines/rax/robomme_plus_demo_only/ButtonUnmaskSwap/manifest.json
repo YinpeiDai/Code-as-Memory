@@ -1,0 +1,26 @@
+{
+  "bundle": "cf7551a6d3a14de0aa41e27e3b7d16b0",
+  "complete": true,
+  "files": {
+    "controller.py": "f649cd1080bae13cefc821505aa7be8eab0c159be45084b938a42c7218c69cb2",
+    "geom.py": "90e02e952380a060091c0cd549dd4facfb20a230639e0ed86c88fef34063f284",
+    "robo.py": "2b721f259d3745eab48a7f28ec16ea50715273a2547cb7d9378aebdf25e6023a",
+    "scene.py": "6948a139831af156fe7dc9b546a5eda4c3eadf01262e5100f9b04f166bab53e5",
+    "track.py": "22a363a70cf88f604c601840a3c422a676508aeb11d92df72f953167d10c77ec"
+  },
+  "frozen_at": 1798494744.4971426,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "64434e0c6ee3f235c3c44471472295b6d829faf4dd8cc63a4fac38db1a314fa9",
+  "task": "ButtonUnmaskSwap",
+  "trial": "20261228T211821Z_8b6190e787"
+}

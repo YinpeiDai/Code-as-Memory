@@ -1,0 +1,27 @@
+{
+  "bundle": "961500411801441e8af4dab8101523f8",
+  "complete": true,
+  "files": {
+    "controller.py": "56c396bbb827bd027362c160211ab260cf56b93b8f86e5ad73a3f0dd6cb5fd93",
+    "lib.py": "f749149dd874884b958ca9c6618127b87ae38cd553874832357e7d50f6a4adb0",
+    "perception.py": "2933bed44849a275b4d121580773f2edc3319bf445a60343b848e6c53fc4f6f6",
+    "robot.py": "1e3537bd40d6996e4d607d0d1efdbd6e84ecac6b79e6419f86d1b0198c4f0faa",
+    "scene.py": "ac11d2a69f09145cfb812b74534a6b728568b246cf61a8d64ac4e6e354b9365f",
+    "tracker.py": "13539d60f823dc195ff6f189bf55095efc168059565007779169a0be853ec9b2"
+  },
+  "frozen_at": 1798518787.4960322,
+  "held_out": {
+    "counted_attempts": 8,
+    "episodes": 50,
+    "successes": 31
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "submission_digest": "2d4bc68b5e13bfa9018f61b8a0f8585e2f142b2793b1bfd48804f3242fc7c2ea",
+  "task": "PickXtimes",
+  "trial": "20261229T030444Z_f48df710a4"
+}

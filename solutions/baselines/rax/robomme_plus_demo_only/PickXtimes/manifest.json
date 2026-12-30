@@ -1,0 +1,29 @@
+{
+  "bundle": "f77c8b873c834490a52fc83f5b485297",
+  "complete": false,
+  "files": {
+    "controller.py": "1b011cd13ca818714dcbed1c07d801639e002de7e5e9857482f61e57be404848",
+    "fk.py": "dbd52ae268ac026312333743d6fb5537b780d40ceecda2d3f8a9dad4b42c0bf0",
+    "mcpio.py": "5b57cf27b5a085ba1114c1f338707d9f2c349ce61a4e2c3c8d617183d5b52ec3",
+    "perception.py": "06dce4a419b1cfba296707bd736b06a914770e2944a5b901c5079d81a29e30c3",
+    "state.py": "9d5a64b1a210b45ea407a62f1b3a530cfe032c284c62345711ffdc1f3bf321e5",
+    "target_track.py": "e1cf7d16c3191fa68723fc28441a9a9b891e48581853f894504cb7290c380773"
+  },
+  "frozen_at": 1798497494.9377239,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 28
+  },
+  "method": "rax",
+  "missing": [
+    "front_ref64.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "e9b5b5d9a5f3278813868b7e710c24a7af7db359d63f5876b8695ed011f84211",
+  "task": "PickXtimes",
+  "trial": "20261228T211826Z_71f2d0d074"
+}

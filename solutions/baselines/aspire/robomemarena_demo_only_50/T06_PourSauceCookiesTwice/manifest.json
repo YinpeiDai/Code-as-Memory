@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "757d8078bb70c0125a943c35d71bf1c0e95cab339f0a38000b22a4da58ba6336"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "757d8078bb70c0125a943c35d71bf1c0e95cab339f0a38000b22a4da58ba6336",
+  "task": "T06_PourSauceCookiesTwice"
+}

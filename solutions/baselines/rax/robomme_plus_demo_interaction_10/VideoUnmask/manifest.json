@@ -1,0 +1,27 @@
+{
+  "bundle": "0694da3600a6420baaaa34d79cbac95e",
+  "complete": true,
+  "files": {
+    "color.py": "d69ac5ff82c796b73baeb2e39b47a1181fa4247392fe71ae38e75fed8f00c2a8",
+    "containers.py": "91dfd284f9b0388b76a68d7475e34bca24979485b5636596eb9fad200628f99f",
+    "controller.py": "4eb6515d38b598bf798ca4cb7cffe59e3a8af469704cfd6662489812562d7478",
+    "cubes.py": "a75560bd0e50d17e667e1dbe14cf1467337396e08124c908bd62a0b985ba8e60",
+    "geom.py": "916a6fa047c2bb15f31dbb31b2c127312cb6756142ae604935731a8552f2d5e3",
+    "h5cam.py": "7446b9db8812e394eb342c7b1326ed3dbaa659aa8165ee6495f26a4c3ec21f80"
+  },
+  "frozen_at": 1798554856.9947386,
+  "held_out": {
+    "counted_attempts": 9,
+    "episodes": 50,
+    "successes": 32
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "submission_digest": "5adf0694bb6ffe6533c175379540f644560e5f7cef6d78ca4d1976d3700d82fc",
+  "task": "VideoUnmask",
+  "trial": "20261229T134533Z_3e832502de"
+}

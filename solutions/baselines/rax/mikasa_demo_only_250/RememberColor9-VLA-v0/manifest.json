@@ -1,0 +1,27 @@
+{
+  "bundle": "333fb119e0a04a2f85c9cdb117d70ffd",
+  "complete": false,
+  "files": {
+    "controller.py": "48d7fa4805ea571aab1548c596f59400d4df01e57a98013a9536f5add05a12ae",
+    "geom.py": "0d26f19b3f755a426ef5c91f1544d2f22373a1cc6701e0071e1a22a211b37807",
+    "obsparse.py": "b0fd888ccd19cc4bd802a1b0444a1e3b214ce7dcc2b008585ba8037e57a90e31",
+    "perception.py": "3882a3cb27465b6c6bcd9d8e7136981b4c3719acb801d656ec19048ca35b7185"
+  },
+  "frozen_at": 1798413963.3806791,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 43
+  },
+  "method": "rax",
+  "missing": [
+    "refs.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250.20261227T211639Z-seedc",
+  "submission_digest": "2504225ae206e9d67728c0cefa24178b7e35dddd1a43fc87edf82a6f3c0303ba",
+  "task": "RememberColor9-VLA-v0",
+  "trial": "20261227T224048Z_b58ec7dad5"
+}

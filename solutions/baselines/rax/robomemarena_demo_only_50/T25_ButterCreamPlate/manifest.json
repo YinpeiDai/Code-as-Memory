@@ -1,0 +1,27 @@
+{
+  "bundle": "7bb4f3ebc45347958cce2d4bc0093c4f",
+  "complete": false,
+  "files": {
+    "controller.py": "bad138209887a2bcb6808f29b10426b1426e25cde095c8568f26a4b948363466",
+    "motion.py": "9d9660322d9dfc12f9073660151a3c57593846ec157c6ac0cdddaec6d614f6d7",
+    "obsparse.py": "1f0993aa67ecc5968c8e8c5979ae7d94cdf611d585e865184d77cf18923024bf",
+    "perception.py": "181ed7981db3acf71bdb0d4e47316251f067296a5797c00869d550bc0fd2599b"
+  },
+  "frozen_at": 1797660361.2056286,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 33
+  },
+  "method": "rax",
+  "missing": [
+    "ref_agentview.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "c8349fe38b4c0faf8ccc5f048beaee5219283cce6a2233f052cbb8f5b95e11bb",
+  "task": "T25_ButterCreamPlate",
+  "trial": "20261219T054653Z_0c5de87985"
+}

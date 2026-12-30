@@ -1,0 +1,24 @@
+{
+  "bundle": "db9873f6f74b4503aa884fb1c97b068d",
+  "complete": true,
+  "files": {
+    "controller.py": "59a3422bf14b0fd5e346614e3e44ed526c2f42eaf01c2aa3846c7fe10efcd661",
+    "perception.py": "4de4fce42e822dda093ebb77598509b4162f984b107beebf5550fc02299b2408",
+    "robot.py": "71e170acd62ab6e5b28b4d3288e464e17dbfb2c8b62d04d0813acea7f8e91446"
+  },
+  "frozen_at": 1797641261.6466253,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 100,
+    "successes": 92
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "setting": "rmbench_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "submission_digest": "4e21a2fcf41c3189cf30c0df96b62b2ff2df584d8b894a5109794f7640b3cd7e",
+  "task": "rearrange_blocks",
+  "trial": "20261219T002735Z_a3b9ab6025"
+}

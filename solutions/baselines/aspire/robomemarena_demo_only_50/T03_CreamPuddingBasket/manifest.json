@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "acc438c952ddbe870c72b9059727fb0ff677fb0a0d87c6a4f2a853742101183e"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "acc438c952ddbe870c72b9059727fb0ff677fb0a0d87c6a4f2a853742101183e",
+  "task": "T03_CreamPuddingBasket"
+}

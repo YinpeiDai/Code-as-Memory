@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "7a02c15b7c090061ef77f6a053b5ad986ee6c86387a9d268b1c656c2794dddf7"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 31
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/aspire/mikasa_demo_only_250.20261227T211645Z-seedc",
+  "submission_digest": "7a02c15b7c090061ef77f6a053b5ad986ee6c86387a9d268b1c656c2794dddf7",
+  "task": "InterceptMedium-VLA-v0"
+}

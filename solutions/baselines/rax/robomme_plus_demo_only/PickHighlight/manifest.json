@@ -1,0 +1,25 @@
+{
+  "bundle": "9fa2477366c64aba91bd5112ea465d3d",
+  "complete": true,
+  "files": {
+    "controller.py": "e73a5d5ef3718d2337ce82845c2b5149430e002faf5bd8fec15eaf2732388a94",
+    "obsparse.py": "57d4e22113df5aca6a218a29e716b62f5b996d8a1dd7e64b5d9eca84d317b2a6",
+    "perception.py": "f61de6f4508ea73509b25450627bb602bc103eac57f446103ba13c040ee27e42",
+    "tracker.py": "523f6ec4d907a6eebd74c974cff55f05b25163df3fc37679287ba9270aca0625"
+  },
+  "frozen_at": 1798495966.6817276,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 23
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "dcd348df8f90315bd6a9e1f2ce0584fa548df5657446354c989997e1a6ce832f",
+  "task": "PickHighlight",
+  "trial": "20261228T211825Z_aeb20713c1"
+}

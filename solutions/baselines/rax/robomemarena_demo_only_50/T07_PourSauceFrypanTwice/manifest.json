@@ -1,0 +1,28 @@
+{
+  "bundle": "1cebd318a9324c45bea42e6453ba6992",
+  "complete": false,
+  "files": {
+    "controller.py": "b98e6f7a84ecb11085a63910310e02c0d9f80a5ce6e3518ac09394ce5cb94f58",
+    "perception.py": "ad223adb8d27bdc7c0cacd9fc44483f5004e0f025986f66a8cd7a087a370b52e",
+    "replyparse.py": "47c8b2af05163043c97b56536d752e57ed510a545b905eff1c281c8e3db19a84",
+    "rgbfallback.py": "3c043045c661caceaaa22fd73c558f30b15566af5a2559ff4fdf2e3ab07a006f"
+  },
+  "frozen_at": 1797647786.6397145,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "demos.npz",
+    "rgbref.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "1c8bc4eeac2f41ddbb3bd022ce2d4aebf3808b625b748c1b344d4e040c2952f9",
+  "task": "T07_PourSauceFrypanTwice",
+  "trial": "20261219T022429Z_4d52e6b3b7"
+}

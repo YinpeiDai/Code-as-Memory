@@ -1,0 +1,24 @@
+{
+  "bundle": "e8536947b9314d64a9bb6a180eba4938",
+  "complete": true,
+  "files": {
+    "controller.py": "c3b4f8d7185362a722473359736d747f18a12aae88926ba5f48558edc6fbac6a",
+    "percep.py": "f160a94d9e97903cf93046cbbeae53d73906995a5602a0c9375e9b1722e32059",
+    "pour_segments.json": "804ecbd7a1b5c59482a0049b548f064f671128f49e5f8117b27fae98521d0203"
+  },
+  "frozen_at": 1797648894.558235,
+  "held_out": {
+    "counted_attempts": 5,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "529107a4a72a8fd3ba5f590a5c504b82373cb78a88c2a3962a80f710cce7a1ea",
+  "task": "T07_PourSauceFrypanTwice",
+  "trial": "20261219T022429Z_8c2ce749b1"
+}

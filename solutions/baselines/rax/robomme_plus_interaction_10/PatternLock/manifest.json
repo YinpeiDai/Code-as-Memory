@@ -1,0 +1,25 @@
+{
+  "bundle": "6c983f92b3f64ef68c5e02d896d37ce4",
+  "complete": true,
+  "files": {
+    "controller.py": "3735dce79fba327b82ea2c0606d3e7c87c0db0a57af7310dfbf13a4c15ee4393",
+    "geom.py": "cacafefb602d0fdc86f434e5e84afb67479e8b3a75211235a9b327207357bb0f",
+    "robot.py": "c15a1c8743b9a97eb12d10409ab601ac56d9ffb98b42665d3ef1918d67179b12",
+    "seq.py": "d5b8945e331ccbf26447f8c4d41c9c4e7080324fba0acc05c5470d597fa55b82"
+  },
+  "frozen_at": 1798517257.7764022,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 50,
+    "successes": 10
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "submission_digest": "209bcfa8c233c127eebec4676a170c932ff8c85d58af94f9802e01f62feef438",
+  "task": "PatternLock",
+  "trial": "20261229T030443Z_e5077d6726"
+}

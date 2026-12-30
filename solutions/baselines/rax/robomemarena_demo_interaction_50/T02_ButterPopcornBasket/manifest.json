@@ -1,0 +1,23 @@
+{
+  "bundle": "2b5896a2155140d5900e84fb8a322980",
+  "complete": true,
+  "files": {
+    "controller.py": "5a9c3f7a52123b77efa2cb2b54deb6ebc8c413a5dcd7db20402d06db637072aa",
+    "percept.py": "026ccfce09e3e80eda9d9aab0a3a18baf9a0ccc9a7ee258d720c16cb59722edf"
+  },
+  "frozen_at": 1797651928.4974332,
+  "held_out": {
+    "counted_attempts": 6,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "c503015f37b318c1363de33b55f80dfeb4c31c6e9acba512472973c8dd48332c",
+  "task": "T02_ButterPopcornBasket",
+  "trial": "20261219T022422Z_6056cfca2b"
+}

@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "b28b7c0a772ed19f8c4c07391fe198eb0590b211e517e0cbcbd619fec21ddc58"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 45,
+    "successes": 10
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "submission_digest": "b28b7c0a772ed19f8c4c07391fe198eb0590b211e517e0cbcbd619fec21ddc58",
+  "task": "MoveCube"
+}

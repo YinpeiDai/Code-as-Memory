@@ -1,0 +1,24 @@
+{
+  "bundle": "5d95064efaf14878863de0ce3ce1faca",
+  "complete": true,
+  "files": {
+    "controller.py": "b3eb3c6f2036e65ebc7b1ec0b8f3eeab9f746ff201fdd5c4ba19a082563a452d",
+    "mcpio.py": "c0833794ba0224386b653bdabfa3f54d4dabf5a2acad1ea5344ae59087af0a7e",
+    "perception.py": "5cf02a95a4e4fcac21145e337d91026733e83da54f5ac56b98eb715038d87c4e"
+  },
+  "frozen_at": 1797633565.159748,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "c4b7b102fbcc948d583608dfff5a0fc3b70624765886ff0822760c8d41c2d0fb",
+  "task": "SwingXtimes",
+  "trial": "20261218T215541Z_5e7f1e6abd"
+}

@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "d6f746c1456b754a59a1ca5b5eccb47ec67a0739b1407350088c0849bd061bc9"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 23,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "d6f746c1456b754a59a1ca5b5eccb47ec67a0739b1407350088c0849bd061bc9",
+  "task": "T10_PourWineMugTwice"
+}

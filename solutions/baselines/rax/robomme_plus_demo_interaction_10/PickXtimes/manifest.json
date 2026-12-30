@@ -1,0 +1,25 @@
+{
+  "bundle": "ca93159dc7cb4df28e3c2d34938ca3ff",
+  "complete": true,
+  "files": {
+    "controller.py": "537b978d0ec1fccfa90615e83deb2881cf11f2a1389ee5a85fd69c1d3d705075",
+    "geom.py": "1576617f9dc49c9546558523c2bb023c2652c6ecaeffcfda5655fef41c85ae2d",
+    "percep.py": "5cef2ebf2ca9f1bdadcb96a4de57fb46f84db4c40651d2c623bda4ff785ff394",
+    "track.py": "0ccebb8c9dfa02ea94f95b6500a90582fe303d2700e0c25107632df5fcfc8381"
+  },
+  "frozen_at": 1798544271.2795024,
+  "held_out": {
+    "counted_attempts": 6,
+    "episodes": 49,
+    "successes": 36
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_interaction_10",
+  "submission_digest": "8c8f15f88b66ad26a6943ddd38bae14334cb7bacb63ae0239743a2e273af4da0",
+  "task": "PickXtimes",
+  "trial": "20261229T103725Z_20fbe0f2a4"
+}

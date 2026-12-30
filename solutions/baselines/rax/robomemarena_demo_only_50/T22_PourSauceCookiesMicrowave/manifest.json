@@ -1,0 +1,27 @@
+{
+  "bundle": "972ec7c895d743a7b07983e29ec9137e",
+  "complete": true,
+  "files": {
+    "controller.py": "f5d6c3b11a0bbd26e84638fc3f3cb84fa75124a0680326ca53294413e1cfaaff",
+    "geom.py": "a804a99b5fe58839ff2ffd1f8d36e009dd9df5387010a64d226ddc4361776d40",
+    "median_actions.json": "11222405e6bfec967df48e53f20fdc99ff358b563c23e2c5368f0388788ec232",
+    "parse.py": "3264b87ec88c210429ffae9dfbb880324c9fe48b13a033aa6f8fcdbd376e69f7",
+    "perception.py": "e7bb11e2c3183fd9ed4cf298fac542d695beca64f673fd7f3fa2c93efd2a3093",
+    "plan.py": "30c868474d3ea369ffe3560301537e83040e53c555647f41515889aa13c9f5ec"
+  },
+  "frozen_at": 1797660187.1026313,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "9e61835b1471c90706e504718820d44f903b503a30391a8a546e53a7f3ba9757",
+  "task": "T22_PourSauceCookiesMicrowave",
+  "trial": "20261219T054043Z_d9f41f1224"
+}

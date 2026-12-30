@@ -1,0 +1,27 @@
+{
+  "bundle": "4ef874b617ca48b68d965b6eeded9856",
+  "complete": false,
+  "files": {
+    "controller.py": "e829332f6d03bd623b21359ffc08e7e5df14bd5a6f0e30b24548a80ad092387a",
+    "mcpio.py": "612f96da5b2459776013e446f7e16739c048e841be0e1799347fca90e9713cc9",
+    "perception.py": "be8c23085c00d76faf11a43c035f84510ba7bffeed3ff4007f77a9141ded4c94",
+    "video.py": "ba7f86c9407ecc7365ec066ec9197dc01b444641d9a9805eeaafc16528fe1638"
+  },
+  "frozen_at": 1797636513.2104106,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "front_ref.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "f2108ee6d19e4b56fa246c18d28c5af471ad1a90409a681b3864ef0df2d6a704",
+  "task": "VideoRepick",
+  "trial": "20261218T225017Z_83a822e8f5"
+}

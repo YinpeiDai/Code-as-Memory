@@ -1,0 +1,33 @@
+{
+  "bundle": "1a6a456da9ae42488619605613833b7c",
+  "complete": false,
+  "files": {
+    "calib.json": "03ded0bccc46b637ef6db428d905db92af76a227c268d4cba6d275ea791627c9",
+    "controller.py": "a3df7ac1fe72d12f56297b48e4697332f91995ded2bf414f87e894517e5333fd",
+    "geom.py": "9e16edec11f71e40095c67db0241b61e493c538d7ed5464997723d55907a93fb",
+    "obsparse.py": "dba7c72757741e84d9b0bfb449afffc9ffa96dcc658a0c1c996b042848431539",
+    "percep.py": "6b22aae3d05cfa4ed6d2ed7809ce9896b7886408d2e479c606c6b74f80b47583",
+    "robot.py": "d98a24a6b081e8551d16cf5dbcafc2881bb74fb358fe2eb86c4253b50a396e9c",
+    "scene.py": "69730dfa173771270502d518e30e9fcddf7bd5ebe0f0ecb308a40b7779dcaa4b",
+    "tracker.py": "b90c49f2012c24851d9e59a1bb949deb24538102fa15571400aa25e1875e30cb"
+  },
+  "frozen_at": 1797633446.9571612,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [
+    "ref_front.png",
+    "ref_front_depth.npy",
+    "ref_wrist.png"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "5e411d64a909d0671b686424e7ff09f6409f0ffb33116aec87841404e34459fa",
+  "task": "ButtonUnmaskSwap",
+  "trial": "20261218T212152Z_bc2599767a"
+}

@@ -1,0 +1,27 @@
+{
+  "bundle": "92f7c2d1af744c1ab1340f20ca8dc21e",
+  "complete": true,
+  "files": {
+    "CHECKLIST.md": "07ce7277849101287999a130add501779d221f4886270ad1db9a709bca8c6caa",
+    "controller.py": "a264e14fb0a7718e12d7fc384b5e3558d09b83eb0cf7ebd22a41020666ab52ab",
+    "geom.py": "1af2f28d83c622cc2a48a2c1107d2059db53a76d4253847ee9ef0c7a34b5ea50",
+    "obs.py": "ee0353d827a365ad7e96e524d4e8175be18a14b1970151f6dda0f807301bc291",
+    "percept.py": "1243956137f7e58270980bb19b69de5c5c2def430941afedc5b7daae648167cb",
+    "robot.py": "1fbaca35cf0a96533a397959dbd56ccb92a412da91307161d60fb5d9506ad7fc"
+  },
+  "frozen_at": 1797658589.6025515,
+  "held_out": {
+    "counted_attempts": 11,
+    "episodes": 50,
+    "successes": 48
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "3554a0234cd34d2339cf81cfb0abbd2797feacc4b4ac35dfcab2975bc4dcf12d",
+  "task": "T01_CookiesTomatoBasket",
+  "trial": "20261219T021720Z_5848552401"
+}

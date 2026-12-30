@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "05d8efb524a1925e171a89ae9c74ad772f0f1f660f0d98b8dc597615f936144a"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "submission_digest": "05d8efb524a1925e171a89ae9c74ad772f0f1f660f0d98b8dc597615f936144a",
+  "task": "RouteStick"
+}

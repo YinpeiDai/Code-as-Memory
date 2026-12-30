@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "9dbe4d649dd6811d5855acaf676ad0fd63dbd45109a25813bcb6d79a976befd1"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 12,
+    "episodes": 50,
+    "successes": 46
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "9dbe4d649dd6811d5855acaf676ad0fd63dbd45109a25813bcb6d79a976befd1",
+  "task": "T15_ButterFrypanPourMilkTwice"
+}

@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "d4ad508b6c471fbc18fdfc27447575032f045d7e3850c84ad1b0a6b9e3a665d1"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 23,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/mikasa_demo_interaction_50",
+  "setting": "mikasa_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/mikasa_demo_interaction_50",
+  "submission_digest": "d4ad508b6c471fbc18fdfc27447575032f045d7e3850c84ad1b0a6b9e3a665d1",
+  "task": "RememberColor5-VLA-v0"
+}

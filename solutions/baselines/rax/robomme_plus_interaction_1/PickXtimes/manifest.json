@@ -1,0 +1,24 @@
+{
+  "bundle": "90ac2e1c801b4f5b809ea688c52b7aa6",
+  "complete": true,
+  "files": {
+    "controller.py": "4120ad7d64da8bf8b925cc665b9a0ef52575da871e32b43f85cd5c363ee980b5",
+    "mcpio.py": "40d9e239984bad2f740bfcc51e28ad6de1fe8f60edcf7742a1e3b89be4abc908",
+    "percept.py": "2dc7724c1bdcb98acf148d6eb9c005ca85d8db8a9570c256c563c638241f2653"
+  },
+  "frozen_at": 1798651587.7060027,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "submission_digest": "701e0f5214cfe5132e465d69df4524cc108f2a4f95edef0cac6511ca6a20bb9a",
+  "task": "PickXtimes",
+  "trial": "20261230T163824Z_f5a43a0393"
+}

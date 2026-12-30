@@ -1,0 +1,28 @@
+{
+  "bundle": "c84732bd32074b1b87c8501143a73603",
+  "complete": false,
+  "files": {
+    "controller.py": "0be32bae36abd37351cd09b5bc53bf21e5ee52e7daddf2e870f95b08df65053f",
+    "nd.py": "e19ae323e240c1da0027837422599fd23dc7c9c386001c473b513ea1a4d4a490",
+    "obsparse.py": "fa1ccac89c54c93482176e935a51c1e7442bde1338f656397df1379ce477731c",
+    "perception.py": "ab03d36d830ebf92764e6ee71467aaa5336654a2aa8713340ad39ef347c3858c"
+  },
+  "frozen_at": 1797641918.8721967,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 96,
+    "successes": 86
+  },
+  "method": "rax",
+  "missing": [
+    "static_mask.npy",
+    "thumbs.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "setting": "rmbench_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "submission_digest": "477538bdf8980b112e44c21b262ea51d9cc8e18c85ddc007d4e60d1fcced8ec3",
+  "task": "observe_and_pickup",
+  "trial": "20261219T002732Z_243b2b8764"
+}

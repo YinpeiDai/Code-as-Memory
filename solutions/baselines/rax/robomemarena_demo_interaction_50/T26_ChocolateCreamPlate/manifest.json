@@ -1,0 +1,24 @@
+{
+  "bundle": "308be27a5e55411a9962559da5ad5d04",
+  "complete": true,
+  "files": {
+    "controller.py": "58d7a054e800a9d585f7685039730448df415c8b69d27278d701b98af3c63e8e",
+    "motion.py": "c1797ab1bc3613365d34a92e2a0a121e067a8a76060f747fec91236ec01b628f",
+    "perception.py": "3d02d586ce60bee396533b62d74e976d024901886de565f56461652823929db6"
+  },
+  "frozen_at": 1797679367.2735853,
+  "held_out": {
+    "counted_attempts": 31,
+    "episodes": 50,
+    "successes": 48
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "6565a3eb5b35331f9caaeaf66fb99c875015aad508fd30da026c54962a1bb520",
+  "task": "T26_ChocolateCreamPlate",
+  "trial": "20261219T061824Z_0589be6e13"
+}

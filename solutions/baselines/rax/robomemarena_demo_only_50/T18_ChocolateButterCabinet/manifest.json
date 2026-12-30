@@ -1,0 +1,30 @@
+{
+  "bundle": "01e0603dd8c7412da57e7b295fa102b2",
+  "complete": false,
+  "files": {
+    "controller.py": "ae147c1fd99055f2b54fadedba51c77d65518079b022e25f6eadf234d27f0fa4",
+    "geometry.py": "b9dcddf81102e361e89bf0bdac8653b4b2eefc2ca044e8325331e3444a478c94",
+    "mcpio.py": "7332a339ad278297db1a46fb930d143babb39e596710270e6da123ff5a99733f",
+    "perception.py": "cf71b2c279c040ce9d79975f30ff0fed810a810c6e82316e1d4e3c5f8d87172e",
+    "rgbfallback.py": "c7fda50c8c763cb0565624158089a2077d0bc26579749f44c68533772eaa741e",
+    "robot.py": "3d10501800df66a968e946b2dbddf2bad0add95138a1938f6917a0f18991b48f",
+    "scipy_free.py": "50c773d80cd20fd1ca0658ceaa7cff15d7da3ed5e50badc6dbc098c4e03e361f"
+  },
+  "frozen_at": 1797656433.8639627,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "rax",
+  "missing": [
+    "agent_template.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "c2f29278ff7660f0cfa780e77a59b2bee7d598c3bfb3c6c2819c35535d1b1725",
+  "task": "T18_ChocolateButterCabinet",
+  "trial": "20261219T041611Z_656f7174d4"
+}

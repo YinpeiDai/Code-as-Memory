@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "5c5629b37bb652a1a28e2090355664cc1f47d3b62ea30eefeb4c219786c2a0d9"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 100,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/rmbench_demo_only_50.20261223T011831Z",
+  "setting": "rmbench_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/rmbench_demo_only_50.20261223T060951Z",
+  "submission_digest": "5c5629b37bb652a1a28e2090355664cc1f47d3b62ea30eefeb4c219786c2a0d9",
+  "task": "swap_blocks"
+}

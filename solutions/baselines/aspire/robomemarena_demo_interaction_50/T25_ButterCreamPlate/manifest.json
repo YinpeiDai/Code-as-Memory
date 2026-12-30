@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "3157c2a75168745d226845e90cdc139f1490bd656b3dc16539ff058f3d2d14d8"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 38,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "3157c2a75168745d226845e90cdc139f1490bd656b3dc16539ff058f3d2d14d8",
+  "task": "T25_ButterCreamPlate"
+}

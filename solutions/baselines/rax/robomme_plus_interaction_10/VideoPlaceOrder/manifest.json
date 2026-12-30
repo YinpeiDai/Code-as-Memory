@@ -1,0 +1,31 @@
+{
+  "bundle": "d329c6b63a7e4b81b4fd22475221043e",
+  "complete": false,
+  "files": {
+    "controller.py": "c0d4653e92b53d2a4f8157572abe86a491f70187926644fc74b63fa13f04464a",
+    "geometry.py": "93a5e9a4842b74d8a1ce9a347695562f3479d41572bdd25f1efe09320638290e",
+    "mcpparse.py": "cf6aec5db57040789b630eb79c240914fa3ea58eeabcf7f4f8f4cc4ce15257fc",
+    "perception.py": "301bbade474dbdae8d7ce6ff2a72864dd56fdf2db9ecb6fef0ec17565a8b655c",
+    "track.py": "af6df5826f1db404d704aa9b941810ec5e70f25072484d4ba6dd616427537401",
+    "video.py": "0dffdd0cc09aec45da7b4082b221f0255c8aff65ae1d9cd8b42eac0eef411241",
+    "videoplus.py": "1dd675f9338b4fbe9af6489ec0de31f7e7afdc1ba8fb90419c7241241923e174",
+    "videosrc.py": "a653aea919fed7fd84572070e720a046262b288cc079d3f28d72ee26a766e306"
+  },
+  "frozen_at": 1798528506.4119887,
+  "held_out": {
+    "counted_attempts": 7,
+    "episodes": 50,
+    "successes": 29
+  },
+  "method": "rax",
+  "missing": [
+    "front_ref64.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "submission_digest": "5df123c18cc9ed2ee362382f264425a23a3ecaa89a3c5f4703a5a514dd99a7a7",
+  "task": "VideoPlaceOrder",
+  "trial": "20261229T060048Z_f79efbdb61"
+}

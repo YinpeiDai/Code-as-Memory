@@ -1,0 +1,27 @@
+{
+  "bundle": "327dfb8ce2e349cdaea4964e315c6dcb",
+  "complete": false,
+  "files": {
+    "controller.py": "87af51f6b24f3155e5df45bd2ad8cff70a659795f4b21fb70e77822c51704631",
+    "io_utils.py": "3d4af13262228688987001bf879b051308724dc192d8647674bb917adfa863b0",
+    "perception.py": "ed3d40360730dc2c8e988e7355058bcdaea4e447f1a59797691b0e84a7fe3a9f",
+    "timing.py": "741a4edf7a9deae2fbb36176a972f00978b84fa859b1ecb97dc1c6d03553f778"
+  },
+  "frozen_at": 1797634071.0510652,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 48
+  },
+  "method": "rax",
+  "missing": [
+    "scene_data.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "36502636b86ed151cce47e6e08b3859390fd84a96a2c8b7fa94e374c9183d054",
+  "task": "StopCube",
+  "trial": "20261218T215538Z_2b88c3d6e8"
+}

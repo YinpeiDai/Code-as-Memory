@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "59920705b37f60e4e3a66612f4908a0b5fdb0a6231aff4d41ebfb6925ea39fa8"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "59920705b37f60e4e3a66612f4908a0b5fdb0a6231aff4d41ebfb6925ea39fa8",
+  "task": "T16_PourMilkMugTwice"
+}

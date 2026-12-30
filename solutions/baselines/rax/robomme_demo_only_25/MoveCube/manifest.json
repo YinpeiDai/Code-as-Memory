@@ -1,0 +1,25 @@
+{
+  "bundle": "71165ff82d574550aafef8fdc2d739fb",
+  "complete": true,
+  "files": {
+    "controller.py": "c14f8fb9cfbb9175470cc6eaf9cc6927f666ffc8278565af0cb4d96c8ded1942",
+    "perception.py": "65a5ab516bda61eb6f0c12cf47135ce1382013f9f7fec4d6d2211665567d1792",
+    "robot.py": "e923488a96d68636446d41ef7036eaeff2ca999d28db6bfc201a6ccd99e85086",
+    "video.py": "73aab424fadab33a120407606b5a66bcb3356a55e3c3b522d71fd9d7e786555e"
+  },
+  "frozen_at": 1797630259.3919716,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 12
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "68a084786e0f952a508516abfc7acd4b641eaec9e495e2c5b51b8e7fcd46a7ad",
+  "task": "MoveCube",
+  "trial": "20261218T212153Z_39078e3e53"
+}

@@ -1,0 +1,31 @@
+{
+  "bundle": "267bff9520584d02a3bce910ce6b9e4d",
+  "complete": false,
+  "files": {
+    "cnn2.py": "b4cc4cad40f5794971fcb460791dc427d0aa40c47e71f7d03fcd21e9ec8bbb16",
+    "cnn_np.py": "ddc79dbd10a72684dc80921a8be34f2c0f92e9dd300659c5896cfe3351614ae2",
+    "controller.py": "adc885dd4f359dce8752e1f61688ddc34f229a6810afd6b6181cfa54e7e4cabd",
+    "io_utils.py": "9ecaa18fdfec13f789be977422775b5b8bea462b20d00f5d3cb540ed25a09d3b",
+    "percep.py": "d11dae66e0f0285cd834e1de166d988d9dfe5c39d36912b6583c6b871c329f32",
+    "route2.py": "5958ac3e80e5a2ca9101822e133717e6c09557a0d2db55a73f435a2ce65934b5",
+    "scene.py": "e8d39cfbe2b888c047b6655c3b124922cc03c241a9a681c2f31c99c72d41dab6"
+  },
+  "frozen_at": 1798497177.8164637,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [
+    "cnn_px.npz",
+    "template2.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "117797f212452851549bd750fbb8062f198be24aa962616dd8d597f07f2459dc",
+  "task": "RouteStick",
+  "trial": "20261228T214527Z_a16c74339e"
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "75ca717526b14a85922eb98ade026820",
+  "complete": true,
+  "files": {
+    "controller.py": "0f09c71e360db25a8f66980fb95dcead15b081765f1e832578ae8086aab9043c",
+    "perception.py": "bd93abc52573a948d9772d3f51ad56e9a7498599d84e74982bc645334e41049c",
+    "robot.py": "59e6693b43b1471c8b49ba961ef50034351c4048d5b6a51b3f150046bffa70a5"
+  },
+  "frozen_at": 1797681620.6032977,
+  "held_out": {
+    "counted_attempts": 24,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "0992c8131217352476aa4d5e05468cf45c3ada4af36e5f21767aa6f5c22b2826",
+  "task": "T12_CookiesChocolateMiddleDrawer",
+  "trial": "20261219T022440Z_189408c64b"
+}

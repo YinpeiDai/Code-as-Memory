@@ -1,0 +1,25 @@
+{
+  "bundle": "4288e5f43efa4f9ca967a26f42b6a502",
+  "complete": false,
+  "files": {
+    "controller.py": "6c0ae9011030e75ab9f4e60fb318eb024494744e653f669e159482454fa7b890",
+    "perception.py": "36b0e0e823d538c2a78f66353ff6f58f0d8b1e0a3890c7dcc42dbfc8bde477b6"
+  },
+  "frozen_at": 1797665683.6675687,
+  "held_out": {
+    "counted_attempts": 7,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "demos.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "7b82f89e43cfd089c7576cf4d46e7c1007e25491a3248e4e237d4f1d970a0333",
+  "task": "T23_CreamPopcornMicrowave",
+  "trial": "20261219T054415Z_4c607e96dc"
+}

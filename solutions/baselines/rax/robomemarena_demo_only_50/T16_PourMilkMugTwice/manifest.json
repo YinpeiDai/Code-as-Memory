@@ -1,0 +1,28 @@
+{
+  "bundle": "e53b43fb493948a39933b301b369fc65",
+  "complete": false,
+  "files": {
+    "controller.py": "f0dd67c7447aebc1a59a2befab4bd088cc4398a19896db82d2cc87fa03fe420e",
+    "demo_info.json": "8400ca498deaf36fa4be641f861e1bd9883aa10bca3fbb94a0073e1bfe24ab73",
+    "obsparse.py": "79f9131448d9a80c31ed2644b4736cedef7c80a37d5329facb5aaa5dbf40dd65",
+    "perception.py": "33d2289aef4746e494e3531ed93f31ebfdc7714327841bd4c6f9761846312be2",
+    "rgb_regress.json": "02a1e05ec5a99ca5ec92afd9ddbc848257038a4d931c419114a943a07de75476"
+  },
+  "frozen_at": 1797647814.163697,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "demos.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "c707ac69f983bd90dc6006bb1b5c9b9027b2a268c2137a089b36f98ffd540655",
+  "task": "T16_PourMilkMugTwice",
+  "trial": "20261219T022527Z_9d1e073486"
+}

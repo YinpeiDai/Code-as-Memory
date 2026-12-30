@@ -1,0 +1,25 @@
+{
+  "bundle": "cc9ea1b1840f4d549c5c66a755298190",
+  "complete": false,
+  "files": {
+    "controller.py": "82842b83192de1cfae88ba588802790006ca1da806653ad3c8593d76fb56e9af",
+    "perception.py": "08d5e8c609401b1ce412ac906e4c582556877f7b3ec3319cbf51075b82bd6e8a"
+  },
+  "frozen_at": 1797671129.8478932,
+  "held_out": {
+    "counted_attempts": 19,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "ref_ep0.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "26e25ae569cd462d9afeb528b02161288062df59873cfc2e4c5c836e7dc026e2",
+  "task": "T04_ButterNonEmptyDrawer",
+  "trial": "20261219T022425Z_1df88de176"
+}

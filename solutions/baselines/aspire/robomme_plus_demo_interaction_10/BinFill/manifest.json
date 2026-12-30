@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "ae191b56f7124b598c3ceb6252769f5cc5f4687bcec62e8f98d90cb317743357"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 50,
+    "successes": 36
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "submission_digest": "ae191b56f7124b598c3ceb6252769f5cc5f4687bcec62e8f98d90cb317743357",
+  "task": "BinFill"
+}

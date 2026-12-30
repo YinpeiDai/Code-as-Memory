@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "c8e6a4dccf406bfd22e4e23dd372fe12f7b4dabb9321a15aab7d25afbb798fbe"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 4,
+    "episodes": 49,
+    "successes": 35
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "setting": "robomme_plus_demo_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_interaction_10",
+  "submission_digest": "c8e6a4dccf406bfd22e4e23dd372fe12f7b4dabb9321a15aab7d25afbb798fbe",
+  "task": "SwingXtimes"
+}

@@ -1,0 +1,26 @@
+{
+  "bundle": "05219bfd5f2f4cdc92c504104d85b3e0",
+  "complete": true,
+  "files": {
+    "controller.py": "0db01147272c97331e550e9f248250859227a0bf5d36e43330b08340a17e6c8f",
+    "percep.py": "5edee4ef03545eb2f47a35fa067c254e46762f86bf7713c69c843fb02c4b3af3",
+    "robot.py": "63256c7d70925d5823eeb0d5fff6124c1359edb665302e86f2ff29a454e6c3f2",
+    "util.py": "6dea5affd091373386b6b4c58a90b8986b5533fd4e2c21457068438e9e60fd01",
+    "video.py": "6884ae59e84842f260d78216ce3c2d30ddcc374e09dd46efce2e6afddd2ee086"
+  },
+  "frozen_at": 1798640442.9469793,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 45,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1.20261230T134500Z-robomme-initialized",
+  "submission_digest": "6dd4a458524060dc597ad65b8465a832ca68c9a26d94d47a98bd70db3ee01e91",
+  "task": "MoveCube",
+  "trial": "20261230T131206Z_797335675b"
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "1e13d933b867457eb6a3190cb3ecc34a",
+  "complete": true,
+  "files": {
+    "controller.py": "6a97e5bb66d5ed5130f4ce6f705e5f519a3717d76b785a54f222b1af52574950",
+    "front_map.json": "9974f74d04587ddd7f4d7ebce52a0bcb17ff64ad52020c66e473f6d5c63ca592",
+    "perception.py": "b53b0ece4899a7bf319b56294ff953d60be340cded2dd0a5bee0e6e83c160be2"
+  },
+  "frozen_at": 1798410350.3875203,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250.20261227T211639Z-seedc",
+  "submission_digest": "ebc0d4898278343a791352b4d67f4538c63de9805c4f2fe706c769b9169cbf3a",
+  "task": "RememberColor3-VLA-v0",
+  "trial": "20261227T220428Z_8b7353550c"
+}

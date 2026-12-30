@@ -1,0 +1,26 @@
+{
+  "bundle": "7d62688da2864740a35691e2bdab97e9",
+  "complete": true,
+  "files": {
+    "camgeo.py": "6745252e2090b903d4844697919de83a4e0a462d992289954540813555b9535d",
+    "controller.py": "29b09b7c8d2a123b5d81c8c1f489b8c51c25c0d7b30f495922dcc7f7d61877f4",
+    "obsparse.py": "5369110ab7acd19a30f7898ee6638b37781330422b33182700c8f6da108d5093",
+    "perception.py": "e925c27a859bda24f0e85804f0441020590fa1b633a759b83d10988805520d0b",
+    "robot.py": "07d2707188bcb11b0a2ca9d26b7a4dbc3a0c6200496e06d9f65932ec135b85b6"
+  },
+  "frozen_at": 1797656801.521325,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 17
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "d655a09c966912776808aa28b7332e0247d18fb6d341be7e03d330266c827b6d",
+  "task": "T19_SauceMilkJuiceCabinet",
+  "trial": "20261219T043337Z_cf9c33ce61"
+}

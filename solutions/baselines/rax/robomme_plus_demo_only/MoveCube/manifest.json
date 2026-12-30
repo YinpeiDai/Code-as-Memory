@@ -1,0 +1,33 @@
+{
+  "bundle": "9ddc9d8c6ebf462da187a92d4fcb4f03",
+  "complete": false,
+  "files": {
+    "classify.py": "7d10b87fd474086aaab148115518099701da91e99a5792a65772346f2bd3197b",
+    "controller.py": "2e52da923af110d44363a0176b5f6276c800dd01e25ae95c25b32db50c4299d6",
+    "geometry.py": "06a0f5a7cb063d385d8013dff116e61c0c0415bc300367a99fe3767f610307e2",
+    "m_other.py": "3b7a65f6af69a0d01e85dfb20f299c40724ebe038c09a5e4ff2b885efce062bd",
+    "m_push.py": "5b53eadc69fdd5f253d20fc96a6a34ff517d41de64517f98f004955a95a85182",
+    "obs.py": "af68549ab032aa2dce254ce218d47b05f5c82975fbf587285a1b53b5024bab73",
+    "perception.py": "53a5e891b6da70540c252964bd864cdadfa3862e21eb455c06d5b7699a45ffca",
+    "robot.py": "252dc55c194299df3c69735188341ca81a47c46f63f61db0309dd32afeddaebd",
+    "scene.py": "9b105183a793fa878a2cf003fca1f6b84e0c3b54e5fe85d05c31a4bd7b9e77a5",
+    "skills.py": "206ad7912017ffafc9ecdc0639b72b38525f223c5b91a3a24dafb51282ebce8d"
+  },
+  "frozen_at": 1798497201.7438617,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 45,
+    "successes": 3
+  },
+  "method": "rax",
+  "missing": [
+    "bg_front.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "b6115ae6a2bdea9204d2a2a64b180a3c2c392fbf12e666b834dc07e4afaf147f",
+  "task": "MoveCube",
+  "trial": "20261228T211823Z_bc92c254ae"
+}

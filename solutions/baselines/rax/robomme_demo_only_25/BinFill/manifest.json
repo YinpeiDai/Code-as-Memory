@@ -1,0 +1,28 @@
+{
+  "bundle": "dce0bb3dd75943d8ba4e35083716dfe6",
+  "complete": false,
+  "files": {
+    "controller.py": "209af5527b92b36b693d7c8900ab90fe9d113a9845e1ca8f82038c4560294845",
+    "geom.py": "5fe3b85efe5dd7a3a49c023c8b1e34b33ec06db6211746b3a192571c56156492",
+    "obsio.py": "24c0bb7970cb5cba0659b278f350d98031f4b1705656844012de73aa78de5a04",
+    "percep.py": "988e31bd1380dc5afd3b424f13586ada27451a874776dd7022c336269a599e8f"
+  },
+  "frozen_at": 1797630265.9640794,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "mask_closed.npy",
+    "mask_open.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "1b32657c743fad2339ff55c9e061012f7f0c31e6d332e6c4d59f5eb66d2b139d",
+  "task": "BinFill",
+  "trial": "20261218T212150Z_1a4fd83f77"
+}

@@ -1,0 +1,25 @@
+{
+  "bundle": "6d3446ce9e2c46a78a3802cef9641350",
+  "complete": true,
+  "files": {
+    "controller.py": "96d794054b60b3ede9b4d7ce45bb840bac61cff13d3a38dd450271a2eb9474bb",
+    "geom.py": "e693c01a5781ecfcc490b76bb1cefad3889416df2d698d16ecb73519b32a6b63",
+    "motion.py": "c2ade4e4d579490cf055908032cca354a9ad1fac243a1de3daa60ce6f67dec82",
+    "perceive.py": "56915e2839ef42ae7eb37fefbbaa499c3926883132d8c000385643728ebe1fa0"
+  },
+  "frozen_at": 1797655801.9382377,
+  "held_out": {
+    "counted_attempts": 19,
+    "episodes": 50,
+    "successes": 44
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "e89b994f30c432d671371dd97829c2259af56b2ba968b4c58d1363f69b542134",
+  "task": "T06_PourSauceCookiesTwice",
+  "trial": "20261219T022427Z_590192583d"
+}

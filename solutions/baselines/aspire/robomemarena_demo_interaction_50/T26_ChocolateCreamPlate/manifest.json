@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "33ffbf00cbe2ff5ef5fe699307794c786cf70be567c5dd1e68f22e72c8d56b1c"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 37,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "33ffbf00cbe2ff5ef5fe699307794c786cf70be567c5dd1e68f22e72c8d56b1c",
+  "task": "T26_ChocolateCreamPlate"
+}

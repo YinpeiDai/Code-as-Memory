@@ -1,0 +1,25 @@
+{
+  "bundle": "31ce7e6dd4954b9f9561cbbb5e71a9cc",
+  "complete": false,
+  "files": {
+    "controller.py": "44a98fcd9ae78b57370f7b73804b8735835857aff4f99e330d40d8540472490e",
+    "perception.py": "218f40e0f0e222a284be9b3b1f52222e365090c6cffa75736cdcb23f2969fb44"
+  },
+  "frozen_at": 1797653507.333058,
+  "held_out": {
+    "counted_attempts": 9,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "reference.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "c2980c333329a8b0feb52b8261b320b9962e58c0ce7b1ba587cbc1c2ca55c5d2",
+  "task": "T10_PourWineMugTwice",
+  "trial": "20261219T022435Z_d4a0ee777c"
+}

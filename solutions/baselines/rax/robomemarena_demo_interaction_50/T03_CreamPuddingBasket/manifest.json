@@ -1,0 +1,25 @@
+{
+  "bundle": "af7eed3196df42a8b7714ea212e8bad9",
+  "complete": true,
+  "files": {
+    "controller.py": "34a72804f46b91d718813328d18db585486288e7c65f8b6e8353729399ffa9bc",
+    "perception.py": "9c6c247087cc7b358e2dcbeca3cf72a785d34af87600650ed51172482a83a194",
+    "robot.py": "6ecf16662424e1489078e575b35cbd65322593e46b5c7abf6930115e944b3459",
+    "task.py": "6273674a5b239ed7ce6936de200c16d8596a435e30abbc4d703609dc00c7c368"
+  },
+  "frozen_at": 1797658170.9358902,
+  "held_out": {
+    "counted_attempts": 12,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "799c765ac86be7a030bea1e1a7b7ed4e335543c097ec521c4db103440024c2ba",
+  "task": "T03_CreamPuddingBasket",
+  "trial": "20261219T022424Z_11cddfc9ed"
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "3ac66ab2f29e4356918a7bcdf12e69ae",
+  "complete": true,
+  "files": {
+    "controller.py": "66fbf4a70d452b1b4884ff32da1f15793823594e466954c93a2d2b4f4eaea049",
+    "obsparse.py": "2a055356e94aa60e661f737950285e2f9f73d8be5e79108179e021a3226efd71",
+    "perception.py": "7da3fad93e37671223b27ebfcd63b4211199d6386bbc92dd438aa498e08fa6f5"
+  },
+  "frozen_at": 1798637089.3662162,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1.20261230T134500Z-robomme-initialized",
+  "submission_digest": "13bacc301c3086e99accd3edcff4244b4aad884bebd439ce3611d4400f087aa1",
+  "task": "PickHighlight",
+  "trial": "20261230T131208Z_e2cfca4562"
+}

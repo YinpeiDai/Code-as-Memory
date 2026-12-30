@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "b98a94cd506507eeb5c5cb74bbe6606c6524de0816fdf007f8fabefa4819fd4e"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 6
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "b98a94cd506507eeb5c5cb74bbe6606c6524de0816fdf007f8fabefa4819fd4e",
+  "task": "T19_SauceMilkJuiceCabinet"
+}

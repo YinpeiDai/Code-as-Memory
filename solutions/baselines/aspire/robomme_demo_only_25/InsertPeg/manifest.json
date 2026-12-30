@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "a69eb34d169726390acd62c226cd9caaf8c93cc0e363da6d1affb2404962d41e"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 49
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_demo_only_25",
+  "submission_digest": "a69eb34d169726390acd62c226cd9caaf8c93cc0e363da6d1affb2404962d41e",
+  "task": "InsertPeg"
+}

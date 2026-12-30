@@ -1,0 +1,279 @@
+{
+  "arms": [
+    {
+      "incomplete": [
+        "BinFill",
+        "ButtonUnmaskSwap",
+        "InsertPeg",
+        "RouteStick",
+        "StopCube",
+        "VideoPlaceButton",
+        "VideoPlaceOrder",
+        "VideoRepick"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomme_demo_only_25",
+        "robomme_demo_only_25.20261218T213000Z"
+      ],
+      "scored_episodes": 800,
+      "setting": "robomme_demo_only_25",
+      "tasks": 16
+    },
+    {
+      "incomplete": [
+        "observe_and_pickup",
+        "press_button",
+        "put_back_block",
+        "swap_T"
+      ],
+      "method": "rax",
+      "preparations": [
+        "rmbench_demo_only_50"
+      ],
+      "scored_episodes": 996,
+      "setting": "rmbench_demo_only_50",
+      "tasks": 10
+    },
+    {
+      "incomplete": [
+        "RememberColor9-VLA-v0"
+      ],
+      "method": "rax",
+      "preparations": [
+        "mikasa_demo_only_250",
+        "mikasa_demo_only_250.20261227T211635Z-seedb",
+        "mikasa_demo_only_250.20261227T211639Z-seedc"
+      ],
+      "scored_episodes": 250,
+      "setting": "mikasa_demo_only_250",
+      "tasks": 5
+    },
+    {
+      "incomplete": [],
+      "method": "rax",
+      "preparations": [
+        "mikasa_demo_interaction_50"
+      ],
+      "scored_episodes": 250,
+      "setting": "mikasa_demo_interaction_50",
+      "tasks": 5
+    },
+    {
+      "incomplete": [
+        "T02_ButterPopcornBasket",
+        "T04_ButterNonEmptyDrawer",
+        "T05_ButterEmptyDrawer",
+        "T06_PourSauceCookiesTwice",
+        "T07_PourSauceFrypanTwice",
+        "T08_ChocolateFrypanPourSauceTwice",
+        "T09_ButterFrypanPourSauceTwice",
+        "T12_CookiesChocolateMiddleDrawer",
+        "T13_CookiesButterMiddleDrawer",
+        "T14_CookiesChocolateDrawers",
+        "T16_PourMilkMugTwice",
+        "T17_ButterChocolateMiddleDrawer",
+        "T18_ChocolateButterCabinet",
+        "T23_CreamPopcornMicrowave",
+        "T24_CookiesPopcornMicrowave",
+        "T25_ButterCreamPlate",
+        "T26_ChocolateCreamPlate"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomemarena_demo_only_50"
+      ],
+      "scored_episodes": 1300,
+      "setting": "robomemarena_demo_only_50",
+      "tasks": 26
+    },
+    {
+      "incomplete": [
+        "T04_ButterNonEmptyDrawer",
+        "T10_PourWineMugTwice",
+        "T11_CookiesTopButterMiddle",
+        "T14_CookiesChocolateDrawers",
+        "T22_PourSauceCookiesMicrowave",
+        "T23_CreamPopcornMicrowave",
+        "T24_CookiesPopcornMicrowave"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomemarena_demo_interaction_50"
+      ],
+      "scored_episodes": 1300,
+      "setting": "robomemarena_demo_interaction_50",
+      "tasks": 26
+    },
+    {
+      "incomplete": [
+        "BinFill",
+        "ButtonUnmask",
+        "MoveCube",
+        "PatternLock",
+        "PickXtimes",
+        "RouteStick",
+        "StopCube",
+        "SwingXtimes",
+        "VideoPlaceButton",
+        "VideoPlaceOrder",
+        "VideoRepick",
+        "VideoUnmask"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomme_plus_demo_only"
+      ],
+      "scored_episodes": 795,
+      "setting": "robomme_plus_demo_only",
+      "tasks": 16
+    },
+    {
+      "incomplete": [
+        "BinFill",
+        "ButtonUnmaskSwap",
+        "VideoPlaceOrder"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomme_plus_interaction_10"
+      ],
+      "scored_episodes": 794,
+      "setting": "robomme_plus_interaction_10",
+      "tasks": 16
+    },
+    {
+      "incomplete": [
+        "BinFill",
+        "StopCube",
+        "VideoPlaceOrder"
+      ],
+      "method": "rax",
+      "preparations": [
+        "robomme_plus_demo_interaction_10"
+      ],
+      "scored_episodes": 791,
+      "setting": "robomme_plus_demo_interaction_10",
+      "tasks": 16
+    },
+    {
+      "incomplete": [],
+      "method": "rax",
+      "preparations": [
+        "robomme_plus_interaction_1",
+        "robomme_plus_interaction_1.20261230T134500Z-robomme-initialized"
+      ],
+      "scored_episodes": 721,
+      "setting": "robomme_plus_interaction_1",
+      "tasks": 15
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomme_demo_only_25"
+      ],
+      "scored_episodes": 800,
+      "setting": "robomme_demo_only_25",
+      "tasks": 16
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "rmbench_demo_only_50",
+        "rmbench_demo_only_50.20261223T011831Z",
+        "rmbench_demo_only_50.20261223T060951Z"
+      ],
+      "scored_episodes": 996,
+      "setting": "rmbench_demo_only_50",
+      "tasks": 10
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "mikasa_demo_only_250",
+        "mikasa_demo_only_250.20261227T211642Z-seedb",
+        "mikasa_demo_only_250.20261227T211645Z-seedc"
+      ],
+      "scored_episodes": 250,
+      "setting": "mikasa_demo_only_250",
+      "tasks": 5
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "mikasa_demo_interaction_50",
+        "mikasa_demo_interaction_50.20261226T221205Z"
+      ],
+      "scored_episodes": 250,
+      "setting": "mikasa_demo_interaction_50",
+      "tasks": 5
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomemarena_demo_only_50"
+      ],
+      "scored_episodes": 1300,
+      "setting": "robomemarena_demo_only_50",
+      "tasks": 26
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomemarena_demo_interaction_50",
+        "robomemarena_demo_interaction_50.20261223T011831Z"
+      ],
+      "scored_episodes": 1300,
+      "setting": "robomemarena_demo_interaction_50",
+      "tasks": 26
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomme_plus_demo_only"
+      ],
+      "scored_episodes": 795,
+      "setting": "robomme_plus_demo_only",
+      "tasks": 16
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomme_plus_interaction_10"
+      ],
+      "scored_episodes": 795,
+      "setting": "robomme_plus_interaction_10",
+      "tasks": 16
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomme_plus_demo_interaction_10"
+      ],
+      "scored_episodes": 742,
+      "setting": "robomme_plus_demo_interaction_10",
+      "tasks": 16
+    },
+    {
+      "incomplete": [],
+      "method": "aspire",
+      "preparations": [
+        "robomme_plus_interaction_1",
+        "robomme_plus_interaction_1.20261230T134500Z-robomme-initialized"
+      ],
+      "scored_episodes": 0,
+      "setting": "robomme_plus_interaction_1",
+      "tasks": 14
+    }
+  ],
+  "schema": "cam-baselines-solutions/1"
+}

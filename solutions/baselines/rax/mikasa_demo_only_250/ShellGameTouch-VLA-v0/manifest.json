@@ -1,0 +1,22 @@
+{
+  "bundle": "0a1f4db1985d43c7ac467bab4d496c2a",
+  "complete": true,
+  "files": {
+    "controller.py": "fc9cf0e70c2cb2dd773589fb874dcd1def76135034a4525b510415051f3e777a"
+  },
+  "frozen_at": 1798411984.921423,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 6
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250.20261227T211639Z-seedc",
+  "submission_digest": "fb10095a3c69f4e33e61280499d729d10cca38894cb4f5e645e350a66495e40c",
+  "task": "ShellGameTouch-VLA-v0",
+  "trial": "20261227T224108Z_ee93cbac5f"
+}

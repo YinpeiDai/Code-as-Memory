@@ -1,0 +1,25 @@
+{
+  "bundle": "9e793e89ae554b30b0ca439e776bd8e9",
+  "complete": true,
+  "files": {
+    "controller.py": "81995b10f84a98df49982c032ba84c48c4b8bcd1326f2277882f90130a6c3926",
+    "perception.py": "b3ee3a101a80baadd960262e58784b0d22da41e6897b2da9df50204088db88c1",
+    "robot.py": "c65d12981aa7ded245fc0b5c8f17cb9e85b41f3acd2ec526b6b3a213effc15b8",
+    "scene.py": "a93ff36c2799d75b155b8046cdf5f392177d2f53cca0d9b1a286bb15ba3a77d1"
+  },
+  "frozen_at": 1797658752.7919593,
+  "held_out": {
+    "counted_attempts": 17,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "f7a79ef36317dd4add4f98406925ba7b93662902d8a4dc78e1e142373fe09224",
+  "task": "T16_PourMilkMugTwice",
+  "trial": "20261219T022529Z_6983ed7639"
+}

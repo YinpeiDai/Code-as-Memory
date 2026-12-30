@@ -1,0 +1,25 @@
+{
+  "bundle": "992d57494ccb45f0b9234f52a5feecce",
+  "complete": true,
+  "files": {
+    "controller.py": "4f7b09a798cb2d3b7f0f31512a40e44ade9564763056623c6481a6b5a44a3352",
+    "obs.py": "1e3df3dc986317aec08f50b3cc142a7f508415e4c0acbaf8620de4f325b032f1",
+    "percep.py": "19abe47f6868269a2452ce789e5bc043d4986b4a1fb7bd99ccd2d5b59078289b",
+    "video.py": "183afdcfba6c26dadff928af9d509c71387261fc8e68551edf3817699cf396ad"
+  },
+  "frozen_at": 1797635048.2512817,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 10
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "1e448e941c206118795a2b1c445ff98f8d81019f7c5c5661022afc3e79f36d41",
+  "task": "VideoUnmask",
+  "trial": "20261218T225018Z_28cb7d22e4"
+}

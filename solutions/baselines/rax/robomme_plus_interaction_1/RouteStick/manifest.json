@@ -1,0 +1,23 @@
+{
+  "bundle": "b8d6b772839f42e5b4aec2bd4658e1a2",
+  "complete": true,
+  "files": {
+    "CHECKLIST.md": "e0a57981648fc62f485cf931028502efca02a7a06a7b0ed198b082d0a1489abe",
+    "controller.py": "9bba82f352fa85227bc847fcbc5f1abcc2bf4afcbf85ac1c6441e9690a0a5b7f"
+  },
+  "frozen_at": 1798653203.2423327,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_1",
+  "submission_digest": "d70f80461c644c20d46e8e8968f095453767a60a00ad564e692cb063958e1d0d",
+  "task": "RouteStick",
+  "trial": "20261230T173708Z_0b332b9ba7"
+}

@@ -1,0 +1,30 @@
+{
+  "bundle": "bf3f9cd46a37444ba63e0babd9919c9f",
+  "complete": false,
+  "files": {
+    "controller.py": "cf0f5daf34080cb97356ae4f120d8066515944465459d9ee331dd6c905e9e18f",
+    "perceive.py": "7405fa666c440e4186ede81b4f7e9db579a9dc298909806dc7180e111f18dea9",
+    "perception.py": "504305d2a2a73fe074363546cff9af9387617bec6088ee515d4d229879b00065",
+    "policy.py": "6a1d0816470e0c9368f706b346e5e23b3ff9d21a3634f0b35ae1f1dbbd8114f7",
+    "vision.py": "55af51987503f2669b2ab276af4eca27f3f9194ecb6bce5d44abb5d7a2bc6c24"
+  },
+  "frozen_at": 1797648172.5215945,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "agentview_ref0.npy",
+    "pan_fit.npy",
+    "wrist_ref0.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "4307af93c580574ee36f37ab6d950d0a0307d4dcbe18cfe04b91450486d34f1b",
+  "task": "T08_ChocolateFrypanPourSauceTwice",
+  "trial": "20261219T022430Z_a467b17034"
+}

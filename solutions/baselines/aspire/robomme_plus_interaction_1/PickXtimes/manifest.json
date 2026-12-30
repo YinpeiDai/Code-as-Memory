@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "1a6ed0a607f3d6ad523f053bde67629805a0f54deea3746c7247ea668c7a1c7b"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 1,
+    "episodes": 0,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_1",
+  "setting": "robomme_plus_interaction_1",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_1",
+  "submission_digest": "1a6ed0a607f3d6ad523f053bde67629805a0f54deea3746c7247ea668c7a1c7b",
+  "task": "PickXtimes"
+}

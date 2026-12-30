@@ -1,0 +1,26 @@
+{
+  "bundle": "2bcda8319ccd4d6c9f47578467722d74",
+  "complete": true,
+  "files": {
+    "cb_geom.py": "445726f6c81d8f483a23c3e5fdd948ab76ae8266d8988f2691b8c699a0c69fcd",
+    "cb_mcpio.py": "7337f4029d9eea2c92547c02443edfccb1a87e745ca8d21d23f41607da2ad3e1",
+    "cb_perception.py": "e5e34cbe2e1e27e83e580a9154bde7c9810783c7cc37e8989df3a1663ae219d1",
+    "cb_robot.py": "2d0f8f7033b962dbf172d893bf99740a175b59a2f90983e562e72e50d21a9d57",
+    "controller.py": "56d495b8ad4106a4aa212e9ca80ff7e255e5883741fa80f6784af391a6055969"
+  },
+  "frozen_at": 1797642121.2361348,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 100,
+    "successes": 7
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "setting": "rmbench_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/rmbench_demo_only_50",
+  "submission_digest": "786538d86c53c4394386369a5ad56fddbe30c923bd4558a19466c6263a9400da",
+  "task": "cover_blocks",
+  "trial": "20261219T002731Z_2aa051a8e1"
+}

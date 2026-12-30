@@ -1,0 +1,25 @@
+{
+  "bundle": "da2f79fe8eb64cb6924bc58cbc8c357b",
+  "complete": true,
+  "files": {
+    "controller.py": "c595c4a0f5ff07b52b75ac15ed093db9a069f8891c7bc1ee2b4f91040c7d8c6b",
+    "demo_actions.json": "035a2a64d7df8dcd6276d65d6f5b87075ac8f1f3fe0ba39b9a054e1c389785c9",
+    "params.json": "d7c218b96980d642ed02c701a21de8ebb16fd4a26d4889f02cb2d14719ce6d3c",
+    "perception.py": "96c91059d6656a0868537609ade2e9344ddef693d3d04fa82fa46d5cd60db564"
+  },
+  "frozen_at": 1797650155.7488167,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "2acb7c08dc9d03ab1cabcd517e143f83ea89c4a0e112d26925afc9233cfca496",
+  "task": "T01_CookiesTomatoBasket",
+  "trial": "20261219T022422Z_134b87b558"
+}

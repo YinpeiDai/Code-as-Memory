@@ -1,0 +1,27 @@
+{
+  "bundle": "e7f432889bdb4050a8dff928364a41fd",
+  "complete": true,
+  "files": {
+    "controller.py": "fa2d5c84be93e5012fecc6c0a39b125f1029eaf7e22c4bb3a4e9563f8bb22e7d",
+    "motion.py": "a96e2e2b7bcb3fac69672b62d750ac3dd6be8fbd7f010ff6e12ea8202dbf0519",
+    "objects.py": "9a5e28ce2440e46a83518f6b80989c33204936a97458508cd37dc9b62faca66d",
+    "perception.py": "c7098beb7e2055c873fab3a267a7fb78629ce2eef271a21cc30744bc711cc121",
+    "scene.py": "d71f37fc6b601a21b263a1ca8c10ee9de53db5124f6410fcd9d57e9894b82b46",
+    "skills.py": "1a2edd2a7350a2a182f62a215805b93fcddfdedbdda75e68f0d1e77eeb77ab13"
+  },
+  "frozen_at": 1797666239.010189,
+  "held_out": {
+    "counted_attempts": 13,
+    "episodes": 50,
+    "successes": 25
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "65281dd7d659943456bdd789e3f6a20ff02e6ed5b5293cd5ad3d77f5be9ab000",
+  "task": "T19_SauceMilkJuiceCabinet",
+  "trial": "20261219T045232Z_559cf2f760"
+}

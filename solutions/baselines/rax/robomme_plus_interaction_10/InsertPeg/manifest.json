@@ -1,0 +1,22 @@
+{
+  "bundle": "27c9d50acdee4bdba07c1a7190c0a2ae",
+  "complete": true,
+  "files": {
+    "controller.py": "79955d77f316e2f4e18e725a11adf7ebfde1d335d642e756f851f33aa8918c98"
+  },
+  "frozen_at": 1798521373.2354362,
+  "held_out": {
+    "counted_attempts": 10,
+    "episodes": 50,
+    "successes": 10
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_interaction_10",
+  "submission_digest": "3586b29f9f92be040318f84b475f0bc5d7f3ad14cf28fd857aa36e869ab00b6e",
+  "task": "InsertPeg",
+  "trial": "20261229T030440Z_a524c40575"
+}

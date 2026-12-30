@@ -1,0 +1,24 @@
+{
+  "bundle": "fbfb7261a33d4641b580ac07906a8c44",
+  "complete": true,
+  "files": {
+    "controller.py": "2ac7bffd6acb1d4425e7bd7c51f3e351ae783e1dc196fe5fd4a1b0a080f47610",
+    "perception.py": "548f51d7851e2e7dc5fdaed211de0180a1788af94a578851ceea121d1b2f9057",
+    "video.py": "be471efab9508effc7774f22acf18d37a4c7677aee83f29ec6e8ab6a6ab9059c"
+  },
+  "frozen_at": 1797630544.2234185,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "532ec2ca0789bce96a46bb4dcdd0e7b55654e3425a4da795fab7057b11e263c0",
+  "task": "PatternLock",
+  "trial": "20261218T212154Z_69fefc5b48"
+}

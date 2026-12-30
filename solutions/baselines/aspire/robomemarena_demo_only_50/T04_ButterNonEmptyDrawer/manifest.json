@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "6b250a9547f825cef979b3ac0c46a59d79d60eb690d6b1188c9ca8091a4ce39c"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 1
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "6b250a9547f825cef979b3ac0c46a59d79d60eb690d6b1188c9ca8091a4ce39c",
+  "task": "T04_ButterNonEmptyDrawer"
+}

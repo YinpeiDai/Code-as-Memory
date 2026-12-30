@@ -1,0 +1,24 @@
+{
+  "bundle": "259b9b952a58403fa09c9f4405f02324",
+  "complete": true,
+  "files": {
+    "controller.py": "4a2910483f7fd608d574ea815325149458ba24bb45cdd4a33e54e8d548236140",
+    "geom.py": "954afbf1da4614c42150b027a4b65f1b5b2fad1dfdafe6d1bf303d8c313be6f8",
+    "robot.py": "d7c9cf5a74b50f20232b94dd18ef2bd15bace304bef26b6d008e9c5ccd6e4517"
+  },
+  "frozen_at": 1797629792.9202895,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 5
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "e3bb3ba4b72062358466001e53cd9a9d3780d5f3b4ac2a742e247b132b750e73",
+  "task": "ButtonUnmask",
+  "trial": "20261218T212151Z_c2cb2131b2"
+}

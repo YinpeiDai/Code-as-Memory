@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "d4f997c08be4c67b825fdc2abce11e6ad8b3362271eb2182445a16bb20b64bc8"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 41
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "d4f997c08be4c67b825fdc2abce11e6ad8b3362271eb2182445a16bb20b64bc8",
+  "task": "T02_ButterPopcornBasket"
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "3e99296b8ab44e208406058b526753ee",
+  "complete": true,
+  "files": {
+    "controller.py": "0e4c99c15f0db35eba3d8f3c556acfb7cd7490c58d4c113e55fab6d2286328a4",
+    "model.json": "79a624004a80bcb9272dc911490d02a9e9f87b0f383ff6809a74bfa118f7c19b",
+    "percept.py": "dc4d8e8b90db8affe12808c6db31718153dd55579f85480112a63d762822b3eb"
+  },
+  "frozen_at": 1797655446.4564831,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "2670688d191fa5e5cbc22e9d331ee4f0237e8b99ec0f9e8fe500227117ad0bc9",
+  "task": "T20_CookiesChocolateMicrowave",
+  "trial": "20261219T043432Z_b409b42eb3"
+}

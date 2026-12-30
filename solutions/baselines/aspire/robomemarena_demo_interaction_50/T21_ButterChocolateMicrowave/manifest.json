@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "eb5bdf435e5d2aca6f7a60e149af9db665586838e73e24b4a8c973e610c6d025"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 35,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "eb5bdf435e5d2aca6f7a60e149af9db665586838e73e24b4a8c973e610c6d025",
+  "task": "T21_ButterChocolateMicrowave"
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": "6808295425e74b0a93c331ac04960732",
+  "complete": true,
+  "files": {
+    "controller.py": "f5975c4ba50c1c360aa4339868c4e17e64a6ebcc5d5a9ae9ae55156b6e8c4d0a",
+    "perception.py": "a757c3b96dadc03f760db4acfa9e3a70a70d4040b4137a9fca557b38fbdc3841",
+    "robot.py": "7f0dbbee681ff3e94d70649de2cf3a87c562b308f920c1367f5434c45848d795"
+  },
+  "frozen_at": 1797665260.6324158,
+  "held_out": {
+    "counted_attempts": 9,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "d1c1fa74d2b6151eb8b9d80d4f9b8ce5aae5134363c3566d95e217bb2d6abdb4",
+  "task": "T17_ButterChocolateMiddleDrawer",
+  "trial": "20261219T041616Z_fcd20ac0f8"
+}

@@ -1,0 +1,27 @@
+{
+  "bundle": "572be325f163483d8341f51f064de842",
+  "complete": false,
+  "files": {
+    "controller.py": "a62c5e6f6f63aac9fa7a3e9e16cc238f80985b662f14fad56b16104522efc692",
+    "follower.py": "64ff3e4647fa7c1c29a1b88884c22bfdefc23f8272b30ba7cf52a85c0cf8b43c",
+    "lib.py": "71c0496ccd00ef3905229467b86c2396a42fefaf4b130c5b52c03fb67eb88048",
+    "perception.py": "beba06f835b49adb0f24dcdc20bab474277e4d10882e97edbaf18f51ac66063b"
+  },
+  "frozen_at": 1797670882.7118447,
+  "held_out": {
+    "counted_attempts": 19,
+    "episodes": 50,
+    "successes": 40
+  },
+  "method": "rax",
+  "missing": [
+    "refs.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "536ff530a7cbb3be4e3273dd47bfa9e8efa5d6dff4221b13d9dfe63befa3e768",
+  "task": "T11_CookiesTopButterMiddle",
+  "trial": "20261219T022438Z_37107340b5"
+}

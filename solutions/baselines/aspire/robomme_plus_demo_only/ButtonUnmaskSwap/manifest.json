@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "4156db1ef53ccaa1630b61f6157aa268a171677126a2af356d5bdd95c739a95a"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_only",
+  "submission_digest": "4156db1ef53ccaa1630b61f6157aa268a171677126a2af356d5bdd95c739a95a",
+  "task": "ButtonUnmaskSwap"
+}

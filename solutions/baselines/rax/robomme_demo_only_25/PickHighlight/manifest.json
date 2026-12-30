@@ -1,0 +1,25 @@
+{
+  "bundle": "44d4e41b3a804f8095f9019d881facd8",
+  "complete": true,
+  "files": {
+    "controller.py": "207a348596d548e1876db1c30f398b2a2f692f29575922b0de747fe5cb65c965",
+    "motion.py": "49cab7bdaf1f31b742b08274005de5eb0c281a586679e56356840ddf9e4c20ba",
+    "perception.py": "5dc4884d4cefa3882f8727f92f11ed52bb8e976e5d763d6c9904decde9f87f9e",
+    "robot_io.py": "d687a608876ce59f28034d1b5e7ff256f3b7286d80d9c736aeef2596c40d4275"
+  },
+  "frozen_at": 1797630044.2797503,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25",
+  "setting": "robomme_demo_only_25",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_demo_only_25.20261218T213000Z",
+  "submission_digest": "3dd3c1161255ba557e70b713b78b2a9405362c1008a8f3be3d84d16d4cf4730f",
+  "task": "PickHighlight",
+  "trial": "20261218T212155Z_6cb499000d"
+}

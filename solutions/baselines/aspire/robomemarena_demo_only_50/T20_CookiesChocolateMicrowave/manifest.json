@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "012dd47489ce99f3f54c00503cc9e0c4ee6e610b1282a8af4bf6f4ae67b3e49a"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "012dd47489ce99f3f54c00503cc9e0c4ee6e610b1282a8af4bf6f4ae67b3e49a",
+  "task": "T20_CookiesChocolateMicrowave"
+}

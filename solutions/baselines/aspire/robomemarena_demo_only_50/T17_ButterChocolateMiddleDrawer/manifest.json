@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "3a5120853c8272a88b8872cc888728cc30ab65ed29e8801415ef2ed93d33348b"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 11
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_only_50",
+  "submission_digest": "3a5120853c8272a88b8872cc888728cc30ab65ed29e8801415ef2ed93d33348b",
+  "task": "T17_ButterChocolateMiddleDrawer"
+}

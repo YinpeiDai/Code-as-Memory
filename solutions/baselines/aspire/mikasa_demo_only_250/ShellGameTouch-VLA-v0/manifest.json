@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "3f42f209584410e9510858527b7d526ae72476963775cc073a12a933dcb31e37"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/aspire/mikasa_demo_only_250.20261227T211645Z-seedc",
+  "submission_digest": "3f42f209584410e9510858527b7d526ae72476963775cc073a12a933dcb31e37",
+  "task": "ShellGameTouch-VLA-v0"
+}

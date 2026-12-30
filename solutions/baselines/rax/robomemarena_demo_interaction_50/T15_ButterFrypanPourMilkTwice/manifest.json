@@ -1,0 +1,24 @@
+{
+  "bundle": "88c74188d02240d29b9026f01b6677aa",
+  "complete": true,
+  "files": {
+    "controller.py": "934174a0ae058d444348926ba9018efb25b9520aaca8e117f3b468318ed64fb8",
+    "lib.py": "8cdc12678f02a12aa267376c04e8daf816d97aac82058d9968b02a5f211386d0",
+    "percep.py": "f3318c6a4ff64dd6f113b3b65185981638cb44936e0b1abc5a8fc3130a051e2c"
+  },
+  "frozen_at": 1797652455.141629,
+  "held_out": {
+    "counted_attempts": 9,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "a7655696da2f1101c879834bb610efa1374dbee841a6842ecec25a123b75b93d",
+  "task": "T15_ButterFrypanPourMilkTwice",
+  "trial": "20261219T022527Z_b913e19ed5"
+}

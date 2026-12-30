@@ -1,0 +1,24 @@
+{
+  "bundle": "2dbb72e7ffad46aa8b47f68165bd4cac",
+  "complete": true,
+  "files": {
+    "controller.py": "d769449a42bb629f667afcd082f11fa4e578406cfef715c3378e40b46bd9d9c6",
+    "mcpio.py": "a0aed39f5d8b8a253c9b1b1ea568b5b20c595e2d9da933f21d9bbb49787a54a7",
+    "perception.py": "c0c94432ff7d7edcda43e3e7e0cc843ab7d403763ef17689adfe7674bbe2b6da"
+  },
+  "frozen_at": 1798411178.469723,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250",
+  "setting": "mikasa_demo_only_250",
+  "study": "/shared/CaM_baselines/studies/rax/mikasa_demo_only_250.20261227T211639Z-seedc",
+  "submission_digest": "53d18db25d18c810348c1e42bc3a59e4a2965d9857874e44dbcdfb854a2c22d6",
+  "task": "InterceptMedium-VLA-v0",
+  "trial": "20261227T215948Z_bedb7ae769"
+}

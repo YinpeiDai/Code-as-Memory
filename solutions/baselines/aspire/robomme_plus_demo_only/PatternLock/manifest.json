@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "940e428ba29cf0aee1e0390604c95dc5c901aa97a0212dbbaa021e1cb468af04"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 11
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_demo_only",
+  "submission_digest": "940e428ba29cf0aee1e0390604c95dc5c901aa97a0212dbbaa021e1cb468af04",
+  "task": "PatternLock"
+}

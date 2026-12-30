@@ -1,0 +1,30 @@
+{
+  "bundle": "535665250b874a3285ce82fd1085a948",
+  "complete": false,
+  "files": {
+    "controller.py": "ad7c5059530f736e381bd95aa9ed2c5774884b398bf145e32cfa42c419508511",
+    "geometry.py": "13a76330ac5555af9ccdb37335c2c83333d0f87326cd562b446e4d2199215a1a",
+    "mcpio.py": "101d632f6abfadf0df8b1a740ebdb76e6091add3ea25c11945085d3d2765cd6b",
+    "perception.py": "840dd46d9f08176735275ae12ea61e0428ea52ddbd7357620ccb4b7c2d384949"
+  },
+  "frozen_at": 1798495656.8975239,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 0
+  },
+  "method": "rax",
+  "missing": [
+    "front_template.npy",
+    "gripper_mask_closed.npy",
+    "gripper_mask_open.npy",
+    "wrist0_template.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "setting": "robomme_plus_demo_only",
+  "study": "/shared/CaM_baselines/studies/rax/robomme_plus_demo_only",
+  "submission_digest": "1b29d3960fb0be1bc5a6df551978f29f7c18fe8e88fac79793e9644d427eddaf",
+  "task": "ButtonUnmask",
+  "trial": "20261228T211820Z_a3fa110dbf"
+}

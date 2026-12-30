@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "cf2a77099741bf0eaabb2b6afdb0c89cc730d2d5263759142bba490a7d5fbbfa"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 9,
+    "episodes": 50,
+    "successes": 38
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_10",
+  "setting": "robomme_plus_interaction_10",
+  "study": "/shared/CaM_baselines/studies/aspire/robomme_plus_interaction_10",
+  "submission_digest": "cf2a77099741bf0eaabb2b6afdb0c89cc730d2d5263759142bba490a7d5fbbfa",
+  "task": "VideoUnmaskSwap"
+}

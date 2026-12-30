@@ -1,0 +1,26 @@
+{
+  "bundle": "757575c128a943af851ea25b6703e409",
+  "complete": false,
+  "files": {
+    "controller.py": "581e3ca6d59cf11729fe7c560a9380639119df0ac930ab996df691d54d4f735f",
+    "demos_meta.json": "40b29180a0529c7d602db54aabd8a8a4373730002468cd1f92b5a7fd5dd69c5f",
+    "percep.py": "f8c03dd457ad2b4e10a8ee5901c5c8752f8014e37479f591c41c389af96d7325"
+  },
+  "frozen_at": 1797647966.660264,
+  "held_out": {
+    "counted_attempts": 0,
+    "episodes": 50,
+    "successes": 46
+  },
+  "method": "rax",
+  "missing": [
+    "demos.npz"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "setting": "robomemarena_demo_only_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_only_50",
+  "submission_digest": "b86e6c1ac353f6657f04f245ea66ce8a19a42c0b0500d789d5b8067d722ca480",
+  "task": "T09_ButterFrypanPourSauceTwice",
+  "trial": "20261219T022433Z_0c25315352"
+}

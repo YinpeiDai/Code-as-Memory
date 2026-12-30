@@ -1,0 +1,27 @@
+{
+  "bundle": "ab0ee2252cf3433f910d71be4037e1e1",
+  "complete": false,
+  "files": {
+    "controller.py": "3c94b63c18bb9909c8b986362a6e96c76b83ea37f9383d67e031345c549bf5d8",
+    "motion.py": "7443d8367a0237a6a36070169c019e24e004e16c9034ae84672f1e03db00ac8b",
+    "perception.py": "339cce451416f5990c2169107282e7eb5307beeaf306635f8230a8b239f40a0b"
+  },
+  "frozen_at": 1797668184.2568944,
+  "held_out": {
+    "counted_attempts": 8,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "rax",
+  "missing": [
+    "dyn_coefs.npy",
+    "pull_rel.npy"
+  ],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/rax/robomemarena_demo_interaction_50",
+  "submission_digest": "cc7827e09706ad637d5b7cd595752125b2944fab054eb74f3f82eb97e774e120",
+  "task": "T22_PourSauceCookiesMicrowave",
+  "trial": "20261219T054233Z_aea5f79cf2"
+}

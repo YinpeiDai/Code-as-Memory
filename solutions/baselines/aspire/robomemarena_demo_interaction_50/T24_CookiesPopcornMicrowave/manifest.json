@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "64b28ff7e22ebb5a41fdeaec0b98829c20c2674f01adfacbb00e6e7a7c1bee32"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 14,
+    "episodes": 50,
+    "successes": 50
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "64b28ff7e22ebb5a41fdeaec0b98829c20c2674f01adfacbb00e6e7a7c1bee32",
+  "task": "T24_CookiesPopcornMicrowave"
+}

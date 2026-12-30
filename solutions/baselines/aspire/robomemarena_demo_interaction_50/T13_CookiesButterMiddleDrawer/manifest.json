@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "files": {
+    "program.py": "99f6d632f5d1b55937eaa50c94e11d62c7040ea4279cbfdd0cc2ed797ad4a2d5"
+  },
+  "frozen_at": null,
+  "held_out": {
+    "counted_attempts": 33,
+    "episodes": 50,
+    "successes": 47
+  },
+  "method": "aspire",
+  "missing": [],
+  "runtime": "python",
+  "scored_in": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "setting": "robomemarena_demo_interaction_50",
+  "study": "/shared/CaM_baselines/studies/aspire/robomemarena_demo_interaction_50.20261223T011831Z",
+  "submission_digest": "99f6d632f5d1b55937eaa50c94e11d62c7040ea4279cbfdd0cc2ed797ad4a2d5",
+  "task": "T13_CookiesButterMiddleDrawer"
+}
