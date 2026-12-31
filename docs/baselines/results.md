@@ -143,7 +143,15 @@ it does mean the T2 rows measure the transfer, not a ceiling.
 | VideoUnmaskSwap | 0 | 0 | 0 | 0 |
 
 Out of 50 per task except MoveCube, whose five refused identities are excluded
-in every RoboMME-Plus arm. Adaptation is not uniformly an improvement:
+in every RoboMME-Plus arm. The refusal is the benchmark's own: on identities 7,
+21, 22, 27 and 42 its scripted reference solution fails
+(`tasks/imitation/move_cube.py::_solve_reference_once` raising "MoveCube
+recorded demonstration failed"), so the episode is never built. Re-tested on
+2026-12-31 on the current harness with ASPIRE, whose policy files are intact:
+all five refused again at 0 steps in all three of its Plus arms. Each arm now
+records the exclusion in its own `excluded_identities.json`, which is also what
+stops a fill driver from relaunching the task forever. Adaptation is not
+uniformly an improvement:
 ASPIRE's `PickXtimes` falls 7 to 0, and its `RouteStick` and `SwingXtimes` do
 not move at all, which is what three demonstrations and no simulator attempt
 buys on a task whose failure is not a missing demonstration. `ButtonUnmask`,
@@ -306,6 +314,13 @@ affected files are listed per study, task and bundle under
 policies published in `solutions/baselines/` say `complete: false` with the
 missing names. The sweep now protects bundle, submission and workspace trees by
 path rather than trusting an extension.
+
+It also costs those arms their last few episodes. RAX's held-out collections are
+re-opened by importing the frozen bundle, so an episode that was never scored
+cannot be scored now: `robomme_plus_interaction_10` ends at 794 scored with
+`VideoUnmask` 15 unfillable, and `robomme_plus_demo_interaction_10` at 791 with
+`PickXtimes` 28 unfillable. Those are final numbers, not pending ones. ASPIRE's
+arms have no such hole.
 
 ## ASPIRE
 
