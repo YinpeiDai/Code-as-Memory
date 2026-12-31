@@ -106,15 +106,23 @@ def frozen_source(setting_name):
 def source_study(setting_name, *, method):
     """The study whose frozen programs this setting's development starts from.
 
-    Always the base preparation of that setting, never a revision of it: a
+    The base preparation of that setting by default, never a revision of it: a
     revision re-runs the same frozen programs on repaired infrastructure, and
     the development -- the workspace, the notes and the trial an adaptation
     continues -- lives in the preparation that did the developing.
+
+    A setting may name a different preparation per method through
+    ``initialize_revision``. One does: RAX's budget arms, whose source trials in
+    the base preparation no longer carry the array files their bundles recorded
+    (archive/infrastructure/20261230T1330Z_bundle-media-pruning-loss), so RAX
+    cannot import them and they were developed again.
     """
-    source = setting(setting_name).get("initialize_from")
+    entry = setting(setting_name)
+    source = entry.get("initialize_from")
     if not source:
         raise ValueError(f"{setting_name} initializes from nothing")
-    return study_path(method, source, revision="")
+    revision = (entry.get("initialize_revision") or {}).get(method, "")
+    return study_path(method, source, revision=revision)
 
 
 def adaptation_source(setting_name, task, *, method="rax"):

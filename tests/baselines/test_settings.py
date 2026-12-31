@@ -23,17 +23,35 @@ def test_the_adaptation_settings_follow_the_published_plan():
         entry = setting(name)
         assert is_adaptation(name)
         assert entry["benchmark"] == "robomme_plus"
-        #: CaM's own plan continues the method's RoboMME program at R0 and R10.
-        #: The lower budgets replicate the benchmark's published baselines
-        #: instead, which develop each budget on RoboMME-Plus from nothing.
-        budget = entry["attempts"]
-        assert entry.get("initialize_from") == (
-            "robomme_demo_only_25" if budget in (0, 10) else None
-        )
+        #: Every budget continues the method's own RoboMME program. Developing
+        #: a budget from nothing is what the published rows already measure.
+        assert entry.get("initialize_from") == "robomme_demo_only_25"
         #: RoboMME has no MoveCube program to carry forward.
         assert entry["blank_policy_tasks"] == ["MoveCube"]
         assert len(entry["tasks"]) == 16
         assert held_out_split(name) == "test"
+
+
+def test_rax_budget_arms_continue_a_redeveloped_robomme_source():
+    """The budget arms name the preparation each method starts from.
+
+    RAX's base RoboMME trials are the ones that scored S2, but their bundles no
+    longer hold the arrays they recorded, so RAX cannot import them; the budget
+    arms continue a preparation developed again for the purpose. ASPIRE starts
+    from one program file per task and keeps the base preparation. R0 and R10
+    were prepared before the loss and keep theirs.
+    """
+    from cam_baselines.launch import source_study
+
+    for budget in (1, 3, 5):
+        name = f"robomme_plus_interaction_{budget}"
+        assert source_study(name, method="rax").name == (
+            "robomme_demo_only_25.20261231T0130Z-source"
+        )
+        assert source_study(name, method="aspire").name == "robomme_demo_only_25"
+    for name in ("robomme_plus_demo_only", "robomme_plus_interaction_10"):
+        for method in ("rax", "aspire"):
+            assert source_study(name, method=method).name == "robomme_demo_only_25"
 
 
 def test_demonstration_counts_come_from_the_plan():
@@ -64,10 +82,13 @@ def test_the_adaptation_episode_configuration_records_results_only():
     assert config["held_out_split"] == "test"
 
 
-def test_a_setting_without_a_sample_is_unchanged():
+def test_a_setting_without_a_sample_keeps_results_only():
     config = episode_config("robomme_demo_only_25", "StopCube")
+    #: A sample keeps whole rollouts for a few episodes. This setting keeps
+    #: none: every episode records its result, on both sides.
     assert "recording_sample" not in config
-    assert "development_recording" not in config
+    assert config["development_recording"] == "results"
+    assert config["evaluation_recording"] == "results"
 
 
 def sampler(split, identity, attempt, **config):

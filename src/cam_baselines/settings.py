@@ -39,6 +39,13 @@ SETTINGS = {
         "attempts": 0,
         "test_episodes": 50,
         "episode_seconds": 1800,
+        #: Results alone, in development and in the held-out episodes: the
+        #: frames RoboMME would capture are not read by anything that scores an
+        #: episode, and 800 captured rollouts cost more disk than the rest of
+        #: the study together. The ledger row and the episode log are the
+        #: evidence.
+        "development_recording": "results",
+        "evaluation_recording": "results",
     },
     "mikasa_demo_only_250": {
         "id": "S3",
@@ -214,6 +221,11 @@ ADAPTATIONS = {
 }
 
 
+#: The RAX RoboMME preparation the budget arms continue. Named here rather than
+#: discovered, so a study records which source it started from.
+RAX_ROBOMME_SOURCE = "20261231T0130Z-source"
+
+
 def _budgeted(name, budget):
     """The same adaptation setting under a smaller attempt budget.
 
@@ -226,13 +238,17 @@ def _budgeted(name, budget):
     entry = dict(ADAPTATIONS[name])
     entry["id"] = f"{entry['id']}-R{budget}"
     entry["attempts"] = int(budget)
-    #: And from nothing, as the published runs did: the benchmark's own
-    #: baselines develop each budget on RoboMME-Plus rather than continuing a
-    #: RoboMME program, so a budget arm that starts blank is the cell that can
-    #: be read against the published row. The R0 and R10 arms keep CaM's plan,
-    #: which initializes from the method's own RoboMME solution, and the two
-    #: are reported as what they are rather than as one series.
-    entry.pop("initialize_from", None)
+    #: Every budget continues the method's own RoboMME program, as R0 and R10
+    #: do. The published rows already measure these budgets from nothing, so
+    #: the question left is what a RoboMME program is worth when the simulator
+    #: budget on Plus is short -- which only an initialized arm answers.
+    #:
+    #: RAX continues a RoboMME preparation developed again for the purpose. The
+    #: base preparation's trials are the ones that scored S2, but their bundles
+    #: no longer hold the array files they recorded, and RAX refuses to import a
+    #: bundle whose file set changed, so nothing can start from them. ASPIRE's
+    #: source is one program file per task and is unaffected.
+    entry["initialize_revision"] = {"rax": RAX_ROBOMME_SOURCE}
     return entry
 
 
