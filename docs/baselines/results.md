@@ -107,8 +107,15 @@ most ten counted attempts cycling them, MoveCube from a blank policy.
 | Setting | Demonstrations | Attempts | ASPIRE | RAX |
 |---|---|---|---:|---:|
 | A1 `robomme_plus_demo_only` | 3 (5 for MoveCube) | 0 | 149/795 (18.7%) | 215/795 (27.0%) |
-| A2 `robomme_plus_interaction_10` | none | 10 | *developing* | *developing* |
-| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | *developing* | *developing* |
+| A2 `robomme_plus_interaction_10` | none | 10 | 353/795 (44.4%) | 349/794 (44.0%) |
+| A3 `robomme_plus_demo_interaction_10` | 3 (5 for MoveCube) | 10 | 402/786 (51.1%) | 430/791 (54.4%) |
+
+Ten counted attempts roughly double what three demonstrations alone bought, and
+both methods land in the same place: 44% on interaction alone, 51-54% with
+demonstrations beside it. Demonstrations and attempts are not interchangeable --
+A1 against A2 says attempts are worth more here than demonstrations, and A3
+against A2 says they still add on top. The denominators under 795 are episodes
+a driver has not closed yet, counted honestly rather than assumed.
 
 A1 is the same programs as T2, three demonstrations and a development loop
 later, and it is worth reading against that row rather than against each other:
@@ -145,11 +152,35 @@ settings, and RAX's `RouteStick` 0 is 50 timeouts rather than 50 failures.
 
 Each method adapts its own frozen RoboMME program and nothing crosses between
 them; the starting point is recorded per task in the study's own
-`initialization.json` before any development runs. Every candidate is kept with
-the attempt count it stood at, so a 1-, 3-, 5- or 10-attempt policy can be read
-off later **by position** -- the candidate that stood before attempt k+1 -- and
-never by which candidate scores best on held-out episodes. Only the endpoints
-are scored here.
+`initialization.json` before any development runs.
+
+### The attempt budget, developed independently
+
+The benchmark asks for each budget to be its own run rather than a checkpoint of
+a longer one, because an agent told it has one attempt spends it differently.
+R1, R3 and R5 are therefore twelve more studies -- six per method -- each
+initialized from the same RoboMME program A1, A2 and A3 start from, each
+developing to its own cap:
+
+| Budget | ASPIRE interaction | ASPIRE demo+interaction | RAX interaction | RAX demo+interaction |
+|---|---:|---:|---:|---:|
+| R1 | *scoring* | *scoring* | *developing* | *developing* |
+| R3 | *scoring* | *scoring* | *developing* | *developing* |
+| R5 | *scoring* | *scoring* | *developing* | *developing* |
+| R10 | 353/795 | 402/786 | 349/794 | 430/791 |
+
+Every candidate is also kept with the attempt count it stood at, so the policy
+that stood before attempt k+1 can be read off a R10 study **by position** and
+never by which candidate scores best on held-out episodes. Those positional
+reads and these independent runs answer different questions and are not mixed.
+
+RAX's budget arms continue a RoboMME preparation developed a second time, for a
+reason that is a host defect rather than a finding: the trials that scored S2
+no longer carry the array files their bundles recorded, so RAX cannot import
+them (`archive/infrastructure/20261230T1330Z_bundle-media-pruning-loss`). That
+second preparation scored 645/800 where the first scored 782/800, so RAX's
+budget arms start from a weaker program than its own R0 and R10 arms did, and
+the two series are reported as what they are rather than as one curve.
 
 ## Reading these together
 
@@ -260,6 +291,21 @@ re-verified with no file changed.
 An earlier RoboMME port of the observation description scored 339/800 (42.4%)
 before the fidelity fault described in [implementation.md](implementation.md)
 was corrected; it is retained beside the corrected study rather than replaced.
+
+**Twelve RAX studies hold policies that can no longer be re-run exactly.** A
+retention sweep that deletes episode media by extension matched `.npy`, `.npz`
+and `.png` files inside RAX's bundle store, where a policy may keep a reference
+array beside its code: 273 recorded files over 11 studies, none recoverable. No
+score is affected -- every episode had already run and was admitted against the
+digest in its ledger row -- and ASPIRE, whose policy is one Python file, lost
+nothing. What it costs is reproduction and continuation: those policies may fail
+to load, and RAX refuses to initialize a new study from a bundle whose file set
+changed, which is why the budget arms above start from a second preparation. The
+affected files are listed per study, task and bundle under
+`archive/infrastructure/20261230T1330Z_bundle-media-pruning-loss/`, and the
+policies published in `solutions/baselines/` say `complete: false` with the
+missing names. The sweep now protects bundle, submission and workspace trees by
+path rather than trusting an extension.
 
 ## ASPIRE
 
