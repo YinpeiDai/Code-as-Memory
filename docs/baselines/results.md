@@ -81,12 +81,28 @@ bytes at the same digest, on another split.
 | Setting | Split | Episodes | ASPIRE | RAX |
 |---|---|---|---:|---:|
 | T1 | RoboMME `ood_test` | 20/task | 224/318 (70.4%) | 125/318 (39.3%) |
-| T2 | RoboMME-Plus `test` | 50/task | *scoring* | *scoring* |
+| T2 | RoboMME-Plus `test` | 50/task | 46/795 (5.8%) | 36/795 (4.5%) |
+
+Both splits are complete: T1 published 320 episodes (20 for each of 16 tasks) and
+all 320 were launched for each method; T2 published 800 and all 800 were
+launched.
 
 T1 is scored over 318 rather than 320 because both methods independently failed
-to *build* identities 2 and 18 of `VideoPlaceOrder`: RoboMME's own creator
-raises on those two seeds, the same pattern as RMBench's four `UnStableError`
-seeds, so they are excluded rather than counted.
+to *build* identities 2 and 18 of `VideoPlaceOrder`. The cause is now known. The
+scene sampler gives up on those two OOD layouts --
+`spawn_random_target: Region crowded or constraints too tight, no feasible
+position found` -- and the benchmark's own handling of that is broken:
+`robomme_env/VideoPlaceOrder.py` imports the `SceneGenerationError` class at line
+28 and then rebinds the same name to its submodule at line 29's
+`from .utils import *`, so the retryable scene error is re-raised as
+`TypeError: catching classes that do not inherit from BaseException`. No commit on
+any upstream branch touches that file or `robomme_env/utils/` (checked
+2027-01-02), so the shadowing stands. Both attempts were archived and retried
+once on 2027-01-02: ASPIRE reproduced the identical `TypeError` at 0 steps, and
+RAX could not re-open its frozen collection at all, because that task's source
+bundle lost its array files to the host's retention sweep. The two identities
+therefore leave the denominator, as RMBench's four `UnStableError` seeds do, and
+are recorded in each study's `excluded_identities.json`.
 
 The two methods degrade differently. RAX goes 0/20 on seven of the sixteen tasks
 (`ButtonUnmask`, `ButtonUnmaskSwap`, `PatternLock`, `PickHighlight`,
@@ -152,6 +168,29 @@ files are intact: all five refused again at 0 steps in all three of its Plus
 arms. Each arm records the exclusion in its own `excluded_identities.json`,
 which is also what stops a fill driver from relaunching the task forever.
 
+What the replay does is open-loop: `_solve_reference_once` steps the packaged
+15-D controls straight through live physics with no state restoration, then
+applies the strict criteria. For these five the criteria come back with the whole
+pan-carry group unmet *and* `on_table` false, while `robot_not_static` and
+`cube_not_released` hold and nothing latches a violation -- i.e. the cube ends up
+off the table rather than carried, so the replay diverges at first contact. Four
+of the five are the `scoop` variant and one is `poke`, the two contact-carry
+methods; `ball` and `cue` never fail. The packaged controls themselves are sound
+(15-D, finite, no zero rows, magnitudes in line with the 45 that replay cleanly,
+and all checksum- and scene-digest-verified by the loader), and the records
+declare `criteria_version: three-method-behavior-v7` while the shipped checker is
+`v11`.
+
+Upstream was checked again on 2027-01-02, across `origin/main` and all 26 remote
+branches. No branch changes `move_cube_support/criteria.py`, the packaged
+demonstration controls, the test metadata, `evaluation/demonstration_actions.py`
+or `evaluation/reset.py`, and the replay block is byte-identical on every branch
+that has it; the two commits that touch MoveCube at all add language subgoals and
+a `method=` keyword to the *synthesized* oracle, which these episodes never
+reach. So the defect is unfixed upstream, and fixing it here would mean editing
+the recorded controls, the criteria or the replay -- benchmark content these runs
+must not touch.
+
 It is specific to the snapshot these studies pinned, though, rather than
 universal: the published leaderboard's own runs complete all 800 episodes with
 at most six infrastructure errors and score MoveCube above zero, so its
@@ -181,8 +220,15 @@ developing to its own cap:
 |---|---:|---:|---:|---:|
 | R1 | 76/795 (9.6%) | 145/795 (18.2%) | 49/745 *(partial)* | 164/518 *(partial)* |
 | R3 | 208/795 (26.2%) | 359/795 (45.2%) | 239/750 *(partial)* | 241/604 *(partial)* |
-| R5 | 312/795 (39.2%) | 274/795 (34.5%) | 341/795 (42.9%) | 393/795 (49.4%) |
+| R5 | 312/795 (39.2%) | 281/795 (35.3%) | 341/795 (42.9%) | 393/795 (49.4%) |
 | R10 | 353/795 (44.4%) | 407/795 (51.2%) | 349/794 (44.0%) | 432/794 (54.4%) |
+
+ASPIRE's hybrid column is not monotone: R5 scores 78 episodes *below* R3. One run
+cannot separate that from noise, so both arms are being drawn a second time --
+`robomme_plus_demo_interaction_{3,5}.20270102T1900Z-redraw`, prepared 2027-01-02
+from byte-identical starting programs (all fifteen sha256s match the first draw,
+MoveCube blank as the plan requires), so only the adaptation is redrawn. Both
+draws will be reported; neither is chosen by its score.
 
 Read against the benchmark's own published runs of the same two methods, which
 develop each budget on RoboMME-Plus **from nothing** rather than continuing a
