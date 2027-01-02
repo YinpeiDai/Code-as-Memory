@@ -143,15 +143,22 @@ it does mean the T2 rows measure the transfer, not a ceiling.
 | VideoUnmaskSwap | 0 | 0 | 0 | 0 |
 
 Out of 50 per task except MoveCube, whose five refused identities are excluded
-in every RoboMME-Plus arm. The refusal is the benchmark's own: on identities 7,
-21, 22, 27 and 42 its scripted reference solution fails
-(`tasks/imitation/move_cube.py::_solve_reference_once` raising "MoveCube
-recorded demonstration failed"), so the episode is never built. Re-tested on
-2026-12-31 on the current harness with ASPIRE, whose policy files are intact:
-all five refused again at 0 steps in all three of its Plus arms. Each arm now
-records the exclusion in its own `excluded_identities.json`, which is also what
-stops a fill driver from relaunching the task forever. Adaptation is not
-uniformly an improvement:
+in every RoboMME-Plus arm. The refusal comes from the benchmark's own code, not
+from the method or the host: on identities 7, 21, 22, 27 and 42 its scripted
+reference solution fails (`tasks/imitation/move_cube.py::_solve_reference_once`
+raising "MoveCube recorded demonstration failed"), so the episode is never
+built. Re-tested on 2026-12-31 on the current harness with ASPIRE, whose policy
+files are intact: all five refused again at 0 steps in all three of its Plus
+arms. Each arm records the exclusion in its own `excluded_identities.json`,
+which is also what stops a fill driver from relaunching the task forever.
+
+It is specific to the snapshot these studies pinned, though, rather than
+universal: the published leaderboard's own runs complete all 800 episodes with
+at most six infrastructure errors and score MoveCube above zero, so its
+configuration builds the layouts that this one refuses. Treat the five as a
+local exclusion, and the 795 denominators as 800 minus a snapshot defect.
+
+Adaptation is not uniformly an improvement:
 ASPIRE's `PickXtimes` falls 7 to 0, and its `RouteStick` and `SwingXtimes` do
 not move at all, which is what three demonstrations and no simulator attempt
 buys on a task whose failure is not a missing demonstration. `ButtonUnmask`,
@@ -170,12 +177,34 @@ R1, R3 and R5 are therefore twelve more studies -- six per method -- each
 initialized from the same RoboMME program A1, A2 and A3 start from, each
 developing to its own cap:
 
-| Budget | ASPIRE interaction | ASPIRE demo+interaction | RAX interaction | RAX demo+interaction |
+| Budget | ASPIRE interaction | ASPIRE hybrid | RAX interaction | RAX hybrid |
 |---|---:|---:|---:|---:|
-| R1 | *scoring* | *scoring* | *developing* | *developing* |
-| R3 | *scoring* | *scoring* | *developing* | *developing* |
-| R5 | *scoring* | *scoring* | *developing* | *developing* |
-| R10 | 353/795 | 402/786 | 349/794 | 430/791 |
+| R1 | 76/795 (9.6%) | 145/795 (18.2%) | 49/745 *(partial)* | 164/518 *(partial)* |
+| R3 | 208/795 (26.2%) | 359/795 (45.2%) | 239/750 *(partial)* | 241/604 *(partial)* |
+| R5 | 312/795 (39.2%) | 274/795 (34.5%) | 341/795 (42.9%) | 393/795 (49.4%) |
+| R10 | 353/795 (44.4%) | 407/795 (51.2%) | 349/794 (44.0%) | 432/794 (54.4%) |
+
+Read against the benchmark's own published runs of the same two methods, which
+develop each budget on RoboMME-Plus **from nothing** rather than continuing a
+RoboMME program (the leaderboard's agentic reference rows, 800 episodes each,
+Opus 5.5):
+
+| Budget | ASPIRE interaction | ASPIRE hybrid | RAX interaction | RAX hybrid |
+|---|---:|---:|---:|---:|
+| R1 | 117/800 (14.6%) | 155/800 (19.4%) | 26/800 (3.3%) | 156/800 (19.5%) |
+| R3 | 142/800 (17.8%) | 274/800 (34.3%) | 282/800 (35.3%) | 302/800 (37.8%) |
+| R5 | 193/800 (24.1%) | 304/800 (38.0%) | 295/800 (36.9%) | 298/800 (37.3%) |
+| R10 | 302/800 (37.8%) | 342/800 (42.8%) | 372/800 (46.5%) | 327/800 (40.9%) |
+
+Demo-only there is 140/800 for ASPIRE and 139/800 for RAX, against 149/795 and
+215/795 here. The two grids agree on the shape -- more attempts help, neither
+method gets past about half the episodes, and the hybrid setting beats
+interaction alone at most budgets -- while disagreeing on particular cells, in
+both directions and by as much as 15 points. Starting from a RoboMME program is
+no free lunch: it helps ASPIRE from R3 on and hurts it at R1, and RAX's R10
+interaction arm is 2.5 points *below* its published from-scratch run. What a
+prior program buys on this benchmark is smaller than the run-to-run spread, and
+these cells are single runs, not means.
 
 Every candidate is also kept with the attempt count it stood at, so the policy
 that stood before attempt k+1 can be read off a R10 study **by position** and
