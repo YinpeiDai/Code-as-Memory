@@ -435,3 +435,10 @@ simulator during development and the fault could not touch it.
 - `requests` is installed into the RoboMemArena environment; the other three
   already carried it. It is a core `cap-harness` dependency, and the provider
   clients are HTTP clients.
+
+## RoboMemArena starts
+
+Since 2027-01-02 the RoboMemArena adapter redraws a start whose objects fall or roll before the policy acts
+([rule](../benchmarks/robomemarena.md#unstable-starts-are-redrawn)). RAX and ASPIRE start episodes through the same adapter, so they get the same starts as CaM,
+in training and in testing. Runs prepared earlier keep their pinned runtime and the official starts: prepare again to use the redraw, and keep
+the two kinds of score apart. Only T18, T19 and T25 have unstable test starts, so the frozen policies need to be tested again on these three tasks only.

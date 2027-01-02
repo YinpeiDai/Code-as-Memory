@@ -53,3 +53,17 @@ Interaction adds [`both.md`](../../src/cam/prompts/robomemarena/both.md).
 [Public interface](../../src/cam/interface/robomemarena/guide.md) ·
 [Solutions](../../solutions/robomemarena/) · [Per-task results and provenance](../results/robomemarena.md) ·
 [Reproduction rules](../reproducing.md)
+
+## Unstable starts are redrawn
+
+In a few official starts an object falls or rolls off its support before the policy acts. A start is unstable when an object moves more than 10 cm
+during the ten settling steps, or is still faster than 5 cm/s afterwards. `NativeEnvironment.reset` then draws it again, with seeds derived from the assigned one
+(100000 + 100 x seed + n, never a demonstration, training or test seed), until the objects rest; after 20 failed redraws the assigned start is used. A reset is
+deterministic, so repeating the same seed would repeat the same broken start, and every method gets the same redrawn start.
+
+This holds for test episodes and training attempts of every method that starts episodes through the adapter: CaM, and RAX and ASPIRE through `cam_baselines`. Replaying a
+demonstration keeps its recorded seed. Each result records `native_metrics.start_check`: the seed used, the number of redraws and whether the assigned start was stable. It is host-only
+and never reaches a learner. Of the test starts, T19 (26 of 50), T18 (2) and T25 (2) are redrawn; the other 23 tasks are unchanged.
+
+It differs from the official protocol. Report which starts were used. Scores published before this change, here and in
+[the baseline results](../baselines/results.md), are on the official starts; to compare on the redrawn ones, test the frozen programs again on T18, T19 and T25.

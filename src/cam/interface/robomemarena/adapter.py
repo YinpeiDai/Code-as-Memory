@@ -338,12 +338,61 @@ class StatefulScorer:
         return value
 
 
+#: Host-side start check (never shown to learners): an object that moves more than this
+#: during the settle steps, or still moves faster than this afterwards, marks the start
+#: as unstable (for example an object that tips or rolls off its support before the
+#: policy acts). An unstable start is redrawn (see ``NativeEnvironment.reset``) and the
+#: redraw is recorded, so reports can separate it from the official starts.
+SETTLE_DISPLACEMENT_M = 0.10  # normal starts drop ~5 cm onto their support
+SETTLED_SPEED_MPS = 0.05
+MAX_REDRAWS = 20
+REDRAW_SEED_START = 100_000  # far above every demonstration, training and test seed
+
+
+def redraw_seed(seed, attempt):
+    """Seed of the ``attempt``-th redraw (1, 2, ...): fixed per episode, never shared."""
+    if not 1 <= attempt < 100:
+        raise ValueError("attempt must be in 1..99")
+    return REDRAW_SEED_START + int(seed) * 100 + attempt
+
+
+def free_objects(sim):
+    """(name, qpos address, dof address) of every free-joint body (the movable objects)."""
+    model = sim.model
+    rows = []
+    for joint in range(model.njnt):
+        if int(model.jnt_type[joint]) == 0:  # mjJNT_FREE
+            body = int(model.jnt_bodyid[joint])
+            rows.append((model.body_id2name(body), int(model.jnt_qposadr[joint]), int(model.jnt_dofadr[joint])))
+    return rows
+
+
+def object_positions(sim, objects):
+    return {name: np.array(sim.data.qpos[q:q + 3], dtype=float) for name, q, _ in objects}
+
+
+def start_check(sim, objects, before):
+    """Displacement during settling and residual speed of each movable object."""
+    after = object_positions(sim, objects)
+    rows = {}
+    for name, _, dof in objects:
+        moved = float(np.linalg.norm(after[name] - before[name]))
+        speed = float(np.linalg.norm(sim.data.qvel[dof:dof + 3]))
+        rows[name] = {"settle_displacement_m": round(moved, 4), "speed_mps": round(speed, 4),
+                      "z_m": round(float(after[name][2]), 4), "z_drop_m": round(float(before[name][2] - after[name][2]), 4)}
+    unstable = sorted(n for n, r in rows.items()
+                      if r["settle_displacement_m"] > SETTLE_DISPLACEMENT_M or r["speed_mps"] > SETTLED_SPEED_MPS)
+    return {"stable": not unstable, "unstable_objects": unstable, "objects": rows,
+            "thresholds": {"settle_displacement_m": SETTLE_DISPLACEMENT_M, "speed_mps": SETTLED_SPEED_MPS}}
+
+
 class NativeEnvironment:
     def __init__(self, adapter, env, modules, task, seed, config_dir, depth=False):
         self.adapter, self.env, self.modules, self.depth = adapter, env, modules, bool(depth)
         self.task, self.task_id, self.seed = task, task_id(task), int(seed)
         self.config_dir = config_dir
         self.scorer = None
+        self.start = None  # host-side start check, set at reset; never shown to learners
         self.steps = 0
         self.finished = False
         model = env.sim.model
@@ -387,15 +436,38 @@ class NativeEnvironment:
         as in the official sweep, which reuses one environment for all trials.
         """
         self.seed, self.scorer, self.steps, self.finished = int(seed), None, 0, False
-        return self.reset()
+        return self.reset(redraw=False)  # a recorded trial belongs to exactly its seed
 
-    def reset(self):
+    def draw_start(self, seed):
+        """Official seeded reset and settling steps; returns the frame data and its check."""
         # Nothing may touch the global NumPy RNG between seeding and reset.
-        np.random.seed(self.seed)
-        self.env.seed(self.seed)
+        np.random.seed(seed)
+        self.env.seed(seed)
         obs = self.env.reset()
+        objects = free_objects(self.env.sim)
+        before = object_positions(self.env.sim, objects)
         for _ in range(SETTLE_STEPS):
             obs, _, _, _ = self.env.step(list(SETTLE_ACTION))
+        return obs, start_check(self.env.sim, objects, before)
+
+    def reset(self, redraw=True):
+        """Start the episode, redrawing with derived seeds until the objects are stable.
+
+        A reset is deterministic, so repeating the assigned seed repeats a broken start.
+        If every redraw is unstable, the assigned start is used.
+        """
+        obs, check = self.draw_start(self.seed)
+        assigned, seed, redraws = check, self.seed, 0
+        while redraw and not check["stable"] and redraws < MAX_REDRAWS:
+            redraws += 1
+            seed = redraw_seed(self.seed, redraws)
+            obs, check = self.draw_start(seed)
+        if redraws and not check["stable"]:
+            seed = self.seed
+            obs, check = self.draw_start(seed)
+        self.start = {**check, "assigned_seed": self.seed, "seed_used": seed, "redraws": redraws,
+                      "assigned_start_stable": assigned["stable"],
+                      "assigned_start_unstable_objects": assigned["unstable_objects"]}
         scorer = Task1Scorer if self.task_id == 1 else StatefulScorer
         self.scorer = scorer(self.task_id, self.modules, self.env)
         return [self.frame(obs, 0)]
@@ -410,7 +482,7 @@ class NativeEnvironment:
             decided = self.scorer.update(self.env, obs, t, done)
         except Exception as exc:  # official loop: logged, episode scored as failure
             self.finished = True
-            metrics = {**self.scorer.result(), "tsr": False, "policy_steps": self.steps}
+            metrics = {**self.scorer.result(), "tsr": False, "policy_steps": self.steps, "start_check": self.start}
             metrics["failure_reason"] = "native_exception"
             return StepResult(
                 [],
@@ -420,7 +492,7 @@ class NativeEnvironment:
                 metrics=metrics,
             )
         frames = [self.frame(obs, self.steps)]  # a CaM observation failure is a harness error
-        metrics = {**self.scorer.result(), "policy_steps": self.steps}
+        metrics = {**self.scorer.result(), "policy_steps": self.steps, "start_check": self.start}
         if decided:
             status = "success" if metrics["tsr"] else "fail"
         elif self.steps >= MAX_STEPS:
