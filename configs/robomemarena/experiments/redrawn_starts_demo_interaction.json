@@ -1,0 +1,21 @@
+{
+  "selection_reason": "The three RoboMemArena tasks with unstable test starts, re-tested with the redrawn starts of the 2027-01-02 adapter rule. Frozen policies only: no demonstrations, no attempts and no model calls.",
+  "benchmarks": {
+    "robomemarena": {
+      "config": "configs/robomemarena/both.json",
+      "datasets": [
+        "public_runs/demos/robomemarena"
+      ],
+      "demo_count": 50,
+      "require_prepared_data": true,
+      "tasks": [
+        "T18_ChocolateButterCabinet",
+        "T19_SauceMilkJuiceCabinet",
+        "T25_ButterCreamPlate"
+      ],
+      "interaction_counts": {
+        "T04_ButterNonEmptyDrawer": 32
+      }
+    }
+  }
+}

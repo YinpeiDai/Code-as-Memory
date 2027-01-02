@@ -103,6 +103,19 @@ def frozen_source(setting_name):
     return setting(setting_name).get("transfer_from") or setting_name
 
 
+def frozen_source_study(setting_name, *, method):
+    """The study a transfer setting takes its frozen programs from.
+
+    Not simply ``study_path`` of the source setting: where a method's scored
+    arm is a revision rather than the base preparation, the transfer has to
+    name that revision, and it must not inherit the revision of the transfer
+    study being prepared now.
+    """
+    source = frozen_source(setting_name)
+    revision = (setting(setting_name).get("transfer_revision") or {}).get(method, "")
+    return study_path(method, source, revision=revision)
+
+
 def source_study(setting_name, *, method):
     """The study whose frozen programs this setting's development starts from.
 
@@ -235,14 +248,15 @@ def transfer_prepare(method, setting_name):
             demonstrations={task: [] for task in entry["tasks"]},
         )
     frozen = {}
+    source_root = frozen_source_study(setting_name, method=method)
     for task in entry["tasks"]:
         if method == "rax":
-            record = submitted(source_setting, task, method=method)
+            record = submitted(source_setting, task, method=method, study=source_root)
             digest, where = record["sha256"], record.get("bundle")
         else:
-            record = aspire_submission(source_setting, task, method=method)
+            record = aspire_submission(source_setting, task, method=method, study=source_root)
             digest, where = record["sha256"], record.get("program")
-        source_seal = Study(study_path(method, source_setting)).sealed(task)
+        source_seal = Study(source_root).sealed(task)
         if not source_seal:
             raise RuntimeError(f"{task}: {source_setting} never froze; nothing to transfer")
         if str(source_seal["digest"]) != str(digest):
@@ -260,7 +274,7 @@ def transfer_prepare(method, setting_name):
         "method": method,
         "setting": setting_name,
         "source_setting": source_setting,
-        "source_study": str(study_path(method, source_setting)),
+        "source_study": str(source_root),
         "held_out_split": host.held_out_split,
         "prepared": time.time(),
         "tasks": frozen,
@@ -526,17 +540,24 @@ def rax_development(setting_name, task, *, gpu, method="rax", wait=False, runtim
     return child
 
 
-def latest_trial(setting_name, task, *, method="rax"):
-    """The task's current trial directory (archived attempts are elsewhere)."""
-    trials = sorted((development_path(method, setting_name, task) / "auto-research").glob("*/"))
+def latest_trial(setting_name, task, *, method="rax", study=None):
+    """The task's current trial directory (archived attempts are elsewhere).
+
+    ``study`` names the study root explicitly, for a reader that must not take
+    the ambient revision: a transfer study prepared under its own revision
+    still reads its source's submission from where that source actually is.
+    """
+    root = Path(study) if study else study_path(method, setting_name)
+    trials = sorted((root / "development" / task / "auto-research").glob("*/"))
     if not trials:
         raise FileNotFoundError(f"{task}: no trial has been configured")
     return trials[-1]
 
 
-def submitted(setting_name, task, *, method="rax"):
+def submitted(setting_name, task, *, method="rax", study=None):
     """The frozen bundle this task submitted, with the digest it was frozen at."""
-    state = json.loads((latest_trial(setting_name, task, method=method) / "state.json").read_text())
+    state = json.loads(
+        (latest_trial(setting_name, task, method=method, study=study) / "state.json").read_text())
     record = state.get("submission")
     if not record:
         raise RuntimeError(f"{task}: the development submitted no bundle")
@@ -1126,8 +1147,9 @@ def aspire_submit(setting_name, task, program, *, method="aspire"):
     return submission
 
 
-def aspire_submission(setting_name, task, *, method="aspire"):
-    record = development_path(method, setting_name, task) / "submission.json"
+def aspire_submission(setting_name, task, *, method="aspire", study=None):
+    root = Path(study) if study else study_path(method, setting_name)
+    record = root / "development" / task / "submission.json"
     if not record.is_file():
         raise RuntimeError(f"{task}: the development submitted no program")
     return json.loads(record.read_text())

@@ -135,6 +135,42 @@ TRANSFERS = {
         "evaluation_recording": "results",
         "transfer_from": "robomme_demo_only_25",
     },
+    #: RoboMemArena, re-tested on the redrawn starts. The adapter now draws a
+    #: new start where an object falls or rolls off its support before the
+    #: policy acts (docs/benchmarks/robomemarena.md). Only T18, T19 and T25
+    #: have unstable test starts, so only those three are re-run, and they are
+    #: a separate study rather than a second scoring of the official arms: the
+    #: two kinds of start are not the same episode and their scores do not mix.
+    "robomemarena_redrawn_demo_only": {
+        "id": "T3",
+        "benchmark": "robomemarena",
+        "experiment": "configs/robomemarena/experiments/redrawn_starts_demo_only.json",
+        "run_config": "configs/robomemarena/demos.json",
+        "demonstrations": 0,
+        "attempts": 0,
+        "test_episodes": 50,
+        "split": "test",
+        "episode_seconds": 1800,
+        "evaluation_recording": "results",
+        "transfer_from": "robomemarena_demo_only_50",
+    },
+    "robomemarena_redrawn_demo_interaction": {
+        "id": "T4",
+        "benchmark": "robomemarena",
+        "experiment": "configs/robomemarena/experiments/redrawn_starts_demo_interaction.json",
+        "run_config": "configs/robomemarena/both.json",
+        "demonstrations": 0,
+        "attempts": 0,
+        "test_episodes": 50,
+        "split": "test",
+        "episode_seconds": 1800,
+        "evaluation_recording": "results",
+        "transfer_from": "robomemarena_demo_interaction_50",
+        #: ASPIRE's scored demo-plus-interaction arm is a revision rather than
+        #: the base preparation, so the transfer has to name it; RAX's is the
+        #: base one.
+        "transfer_revision": {"aspire": "20261223T011831Z"},
+    },
 }
 
 #: Adaptation settings: RoboMME-Plus, developed onward from each method's own

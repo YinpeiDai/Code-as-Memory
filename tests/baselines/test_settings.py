@@ -54,6 +54,42 @@ def test_rax_budget_arms_continue_a_redeveloped_robomme_source():
             assert source_study(name, method=method).name == "robomme_demo_only_25"
 
 
+def test_the_redrawn_arena_transfers_run_only_the_unstable_tasks():
+    """T3 and T4 re-test frozen bytes on RoboMemArena's redrawn starts.
+
+    Only T18, T19 and T25 have unstable test starts, so only those three are
+    re-run, and nothing develops: no demonstrations, no attempts.
+    """
+    from cam_baselines.launch import frozen_source, frozen_source_study
+
+    for name, source in (("robomemarena_redrawn_demo_only", "robomemarena_demo_only_50"),
+                         ("robomemarena_redrawn_demo_interaction",
+                          "robomemarena_demo_interaction_50")):
+        entry = setting(name)
+        assert entry["benchmark"] == "robomemarena"
+        assert entry["demonstrations"] == 0 and entry["attempts"] == 0
+        assert entry["test_episodes"] == 50
+        assert held_out_split(name) == "test"
+        assert frozen_source(name) == source
+        assert entry["tasks"] == ["T18_ChocolateButterCabinet",
+                                  "T19_SauceMilkJuiceCabinet",
+                                  "T25_ButterCreamPlate"]
+        #: Re-running frozen bytes writes no rollout media.
+        assert entry["evaluation_recording"] == "results"
+
+    #: ASPIRE's scored demo-plus-interaction arm is a revision, RAX's is the
+    #: base preparation, and neither may inherit the transfer's own revision.
+    name = "robomemarena_redrawn_demo_interaction"
+    assert frozen_source_study(name, method="aspire").name == (
+        "robomemarena_demo_interaction_50.20261223T011831Z"
+    )
+    assert frozen_source_study(name, method="rax").name == "robomemarena_demo_interaction_50"
+    for method in ("rax", "aspire"):
+        assert frozen_source_study("robomemarena_redrawn_demo_only", method=method).name == (
+            "robomemarena_demo_only_50"
+        )
+
+
 def test_demonstration_counts_come_from_the_plan():
     name = "robomme_plus_demo_only"
     assert demonstration_count(name, "MoveCube") == 5
