@@ -102,7 +102,25 @@ once on 2027-01-02: ASPIRE reproduced the identical `TypeError` at 0 steps, and
 RAX could not re-open its frozen collection at all, because that task's source
 bundle lost its array files to the host's retention sweep. The two identities
 therefore leave the denominator, as RMBench's four `UnStableError` seeds do, and
-are recorded in each study's `excluded_identities.json`.
+are recorded in each study's `excluded_identities.json`. Counted as failures
+instead, T1 reads 224/320 (70.0%) and 125/320 (39.1%) -- the exclusion is worth
+0.4 and 0.2 points, and changes nothing else.
+
+Neither refusal is something a restarted simulator recovers. Both were replayed
+outside the harness on 2027-01-02. `VideoPlaceOrder` identity 2 refused
+identically on three consecutive fresh processes and again on two more under
+`sim_backend="physx_cuda"`: the failing step is geometric rejection sampling
+(`spawn_random_target`, 256 trials against a `torch.Generator` seeded from the
+episode seed) that runs *before* any physics, so the layout is simply
+infeasible and the backend is irrelevant. MoveCube identity 7 reproduced its
+exact missing-requirement set outside the harness too, and cannot be moved to
+GPU physics at all -- on `physx_cuda` the task crashes in `_park_phase` with
+`Index put requires the source and destination dtypes match` from
+`set_linear_velocity([0, 0, 0])`, an integer triple that only works on the CPU
+path. PhysX here runs single-threaded (`cpu_workers=0`), so the divergence is
+not thread scheduling: identical code and seeds land differently on this host
+than on the one that recorded the demonstrations, which for a chaotic contact
+sequence is a floating-point difference no retry can undo.
 
 The two methods degrade differently. RAX goes 0/20 on seven of the sixteen tasks
 (`ButtonUnmask`, `ButtonUnmaskSwap`, `PatternLock`, `PickHighlight`,
